@@ -23,7 +23,7 @@ jobs:
       - run: npm install
       - run: npx tsc --noEmit
       - name: Video render
-        run: npx remotion render src/index.ts Hello out/test.mp4 --log=verbose --concurrency=2 --enable-multiprocess-on-linux
+        run: npx remotion render src/index.ts Hello out/test.mp4 --log=verbose --concurrency=2
       - name: Hata teshisi (sadece hata olursa)
         if: failure()
         run: |
