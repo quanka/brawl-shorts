@@ -29,13 +29,20 @@ jobs:
         run: |
           node scripts/selftest.mjs
           python scripts/tts.py --selftest
-      - name: 1) Gercek veriden senaryo
-        run: node scripts/make-script.mjs
+      - name: Senaryo + seslendirme (sure uygun degilse yeniden yazdirir)
         env:
           BRAWL_API_KEY: ${{ secrets.BRAWL_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      - name: 2) Seslendirme ve kelime zamanlari
-        run: python scripts/tts.py
+        run: |
+          rm -f out/tts_feedback.json
+          for i in 1 2 3 4; do
+            echo "=== Tur $i ==="
+            node scripts/make-script.mjs
+            set +e; python scripts/tts.py; code=$?; set -e
+            if [ $code -eq 0 ]; then exit 0; fi
+            if [ $code -ne 3 ]; then exit $code; fi
+          done
+          echo "Sure 4 denemede de uygun olmadi"; exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: uretim-ciktilari

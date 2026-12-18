@@ -40,6 +40,6 @@ export function validateScript(script, facts) {
       }
     }
   });
-  if (words < 38 || words > 58) errors.push(`toplam anlatim ${words} kelime; 38-58 arasi olmali (15-20 sn)`);
+  if (words < 26 || words > 42) errors.push(`toplam anlatim ${words} kelime; 26-42 arasi olmali (15-20 sn)`);
   return errors;
 }

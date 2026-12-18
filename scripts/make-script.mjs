@@ -1,5 +1,5 @@
 // Gercek veriden dogrulanmis Turkce Shorts senaryosu uretir -> out/script.json
-import {mkdir, writeFile} from 'node:fs/promises';
+import {mkdir, writeFile, readFile} from 'node:fs/promises';
 import {brawlGet} from './lib/brawl.mjs';
 import {buildPlayerRecordFacts} from './lib/facts.mjs';
 import {pickModel, generateJson} from './lib/gemini.mjs';
@@ -18,7 +18,7 @@ KURALLAR:
 - Sayıları rakamla yaz ve gerçekte geçtiği biçimde kullan (örn. 339.112 veya 339 bin). Başka sayı uydurma, hesaplama yapma.
 - İlk cümle 2 saniye içinde izleyiciyi yakalayan çarpıcı bir giriş olsun.
 - Kısa, enerjik, konuşma diliyle Türkçe cümleler. Sahne sayısı 4 ile 6 arası.
-- Tüm anlatımın toplamı 38-58 kelime olsun (yaklaşık 15-20 saniye).
+- Tüm anlatımın toplamı 26-42 kelime olsun. Sesli okununca TOPLAM 17-19 saniye sürmeli; sayılar sesli okunurken çok uzun sürer, bu yüzden en fazla 4 farklı sayı kullan ve büyük sayıları kısalt (339.102 yerine 339 bin gibi).
 - on_screen_text: ekrana basılacak en fazla 4 kelimelik büyük harfli vurgu.
 - visual değerleri: big_number, player_card, ranking_list, brawler_focus, comparison, zoom_punch.
 - effect değerleri: shake, glow, zoom, flash, none. Her videoda sahneler arası farklı efektler kullan.
@@ -43,6 +43,11 @@ console.log('Gercekler:\n' + facts.map((f) => `  ${f.id}: ${f.text}`).join('\n')
 
 let script = null;
 let errors = [];
+try {
+  const fb = JSON.parse(await readFile('out/tts_feedback.json', 'utf-8'));
+  errors = [fb.message];
+  console.log('Seslendirme geri bildirimi:', fb.message);
+} catch {}
 for (let attempt = 1; attempt <= 3; attempt++) {
   const candidate = await generateJson(model, buildPrompt(facts, errors));
   errors = validateScript(candidate, facts);
