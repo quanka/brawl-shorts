@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {buildPlayerRecordFacts, spokenName, allowedNumbers} from './lib/facts.mjs';
 import {validateScript} from './lib/validate.mjs';
+import {buildBrawlerLeaderFacts, buildTop3RaceFacts} from './content/builders.mjs';
 
 assert.equal(spokenName('『火|Tɪᴇs🥀』'), 'Ties');
 const ranking = {items: [{name: 'Ties', tag: '#A', trophies: 339112}, {name: 'Mikee', tag: '#B', trophies: 335416}]};
@@ -25,3 +26,13 @@ const bad = structuredClone(good);
 bad.scenes[0].narration = 'Ties 400.000 kupada ' + bad.scenes[0].narration;
 assert.ok(validateScript(bad, facts).some((e) => e.includes('izinli olmayan sayi')));
 console.log('selftest: TAMAM');
+
+const rk = {items: [{name: 'A', tag: '#1', trophies: 10000}, {name: 'B', tag: '#2', trophies: 9500}, {name: 'C', tag: '#3', trophies: 9000}]};
+const bl = buildBrawlerLeaderFacts({brawler: {id: 1, name: 'SHELLY', gadgets: [1, 2], starPowers: [1, 2]}, ranking: rk});
+assert.ok(bl.facts.length >= 5 && bl.data.bestBrawler.name === 'Shelly' && bl.data.players.length === 3);
+const t3 = buildTop3RaceFacts({ranking: rk});
+assert.ok(t3.facts.some((f) => f.text.includes('500')) && t3.data.players[2].trophies === 9000);
+const dup = structuredClone(good);
+dup.scenes[1].visual = 'big_number';
+assert.ok(validateScript(dup, facts).some((e) => e.includes('ayni visual')));
+console.log('selftest (icerik turleri): TAMAM');

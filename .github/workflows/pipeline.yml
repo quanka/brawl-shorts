@@ -2,6 +2,12 @@ name: Uretim hatti
 
 on:
   workflow_dispatch:
+    inputs:
+      content_type:
+        description: 'Icerik turu'
+        type: choice
+        default: auto
+        options: [auto, player_record, brawler_leader, top3_race]
   push:
     branches: [main]
     paths:
@@ -35,6 +41,7 @@ jobs:
         env:
           BRAWL_API_KEY: ${{ secrets.BRAWL_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CONTENT_TYPE: ${{ github.event.inputs.content_type || 'auto' }}
         run: |
           rm -f out/tts_feedback.json
           for i in 1 2 3 4; do

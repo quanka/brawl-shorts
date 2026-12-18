@@ -40,6 +40,8 @@ export function validateScript(script, facts) {
       }
     }
   });
+  const vis = scenes.map((x) => x.visual);
+  if (new Set(vis).size !== vis.length) errors.push('ayni visual birden fazla sahnede kullanilmis; hepsi farkli olmali');
   if (words < 26 || words > 42) errors.push(`toplam anlatim ${words} kelime; 26-42 arasi olmali (15-20 sn)`);
   return errors;
 }
