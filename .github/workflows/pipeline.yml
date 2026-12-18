@@ -1,0 +1,38 @@
+name: Uretim hatti
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/**'
+      - '.github/workflows/pipeline.yml'
+
+jobs:
+  pipeline:
+    name: Senaryo ve ses
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install edge-tts
+      - name: Mantik testleri (internetsiz)
+        run: |
+          node scripts/selftest.mjs
+          python scripts/tts.py --selftest
+      - name: 1) Gercek veriden senaryo
+        run: node scripts/make-script.mjs
+        env:
+          BRAWL_API_KEY: ${{ secrets.BRAWL_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - name: 2) Seslendirme ve kelime zamanlari
+        run: python scripts/tts.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: uretim-ciktilari
+          path: out/
