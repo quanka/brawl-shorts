@@ -4,6 +4,10 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    paths:
+      - 'src/**'
+      - 'package.json'
+      - '.github/workflows/render-test.yml'
 
 jobs:
   render:
