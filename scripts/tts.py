@@ -94,7 +94,7 @@ async def main():
         print(f"sahne {i + 1}: {d:.2f} sn, {len(words)} kelime olcumu, {src}")
     timeline, total = build_timeline(scenes, durations, words_all)
     (OUT / "timeline.json").write_text(
-        json.dumps({"voice": VOICE, "rate": RATE, "total_duration": total, "title": data["script"]["title"],
+        json.dumps({"voice": VOICE, "rate": RATE, "total_duration": total, "title": data["script"]["title"], "data": data.get("data", {}),
                     "scenes": timeline}, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )

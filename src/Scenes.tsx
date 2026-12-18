@@ -1,0 +1,332 @@
+import React from 'react';
+import {AbsoluteFill, Easing, interpolate, random, spring, useCurrentFrame, useVideoConfig} from 'remotion';
+import {loadFont} from '@remotion/google-fonts/LilitaOne';
+import type {Effect, SceneData, ShortData} from './types';
+
+export const {fontFamily} = loadFont('normal', {subsets: ['latin', 'latin-ext']});
+
+const CL = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
+const INK = '#1a0d3a';
+
+export const fmt = (n: number) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const up = (s: string) => s.toLocaleUpperCase('tr-TR');
+
+function usePop(delay = 0) {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  return spring({frame: frame - delay, fps, config: {damping: 9, stiffness: 150, mass: 0.7}});
+}
+
+// ---------- Arka plan: kodla uretilen, orijinal ----------
+export const Background: React.FC<{hue: number}> = ({hue}) => {
+  const frame = useCurrentFrame();
+  const shift = (frame * 3) % 160;
+  return (
+    <AbsoluteFill
+      style={{
+        background: `radial-gradient(circle at 50% 35%, hsl(${hue},85%,42%) 0%, hsl(${hue - 30},75%,16%) 55%, hsl(${hue - 50},70%,6%) 100%)`,
+      }}
+    >
+      <AbsoluteFill
+        style={{
+          opacity: 0.14,
+          backgroundImage: 'repeating-linear-gradient(115deg, #fff 0px, #fff 40px, transparent 40px, transparent 120px)',
+          backgroundPosition: `${shift}px 0px`,
+        }}
+      />
+      {Array.from({length: 16}).map((_, i) => {
+        const x = random(`px${i}`) * 1080;
+        const speed = 2 + random(`ps${i}`) * 4;
+        const size = 14 + random(`pz${i}`) * 30;
+        const y = 1920 - ((frame * speed * 3 + random(`py${i}`) * 2200) % 2200);
+        return (
+          <div
+            key={i}
+            style={{
+              position: 'absolute', left: x, top: y, width: size, height: size,
+              background: 'rgba(255,255,255,0.25)', transform: `rotate(${45 + frame * 2}deg)`,
+            }}
+          />
+        );
+      })}
+    </AbsoluteFill>
+  );
+};
+
+// ---------- Kamera efektleri ----------
+export function useCamera(effect: Effect, dur: number) {
+  const frame = useCurrentFrame();
+  let zoom = interpolate(frame, [0, dur], [1.0, 1.06], CL);
+  let dx = 0;
+  let dy = 0;
+  let flash = 0;
+  let glow = 1;
+  if (effect === 'zoom') zoom = interpolate(frame, [0, dur], [1.0, 1.22], CL);
+  if (effect === 'shake') {
+    const amp = interpolate(frame, [0, 18], [32, 0], CL);
+    dx = Math.sin(frame * 2.9) * amp;
+    dy = Math.cos(frame * 3.7) * amp;
+  }
+  if (effect === 'flash') flash = interpolate(frame, [0, 8], [0.95, 0], CL);
+  if (effect === 'glow') glow = 1.6 + Math.sin(frame / 3) * 0.6;
+  const entrance = interpolate(frame, [0, 6], [1.12, 1], {...CL, easing: Easing.out(Easing.cubic)});
+  return {transform: `translate(${dx}px, ${dy}px) scale(${zoom * entrance})`, flash, glow};
+}
+
+// ---------- Ortak parcalar ----------
+const Headline: React.FC<{text: string; glow: number; size?: number; delay?: number}> = ({text, glow, size = 120, delay = 0}) => {
+  const pop = usePop(delay);
+  return (
+    <div
+      style={{
+        fontFamily, fontSize: size, lineHeight: 1.02, textAlign: 'center', color: '#ffe14d',
+        WebkitTextStroke: `${Math.round(size / 9)}px ${INK}`, paintOrder: 'stroke fill',
+        textShadow: `0 0 ${30 * glow}px rgba(255,190,0,0.9), 0 10px 0 rgba(0,0,0,0.35)`,
+        transform: `scale(${pop})`, padding: '0 50px',
+      }}
+    >
+      {up(text)}
+    </div>
+  );
+};
+
+const Star: React.FC<{size: number; color?: string}> = ({size, color = '#ffd21f'}) => (
+  <svg width={size} height={size} viewBox="0 0 100 100">
+    <polygon
+      points="50,5 61,38 96,38 68,59 79,92 50,72 21,92 32,59 4,38 39,38"
+      fill={color} stroke={INK} strokeWidth="6" strokeLinejoin="round"
+    />
+  </svg>
+);
+
+// Gorsel yer tutucu: resmi Fan Kit gorselleri eklenince bunun yerine gelecek.
+const Portrait: React.FC<{label: string; size: number; hue?: number}> = ({label, size, hue = 280}) => {
+  const frame = useCurrentFrame();
+  return (
+    <div
+      style={{
+        width: size, height: size, borderRadius: size * 0.18, border: `10px solid ${INK}`,
+        background: `linear-gradient(145deg, hsl(${hue},80%,60%), hsl(${hue + 40},80%,35%))`,
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        boxShadow: '0 20px 0 rgba(0,0,0,0.35)', transform: `rotate(${Math.sin(frame / 12) * 2}deg)`,
+      }}
+    >
+      <span style={{fontFamily, fontSize: size * 0.55, color: '#fff', WebkitTextStroke: `8px ${INK}`, paintOrder: 'stroke fill'}}>
+        {up(label.slice(0, 1))}
+      </span>
+    </div>
+  );
+};
+
+const Rays: React.FC<{hue: number}> = ({hue}) => {
+  const frame = useCurrentFrame();
+  return (
+    <AbsoluteFill
+      style={{
+        opacity: 0.35,
+        background: `repeating-conic-gradient(from ${frame * 2}deg at 50% 42%, hsla(${hue},100%,70%,0.9) 0deg 12deg, transparent 12deg 30deg)`,
+      }}
+    />
+  );
+};
+
+const Center: React.FC<{children: React.ReactNode; gap?: number}> = ({children, gap = 40}) => (
+  <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', flexDirection: 'column', gap, paddingTop: 80, paddingBottom: 560}}>
+    {children}
+  </AbsoluteFill>
+);
+
+// ---------- Sahne sablonlari ----------
+type P = {sc: SceneData; data: ShortData; glow: number; hue: number};
+
+const BigNumber: React.FC<P> = ({sc, glow}) => {
+  const frame = useCurrentFrame();
+  const m = sc.on_screen_text.match(/\d[\d.]*/);
+  const value = m ? parseInt(m[0].replace(/\./g, ''), 10) : null;
+  const label = m ? sc.on_screen_text.replace(m[0], '').trim() : sc.on_screen_text;
+  const t = interpolate(frame, [0, 20], [0, 1], {...CL, easing: Easing.out(Easing.cubic)});
+  const pop = usePop(2);
+  return (
+    <Center gap={20}>
+      {value !== null ? (
+        <div
+          style={{
+            fontFamily, fontSize: 300, color: '#fff', transform: `scale(${pop})`, lineHeight: 1,
+            WebkitTextStroke: `26px ${INK}`, paintOrder: 'stroke fill',
+            textShadow: `0 0 ${50 * glow}px rgba(255,210,31,0.95), 0 16px 0 rgba(0,0,0,0.35)`,
+          }}
+        >
+          {fmt(value * t)}
+        </div>
+      ) : null}
+      {label ? <Headline text={label} glow={glow} size={110} delay={6} /> : null}
+    </Center>
+  );
+};
+
+const PlayerCard: React.FC<P> = ({sc, data, glow, hue}) => {
+  const frame = useCurrentFrame();
+  const p = data.players?.[0];
+  const pop = usePop(3);
+  const t = interpolate(frame, [4, 24], [0, 1], {...CL, easing: Easing.out(Easing.cubic)});
+  return (
+    <Center gap={30}>
+      <Headline text={sc.on_screen_text} glow={glow} size={92} />
+      {p ? (
+        <div
+          style={{
+            width: 840, padding: 40, borderRadius: 50, border: `12px solid ${INK}`, display: 'flex', flexDirection: 'column',
+            alignItems: 'center', gap: 20, transform: `scale(${pop})`, boxShadow: '0 24px 0 rgba(0,0,0,0.35)',
+            background: 'linear-gradient(160deg, rgba(255,255,255,0.22), rgba(0,0,0,0.35))',
+          }}
+        >
+          <Portrait label={p.name} size={380} hue={hue} />
+          <div style={{fontFamily, fontSize: 96, color: '#fff', WebkitTextStroke: `10px ${INK}`, paintOrder: 'stroke fill'}}>{up(p.name)}</div>
+          <div style={{display: 'flex', alignItems: 'center', gap: 16}}>
+            <Star size={100} />
+            <div style={{fontFamily, fontSize: 120, color: '#ffe14d', WebkitTextStroke: `10px ${INK}`, paintOrder: 'stroke fill'}}>
+              {fmt(p.trophies * t)}
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </Center>
+  );
+};
+
+const RankingList: React.FC<P> = ({sc, data, glow}) => {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const rows = (data.players ?? []).slice(0, 3);
+  return (
+    <Center gap={26}>
+      <Headline text={sc.on_screen_text} glow={glow} size={90} />
+      {rows.map((p, i) => {
+        const s = spring({frame: frame - 4 - i * 6, fps, config: {damping: 11, stiffness: 140}});
+        const first = i === 0;
+        return (
+          <div
+            key={p.rank}
+            style={{
+              width: 880, height: 170, borderRadius: 40, border: `10px solid ${INK}`, display: 'flex', alignItems: 'center',
+              justifyContent: 'space-between', padding: '0 40px', boxShadow: '0 14px 0 rgba(0,0,0,0.35)',
+              transform: `translateX(${(1 - s) * -1200}px)`,
+              background: first ? 'linear-gradient(90deg,#ffd21f,#ff9f1c)' : 'linear-gradient(90deg,#ffffff,#cfd6ff)',
+            }}
+          >
+            <div style={{fontFamily, fontSize: 90, color: INK, width: 110}}>{p.rank}</div>
+            <div style={{fontFamily, fontSize: 70, color: INK, flex: 1}}>{up(p.name)}</div>
+            <div style={{display: 'flex', alignItems: 'center', gap: 10}}>
+              <Star size={60} />
+              <div style={{fontFamily, fontSize: 64, color: INK}}>{fmt(p.trophies)}</div>
+            </div>
+          </div>
+        );
+      })}
+    </Center>
+  );
+};
+
+const Comparison: React.FC<P> = ({sc, data, glow}) => {
+  const frame = useCurrentFrame();
+  const a = data.players?.[0];
+  const b = data.players?.[1];
+  const grow = interpolate(frame, [4, 26], [0, 1], {...CL, easing: Easing.out(Easing.cubic)});
+  const badge = usePop(20);
+  if (!a || !b) return <Center><Headline text={sc.on_screen_text} glow={glow} /></Center>;
+  const max = Math.max(a.trophies, b.trophies);
+  const min = max * 0.8;
+  const width = (v: number) => 880 * (0.45 + 0.55 * ((v - min) / (max - min || 1))) * grow;
+  const bar = (name: string, v: number, color: string) => (
+    <div style={{display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'flex-start'}}>
+      <div style={{fontFamily, fontSize: 64, color: '#fff', WebkitTextStroke: `8px ${INK}`, paintOrder: 'stroke fill'}}>{up(name)}</div>
+      <div
+        style={{
+          width: width(v), height: 150, borderRadius: 36, border: `10px solid ${INK}`, background: color, display: 'flex',
+          alignItems: 'center', justifyContent: 'flex-end', paddingRight: 24, boxShadow: '0 12px 0 rgba(0,0,0,0.35)', minWidth: 120,
+        }}
+      >
+        <span style={{fontFamily, fontSize: 70, color: INK}}>{fmt(v)}</span>
+      </div>
+    </div>
+  );
+  return (
+    <Center gap={34}>
+      <Headline text={sc.on_screen_text} glow={glow} size={96} />
+      <div style={{display: 'flex', flexDirection: 'column', gap: 36, width: 880}}>
+        {bar(a.name, a.trophies, 'linear-gradient(90deg,#ffd21f,#ff9f1c)')}
+        {bar(b.name, b.trophies, 'linear-gradient(90deg,#8ec5ff,#4d7cff)')}
+      </div>
+      <div
+        style={{
+          fontFamily, fontSize: 90, color: '#fff', background: '#e63946', padding: '6px 40px', borderRadius: 30,
+          border: `10px solid ${INK}`, transform: `scale(${badge}) rotate(-3deg)`,
+        }}
+      >
+        +{fmt(a.trophies - b.trophies)}
+      </div>
+    </Center>
+  );
+};
+
+const BrawlerFocus: React.FC<P> = ({sc, data, glow, hue}) => {
+  const b = data.bestBrawler;
+  const pop = usePop(3);
+  const frame = useCurrentFrame();
+  const t = interpolate(frame, [4, 24], [0, 1], {...CL, easing: Easing.out(Easing.cubic)});
+  return (
+    <>
+      <Rays hue={hue} />
+      <Center gap={24}>
+        <Headline text={sc.on_screen_text} glow={glow} size={92} />
+        {b ? (
+          <>
+            <div style={{transform: `scale(${pop})`}}>
+              <Portrait label={b.name} size={520} hue={hue + 20} />
+            </div>
+            <div style={{fontFamily, fontSize: 150, color: '#fff', WebkitTextStroke: `16px ${INK}`, paintOrder: 'stroke fill', textShadow: `0 0 ${40 * glow}px rgba(255,210,31,0.9)`}}>
+              {up(b.name)}
+            </div>
+            <div style={{display: 'flex', alignItems: 'center', gap: 14}}>
+              <Star size={90} />
+              <div style={{fontFamily, fontSize: 110, color: '#ffe14d', WebkitTextStroke: `10px ${INK}`, paintOrder: 'stroke fill'}}>{fmt(b.trophies * t)}</div>
+            </div>
+          </>
+        ) : null}
+      </Center>
+    </>
+  );
+};
+
+const ZoomPunch: React.FC<P> = ({sc, glow, hue}) => {
+  const frame = useCurrentFrame();
+  const s = interpolate(frame, [0, 7], [2.8, 1], {...CL, easing: Easing.out(Easing.back(1.6))});
+  return (
+    <>
+      <Rays hue={hue} />
+      <Center>
+        <div style={{transform: `scale(${s})`}}>
+          <Headline text={sc.on_screen_text} glow={glow * 1.4} size={190} />
+        </div>
+      </Center>
+    </>
+  );
+};
+
+export const SceneContent: React.FC<P> = (props) => {
+  switch (props.sc.visual) {
+    case 'big_number':
+      return <BigNumber {...props} />;
+    case 'player_card':
+      return <PlayerCard {...props} />;
+    case 'ranking_list':
+      return <RankingList {...props} />;
+    case 'comparison':
+      return <Comparison {...props} />;
+    case 'brawler_focus':
+      return <BrawlerFocus {...props} />;
+    case 'zoom_punch':
+    default:
+      return <ZoomPunch {...props} />;
+  }
+};

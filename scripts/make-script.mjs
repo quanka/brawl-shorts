@@ -1,7 +1,7 @@
 // Gercek veriden dogrulanmis Turkce Shorts senaryosu uretir -> out/script.json
 import {mkdir, writeFile, readFile} from 'node:fs/promises';
 import {brawlGet} from './lib/brawl.mjs';
-import {buildPlayerRecordFacts} from './lib/facts.mjs';
+import {buildPlayerRecordFacts, spokenName, titleCase} from './lib/facts.mjs';
 import {pickModel, generateJson} from './lib/gemini.mjs';
 import {validateScript} from './lib/validate.mjs';
 
@@ -30,12 +30,17 @@ SADECE şu JSON biçiminde yanıt ver:
 ${previousErrors?.length ? `\nÖNCEKİ DENEMEDEKİ HATALAR, bunları düzelt:\n- ${previousErrors.join('\n- ')}\n` : ''}`;
 }
 
-const ranking = await brawlGet('/rankings/global/players?limit=2');
+const ranking = await brawlGet('/rankings/global/players?limit=3');
 const top = ranking.items?.[0];
 if (!top) throw new Error('Siralama bos dondu');
 const profile = await brawlGet(`/players/${encodeURIComponent(top.tag)}`);
 const brawlers = await brawlGet('/brawlers');
 const {facts} = buildPlayerRecordFacts({ranking, profile, brawlers});
+const bestB = [...(profile.brawlers ?? [])].sort((a, b) => b.trophies - a.trophies)[0];
+const data = {
+  players: (ranking.items ?? []).slice(0, 3).map((p, i) => ({rank: i + 1, name: spokenName(p.name), trophies: p.trophies})),
+  bestBrawler: bestB ? {name: titleCase(bestB.name), trophies: bestB.trophies} : null,
+};
 
 const model = await pickModel();
 console.log('Model:', model);
@@ -66,7 +71,7 @@ if (!script) {
 await mkdir('out', {recursive: true});
 await writeFile(
   'out/script.json',
-  JSON.stringify({content_type: 'player_record', language: 'tr', model, generated_at: new Date().toISOString(), facts, script}, null, 2),
+  JSON.stringify({content_type: 'player_record', language: 'tr', model, generated_at: new Date().toISOString(), facts, data, script}, null, 2),
 );
 console.log('\n=== SENARYO ===');
 console.log('Baslik:', script.title);
