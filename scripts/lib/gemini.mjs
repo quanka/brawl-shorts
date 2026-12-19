@@ -14,6 +14,11 @@ async function call(path, body) {
     method: body ? 'POST' : 'GET',
     headers: {'x-goog-api-key': key(), 'Content-Type': 'application/json'},
     body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(60000),
+  }).catch((e) => {
+    const err = new Error(`Gemini ag/zaman asimi: ${e.message}`);
+    err.status = 503;
+    throw err;
   });
   const text = await res.text();
   if (!res.ok) {
