@@ -318,15 +318,17 @@ const BrawlerFocus: React.FC<P> = ({sc, data, glow, hue}) => {
   );
 };
 
-const ZoomPunch: React.FC<P> = ({sc, glow, hue}) => {
+const ZoomPunch: React.FC<P> = ({sc, data, glow, hue}) => {
   const frame = useCurrentFrame();
+  const img = sc.brawler ? data.brawlerImages?.[sc.brawler] : undefined;
   const s = interpolate(frame, [0, 7], [2.8, 1], {...CL, easing: Easing.out(Easing.back(1.6))});
   return (
     <>
       <Rays hue={hue} />
       <Center>
+        {img ? <Portrait label={sc.brawler ?? '?'} size={430} hue={hue + 20} src={img} /> : null}
         <div style={{transform: `scale(${s})`}}>
-          <Headline text={sc.on_screen_text} glow={glow * 1.4} size={190} />
+          <Headline text={sc.on_screen_text} glow={glow * 1.4} size={img ? 150 : 190} />
         </div>
       </Center>
     </>

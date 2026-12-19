@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 VOICE = "tr-TR-AhmetNeural"
-RATE = "+18%"      # Shorts icin hizli tempo
+RATE = "-6%"       # yavas ve anlasilir tempo
 GAP = 0.12         # sahneler arasi bosluk (sn)
 OUT = pathlib.Path("out")
 AUDIO = OUT / "audio"
@@ -102,14 +102,14 @@ async def main():
     )
     print(f"\nToplam sure: {total:.2f} sn")
     fb = OUT / "tts_feedback.json"
-    if total > 38 or total < 27:
+    if total > 42 or total < 28:
         words = sum(len(sc["narration"].split()) for sc in scenes)
-        if total > 38:
-            msg = (f"Bu anlatim seslendirilince {total:.1f} saniye surdu; hedef 28-35 saniye (abone ol cagrisi dahil). "
-                   f"Anlatimi yaklasik %{int((1 - 32.0 / total) * 100)} kisalt (su an {words} kelime), "
+        if total > 42:
+            msg = (f"Bu anlatim seslendirilince {total:.1f} saniye surdu; hedef 32-38 saniye (hook ve abone ol cagrisi dahil). "
+                   f"Anlatimi yaklasik %{int((1 - 35.0 / total) * 100)} kisalt (su an {words} kelime), "
                    "sayilari kisalt, gereksiz cumleleri at.")
         else:
-            msg = (f"Bu anlatim seslendirilince sadece {total:.1f} saniye surdu; hedef 28-35 saniye (abone ol cagrisi dahil). "
+            msg = (f"Bu anlatim seslendirilince sadece {total:.1f} saniye surdu; hedef 32-38 saniye (hook ve abone ol cagrisi dahil). "
                    "Biraz daha uzat, ama yeni bilgi uydurma.")
         fb.write_text(json.dumps({"total": total, "message": msg}, ensure_ascii=False), encoding="utf-8")
         print(f"SONUC: Sure uygun degil ({total:.1f} sn) -> yeniden yazdirilacak.")

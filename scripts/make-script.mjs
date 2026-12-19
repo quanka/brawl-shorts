@@ -14,11 +14,12 @@ DOĞRULANMIŞ GERÇEKLER (tek bilgi kaynağın bu liste):
 ${factLines}
 
 KURALLAR:
+- HOOK (kanca): videonun en başında söylenecek, en fazla 12 kelimelik, merak uyandıran TEK cümle. En çarpıcı gerçeğe dayansın (örn. 'Bu adam Shelly ile 5000 kupa kastı!' gibi, ama yalnızca gerçeklerde varsa). on_screen_text en fazla 4 kelime. Hook'tan sonra otomatik olarak 'abone ol ve beğen' cümlesi eklenecek; sen yazma. scenes bölümü hook'u tekrar ETMESİN, konuyu açıp anlatsın.
 - Sadece yukarıdaki gerçekleri kullan. Listede olmayan hiçbir bilgi, sayı, isim, tahmin veya yorum ekleme.
 - Sayıları rakamla yaz ve gerçekte geçtiği biçimde kullan (örn. 339.112 veya 339 bin). Başka sayı uydurma, hesaplama yapma.
 - İlk cümle 2 saniye içinde izleyiciyi yakalayan çarpıcı bir giriş olsun.
-- Kısa, enerjik, konuşma diliyle Türkçe cümleler. Sahne sayısı 5 ile 8 arası. Sahneler arası geçişte konuyu değiştirirken yeni sahneyi doğal bir bağlaçla başlat. Son sahne izleyiciye yorum sorusu sorsun (abone ol/beğen çağrısını SEN yazma, o otomatik eklenecek).
-- Tüm anlatımın toplamı 50-68 kelime olsun. Sesli okununca TOPLAM 24-32 saniye sürmeli; sayılar sesli okunurken çok uzun sürer, bu yüzden en fazla 6 farklı sayı kullan ve büyük sayıları kısalt (339.102 yerine 339 bin gibi).
+- Kısa, enerjik, konuşma diliyle Türkçe cümleler. Sahne sayısı 5 ile 7 arası (hook hariç). Sahneler arası geçişte konuyu değiştirirken yeni sahneyi doğal bir bağlaçla başlat. Son sahne izleyiciye yorum sorusu sorsun.
+- scenes anlatımının toplamı 40-56 kelime olsun (hook hariç). Ses yavaş ve anlaşılır okunacak, sesli okununca 22-30 saniye sürmeli; sayılar sesli okunurken çok uzun sürer, bu yüzden en fazla 6 farklı sayı kullan ve büyük sayıları kısalt (339.102 yerine 339 bin gibi).
 - on_screen_text: ekrana basılacak en fazla 4 kelimelik büyük harfli vurgu.
 - visual değerleri: big_number, player_card, ranking_list, brawler_focus, comparison, zoom_punch, change_card, news_banner.
 - effect değerleri: shake, glow, zoom, flash, none. Her videoda sahneler arası farklı efektler kullan.
@@ -36,7 +37,7 @@ KURALLAR:
 - Supercell tarafından onaylanmış veya resmi bir içerikmiş gibi konuşma.
 
 SADECE şu JSON biçiminde yanıt ver:
-{"title": "kısa video başlığı", "scenes": [{"narration": "...", "on_screen_text": "...", "visual": "...", "effect": "...", "fact_ids": ["f1"]}]}
+{"title": "kısa video başlığı", "hook": {"narration": "...", "on_screen_text": "...", "fact_ids": ["f1"]}, "scenes": [{"narration": "...", "on_screen_text": "...", "visual": "...", "effect": "...", "fact_ids": ["f1"]}]}
 ${previousErrors?.length ? `\nÖNCEKİ DENEMEDEKİ HATALAR, bunları düzelt:\n- ${previousErrors.join('\n- ')}\n` : ''}`;
 }
 
@@ -92,13 +93,26 @@ for (const sc of script.scenes) {
   }
 }
 
-script.scenes.push({
-  narration: 'Böyle yeni haberleri kaçırmak istemiyorsan abone ol ve videoyu beğenmeyi unutma!',
-  on_screen_text: 'ABONE OL',
-  visual: 'subscribe_cta',
-  effect: 'zoom',
-  fact_ids: [],
-});
+// Acilis: once merak uyandiran kanca (hook), sonra abone ol/begen cagrisi, sonra asil haber.
+const hookText = `${script.hook.narration} ${script.hook.on_screen_text}`;
+const hookBrawler = Object.keys(data?.brawlerIds ?? {}).find((n) => new RegExp(n, 'i').test(hookText));
+script.scenes.unshift(
+  {
+    narration: script.hook.narration,
+    on_screen_text: script.hook.on_screen_text,
+    visual: 'zoom_punch',
+    effect: 'shake',
+    fact_ids: script.hook.fact_ids,
+    ...(hookBrawler ? {brawler: hookBrawler} : {}),
+  },
+  {
+    narration: 'Sen kanala abone ol ve videoyu beğen, ben de hemen anlatayım!',
+    on_screen_text: 'ABONE OL',
+    visual: 'subscribe_cta',
+    effect: 'zoom',
+    fact_ids: [],
+  },
+);
 
 await mkdir('out', {recursive: true});
 await writeFile(

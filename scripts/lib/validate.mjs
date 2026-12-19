@@ -13,12 +13,23 @@ export function validateScript(script, facts) {
   if (!script || typeof script !== 'object') return ['Cikti bir JSON nesnesi degil'];
   if (!script.title || typeof script.title !== 'string') errors.push('title eksik');
   const scenes = script.scenes;
-  if (!Array.isArray(scenes) || scenes.length < 5 || scenes.length > 8) {
-    errors.push('scenes 5 ile 8 arasi olmali');
+  if (!Array.isArray(scenes) || scenes.length < 5 || scenes.length > 7) {
+    errors.push('scenes 5 ile 7 arasi olmali');
     return errors;
   }
   const ids = new Set(facts.map((f) => f.id));
   const allowed = allowedNumbers(facts);
+  const h = script.hook;
+  if (!h || typeof h.narration !== 'string' || typeof h.on_screen_text !== 'string') {
+    errors.push('hook eksik (narration, on_screen_text, fact_ids)');
+  } else {
+    if (countWords(h.narration) > 14 || countWords(h.narration) < 4) errors.push('hook 4-14 kelime olmali');
+    if (countWords(h.on_screen_text) > 4) errors.push('hook on_screen_text en fazla 4 kelime olmali');
+    if (!Array.isArray(h.fact_ids) || !h.fact_ids.length || h.fact_ids.some((id) => !ids.has(id))) errors.push('hook fact_ids gecersiz');
+    for (const m of `${h.narration} ${h.on_screen_text}`.match(/\d[\d.,]*/g) ?? []) {
+      if (!allowed.has(m.replace(/[.,]/g, ''))) errors.push(`hook: izinli olmayan sayi "${m}"`);
+    }
+  }
   let words = 0;
   scenes.forEach((sc, i) => {
     const tag = `sahne ${i + 1}`;
@@ -42,6 +53,6 @@ export function validateScript(script, facts) {
   });
   const vis = scenes.map((x) => x.visual).filter((v) => v !== 'change_card');
   if (new Set(vis).size !== vis.length) errors.push('ayni visual birden fazla sahnede kullanilmis; hepsi farkli olmali');
-  if (words < 50 || words > 68) errors.push(`toplam anlatim ${words} kelime; 50-68 arasi olmali (24-32 sn)`);
+  if (words < 40 || words > 56) errors.push(`toplam anlatim ${words} kelime; 40-56 arasi olmali (22-30 sn)`);
   return errors;
 }
