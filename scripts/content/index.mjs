@@ -1,8 +1,11 @@
 import {brawlGet} from '../lib/brawl.mjs';
 import {buildPlayerRecordFacts, spokenName, titleCase} from '../lib/facts.mjs';
 import {buildBrawlerLeaderFacts, buildTop3RaceFacts} from './builders.mjs';
+import {collectBalance, collectNews} from './news.mjs';
 
-export const TYPES = ['player_record', 'brawler_leader', 'top3_race'];
+export const TYPES = ['balance_changes', 'news_post', 'brawler_leader', 'top3_race', 'player_record'];
+// Otomatik secimde agirlik: haber turleri daha sik (Cedere tarzi).
+const AUTO_ORDER = ['balance_changes', 'news_post', 'balance_changes', 'news_post', 'brawler_leader', 'top3_race'];
 
 async function playerRecord() {
   const ranking = await brawlGet('/rankings/global/players?limit=3');
@@ -41,10 +44,23 @@ async function top3Race() {
   return buildTop3RaceFacts({ranking});
 }
 
-export async function collect(requested) {
-  let type = requested && requested !== 'auto' ? requested : TYPES[Math.floor(Math.random() * TYPES.length)];
-  if (!TYPES.includes(type)) throw new Error(`Bilinmeyen icerik turu: ${type}`);
-  const fn = {player_record: playerRecord, brawler_leader: brawlerLeader, top3_race: top3Race}[type];
-  const out = await fn();
-  return {type, ...out};
+export async function collect(requested, models) {
+  const auto = !requested || requested === 'auto';
+  const types = auto ? [...new Set([...AUTO_ORDER.sort(() => Math.random() - 0.5), 'brawler_leader'])] : [requested];
+  let lastErr;
+  for (const type of types) {
+    if (!TYPES.includes(type)) throw new Error(`Bilinmeyen icerik turu: ${type}`);
+    try {
+      const fn = {
+        player_record: playerRecord, brawler_leader: brawlerLeader, top3_race: top3Race,
+        balance_changes: () => collectBalance(models), news_post: () => collectNews(models),
+      }[type];
+      return {type, ...(await fn())};
+    } catch (e) {
+      lastErr = e;
+      console.log(`Tur '${type}' kullanilamadi: ${e.message}`);
+      if (!auto) throw e;
+    }
+  }
+  throw lastErr;
 }

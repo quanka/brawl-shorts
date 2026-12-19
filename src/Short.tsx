@@ -72,7 +72,7 @@ const Scene: React.FC<{sc: SceneData; dur: number; data: Timeline['data']}> = ({
 export const Short: React.FC<Timeline> = (tl) => {
   const {fps, durationInFrames} = useVideoConfig();
   const chunks = React.useMemo(() => chunkWords(tl.scenes.flatMap((s) => s.words)), [tl.scenes]);
-  const impactVisuals = ['big_number', 'zoom_punch', 'comparison'];
+  const impactVisuals = ['big_number', 'zoom_punch', 'comparison', 'change_card', 'news_banner'];
 
   return (
     <AbsoluteFill style={{backgroundColor: '#0b0720'}}>

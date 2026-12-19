@@ -20,7 +20,7 @@ KURALLAR:
 - Kısa, enerjik, konuşma diliyle Türkçe cümleler. Sahne sayısı 4 ile 6 arası.
 - Tüm anlatımın toplamı 26-42 kelime olsun. Sesli okununca TOPLAM 17-19 saniye sürmeli; sayılar sesli okunurken çok uzun sürer, bu yüzden en fazla 4 farklı sayı kullan ve büyük sayıları kısalt (339.102 yerine 339 bin gibi).
 - on_screen_text: ekrana basılacak en fazla 4 kelimelik büyük harfli vurgu.
-- visual değerleri: big_number, player_card, ranking_list, brawler_focus, comparison, zoom_punch.
+- visual değerleri: big_number, player_card, ranking_list, brawler_focus, comparison, zoom_punch, change_card, news_banner.
 - effect değerleri: shake, glow, zoom, flash, none. Her videoda sahneler arası farklı efektler kullan.
 - Ekranda gösterilen görsel anlatımla ÇELİŞMEMELİ. Her visual şunu gösterir:
   * player_card: sıralamadaki 1. oyuncunun kartı (sadece 1. oyuncuyu anlatırken kullan)
@@ -29,7 +29,9 @@ KURALLAR:
   * brawler_focus: öne çıkan karakter (varsa) ve kupası
   * big_number: on_screen_text içindeki sayı büyük gösterilir
   * zoom_punch: sadece on_screen_text büyük vurgulanır
-- Her sahnede FARKLI bir visual kullan (aynı visual iki kez geçmesin) ve art arda aynı effect kullanma.
+  * change_card: bir savaşçının resmi notlardaki eski→yeni değerini gösterir (fact_ids içinde o değişikliğin gerçeği olmalı; her change_card FARKLI savaşçı)
+  * news_banner: 'YENİ' damgalı haber başlığı (giriş sahnesi için)
+- Her sahnede FARKLI bir visual kullan (yalnızca change_card birden fazla sahnede olabilir) ve art arda aynı effect kullanma.
 - Her sahnede kullandığın gerçeklerin id'lerini fact_ids listesine yaz.
 - Supercell tarafından onaylanmış veya resmi bir içerikmiş gibi konuşma.
 
@@ -38,13 +40,13 @@ SADECE şu JSON biçiminde yanıt ver:
 ${previousErrors?.length ? `\nÖNCEKİ DENEMEDEKİ HATALAR, bunları düzelt:\n- ${previousErrors.join('\n- ')}\n` : ''}`;
 }
 
-const content = await collect(process.env.CONTENT_TYPE);
-const {facts, data, angle} = content;
-console.log('Icerik turu:', content.type);
-
 const models = await pickModels();
 let model = models[0];
 console.log('Modeller (sirayla):', models.join(', '));
+const content = await collect(process.env.CONTENT_TYPE, models);
+const {facts, data, angle} = content;
+console.log('Icerik turu:', content.type);
+if (content.source) console.log('Kaynak:', content.source.title, content.source.url);
 console.log('Gercekler:\n' + facts.map((f) => `  ${f.id}: ${f.text}`).join('\n'));
 
 let script = null;
@@ -59,6 +61,7 @@ for (let attempt = 1; attempt <= 3; attempt++) {
   const candidate = res.json;
   model = res.model;
   errors = validateScript(candidate, facts);
+  if (!errors.length && content.check) errors.push(...content.check(candidate, facts));
   console.log(`\nDeneme ${attempt}: ${errors.length ? 'GECERSIZ' : 'GECERLI'}`);
   if (errors.length) console.log('  - ' + errors.join('\n  - '));
   else {
@@ -71,10 +74,21 @@ if (!script) {
   process.exit(1);
 }
 
+for (const sc of script.scenes) {
+  const f = facts.find((x) => (sc.fact_ids ?? []).includes(x.id) && x.change);
+  if (f) {
+    sc.change = f.change;
+    sc.brawler = f.change.brawler;
+  } else {
+    const named = Object.keys(data?.brawlerIds ?? {}).find((n) => new RegExp(n, 'i').test(sc.narration + ' ' + sc.on_screen_text));
+    if (named) sc.brawler = named;
+  }
+}
+
 await mkdir('out', {recursive: true});
 await writeFile(
   'out/script.json',
-  JSON.stringify({content_type: content.type, language: 'tr', model, generated_at: new Date().toISOString(), facts, data, script}, null, 2),
+  JSON.stringify({content_type: content.type, source: content.source ?? null, language: 'tr', model, generated_at: new Date().toISOString(), facts, data, script}, null, 2),
 );
 console.log('\n=== SENARYO ===');
 console.log('Baslik:', script.title);

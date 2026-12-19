@@ -1,6 +1,6 @@
 import {allowedNumbers} from './facts.mjs';
 
-const VISUALS = ['big_number', 'player_card', 'ranking_list', 'brawler_focus', 'comparison', 'zoom_punch'];
+const VISUALS = ['big_number', 'player_card', 'ranking_list', 'brawler_focus', 'comparison', 'zoom_punch', 'change_card', 'news_banner'];
 const EFFECTS = ['shake', 'glow', 'zoom', 'flash', 'none'];
 
 export function countWords(s) {
@@ -40,7 +40,7 @@ export function validateScript(script, facts) {
       }
     }
   });
-  const vis = scenes.map((x) => x.visual);
+  const vis = scenes.map((x) => x.visual).filter((v) => v !== 'change_card');
   if (new Set(vis).size !== vis.length) errors.push('ayni visual birden fazla sahnede kullanilmis; hepsi farkli olmali');
   if (words < 26 || words > 42) errors.push(`toplam anlatim ${words} kelime; 26-42 arasi olmali (15-20 sn)`);
   return errors;

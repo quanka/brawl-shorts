@@ -1,6 +1,6 @@
 export type Word = {text: string; start: number; end: number};
 
-export type Visual = 'big_number' | 'player_card' | 'ranking_list' | 'brawler_focus' | 'comparison' | 'zoom_punch';
+export type Visual = 'big_number' | 'player_card' | 'ranking_list' | 'brawler_focus' | 'comparison' | 'zoom_punch' | 'change_card' | 'news_banner';
 export type Effect = 'shake' | 'glow' | 'zoom' | 'flash' | 'none';
 
 export type SceneData = {
@@ -14,10 +14,13 @@ export type SceneData = {
   effect: Effect;
   fact_ids: string[];
   words: Word[];
+  brawler?: string;
+  change?: {brawler: string; label: string; from: string | null; to: string | null; value: string | null; direction: 'up' | 'down'; section: 'buff' | 'nerf' | 'change' | null};
 };
 
 export type ShortData = {
   players?: {rank: number; name: string; trophies: number; iconId?: number; image?: string}[];
+  brawlerImages?: Record<string, string>;
   bestBrawler?: {name: string; trophies: number; id?: number; image?: string} | null;
 };
 

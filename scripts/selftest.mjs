@@ -36,3 +36,23 @@ const dup = structuredClone(good);
 dup.scenes[1].visual = 'big_number';
 assert.ok(validateScript(dup, facts).some((e) => e.includes('ayni visual')));
 console.log('selftest (icerik turleri): TAMAM');
+
+// ---- Haber dogrulama testleri ----
+{
+  const {verifyChanges, buildChangeFacts} = await import('./content/news.mjs');
+  const lines = ['VINCE', 'Güçlendirmeler', '• Hiperşarjlı Süper: Beliren tırtıl sayısı 6\'dan 4\'e düşürüldü', '• Süper: Dost hayvan sağlık azaltımı %30 artırıldı'];
+  const bl = [{id: 16000009, name: 'VINCE'}, {id: 16000001, name: 'CHESTER'}];
+  const raw = [
+    {brawler: 'Vince', what: 'tırtıl sayısı', from: '6', to: '4', value: null, quote: "Hiperşarjlı Süper: Beliren tırtıl sayısı 6'dan 4'e düşürüldü"},
+    {brawler: 'Chester', what: 'uydurma', from: '1', to: '2', value: null, quote: 'Bu satir kaynakta yok degil mi'},
+    {brawler: 'Chester', what: 'sağlık', from: null, to: null, value: '%99', quote: 'Süper: Dost hayvan sağlık azaltımı %30 artırıldı'},
+  ];
+  const r = verifyChanges(raw, lines, bl);
+  assert.equal(r.kept.length, 1);
+  assert.equal(r.dropped.length, 2);
+  assert.equal(r.kept[0].direction, 'down');
+  assert.equal(r.kept[0].section, 'buff');
+  const f = buildChangeFacts(r.kept);
+  assert.ok(f[1].change && f[1].numbers.includes(6));
+  console.log('haber dogrulama testleri: OK');
+}

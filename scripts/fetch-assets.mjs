@@ -44,6 +44,20 @@ if (data.bestBrawler?.id) {
     got++;
   }
 }
+data.brawlerImages = {};
+for (const [name, id] of Object.entries(data.brawlerIds ?? {}).slice(0, 6)) {
+  if (data.bestBrawler?.id === id && data.bestBrawler.image) {
+    data.brawlerImages[name] = data.bestBrawler.image;
+    continue;
+  }
+  want++;
+  console.log(`Karakter gorseli: ${name} (${id})`);
+  const img = await download([`${CDN}/brawlers/model/${id}.png`, `${CDN}/brawlers/borders/${id}.png`], `img/brawler-${id}.png`);
+  if (img) {
+    data.brawlerImages[name] = img;
+    got++;
+  }
+}
 for (const p of data.players ?? []) {
   if (!p.iconId) continue;
   want++;

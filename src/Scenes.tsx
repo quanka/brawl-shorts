@@ -320,6 +320,67 @@ const ZoomPunch: React.FC<P> = ({sc, glow, hue}) => {
   );
 };
 
+const ChangeCard: React.FC<P> = ({sc, data, glow, hue}) => {
+  const frame = useCurrentFrame();
+  const c = sc.change;
+  const img = sc.brawler ? data.brawlerImages?.[sc.brawler] : undefined;
+  const pop = usePop(1);
+  const t = interpolate(frame, [6, 22], [0, 1], {...CL, easing: Easing.out(Easing.cubic)});
+  const isUp = c?.direction === 'up';
+  const good = c?.section ? c.section === 'buff' : isUp;
+  const col = good ? '#43e06b' : '#ff4d4d';
+  const tag = c?.section === 'buff' ? 'GÜÇLENDİRME' : c?.section === 'nerf' ? 'ZAYIFLATMA' : 'DEĞİŞİKLİK';
+  return (
+    <Center gap={24}>
+      <div style={{transform: `scale(${pop})`}}>
+        <Portrait label={sc.brawler ?? '?'} size={470} hue={hue + 20} src={img} />
+      </div>
+      <div style={{fontFamily, fontSize: 112, color: '#fff', WebkitTextStroke: `13px ${INK}`, paintOrder: 'stroke fill', transform: `scale(${pop})`}}>
+        {up(sc.brawler ?? sc.on_screen_text)}
+      </div>
+      <div style={{fontFamily, fontSize: 40, color: '#fff', background: col, border: `7px solid ${INK}`, borderRadius: 22, padding: '4px 30px', boxShadow: `0 0 ${30 * glow}px ${col}`}}>
+        {tag}
+      </div>
+      {c ? (
+        <div style={{display: 'flex', alignItems: 'center', gap: 24, opacity: t, transform: `translateY(${(1 - t) * 40}px)`}}>
+          {c.from && c.to ? (
+            <>
+              <div style={{fontFamily, fontSize: 96, color: '#ddd', WebkitTextStroke: `9px ${INK}`, paintOrder: 'stroke fill'}}>{c.from}</div>
+              <div style={{fontFamily, fontSize: 90, color: col, WebkitTextStroke: `9px ${INK}`, paintOrder: 'stroke fill'}}>➜</div>
+              <div style={{fontFamily, fontSize: 110, color: col, WebkitTextStroke: `10px ${INK}`, paintOrder: 'stroke fill'}}>{c.to}</div>
+            </>
+          ) : (
+            <div style={{fontFamily, fontSize: 120, color: col, WebkitTextStroke: `10px ${INK}`, paintOrder: 'stroke fill'}}>{isUp ? '▲' : '▼'} {c.value}</div>
+          )}
+        </div>
+      ) : null}
+      {c ? (
+        <div style={{fontFamily, fontSize: 46, color: '#fff', WebkitTextStroke: `7px ${INK}`, paintOrder: 'stroke fill', opacity: t, textAlign: 'center', padding: '0 60px'}}>
+          {up(c.label)}
+        </div>
+      ) : null}
+    </Center>
+  );
+};
+
+const NewsBanner: React.FC<P> = ({sc, data, glow, hue}) => {
+  const frame = useCurrentFrame();
+  const slide = interpolate(frame, [0, 10], [-900, 0], {...CL, easing: Easing.out(Easing.cubic)});
+  const img = sc.brawler ? data.brawlerImages?.[sc.brawler] : undefined;
+  return (
+    <>
+      <Rays hue={hue} />
+      <Center gap={50}>
+        <div style={{transform: `translateX(${slide}px) rotate(-4deg)`, fontFamily, fontSize: 84, color: '#fff', background: '#e8202a', border: `9px solid ${INK}`, borderRadius: 18, padding: '4px 44px', boxShadow: `0 0 ${30 * glow}px #ff4d4d`}}>
+          ⚡ YENİ HABER
+        </div>
+        {img ? <Portrait label={sc.brawler ?? '?'} size={400} hue={hue + 20} src={img} /> : null}
+        <Headline text={sc.on_screen_text} glow={glow} size={img ? 130 : 160} delay={4} />
+      </Center>
+    </>
+  );
+};
+
 export const SceneContent: React.FC<P> = (props) => {
   switch (props.sc.visual) {
     case 'big_number':
@@ -332,6 +393,10 @@ export const SceneContent: React.FC<P> = (props) => {
       return <Comparison {...props} />;
     case 'brawler_focus':
       return <BrawlerFocus {...props} />;
+    case 'change_card':
+      return <ChangeCard {...props} />;
+    case 'news_banner':
+      return <NewsBanner {...props} />;
     case 'zoom_punch':
     default:
       return <ZoomPunch {...props} />;
