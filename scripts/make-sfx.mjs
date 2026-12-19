@@ -56,30 +56,81 @@ function impact() {
 
 const tick = () => gen(0.09, (t) => Math.sin(2 * Math.PI * 2200 * t) * Math.exp(-t * 55) * 0.7);
 
-function bgm(sec = 24, bpm = 128) {
+// Orijinal, kodla uretilen enerjik elektronik muzik dongusu (140 BPM, La minor: Am - F - C - G).
+function bgm(bars = 16, bpm = 140) {
   const beat = 60 / bpm;
-  const bassNotes = [55, 55, 65.41, 49];
+  const sec = bars * 4 * beat;
+  const midi = (n) => 440 * Math.pow(2, (n - 69) / 12);
+  const prog = [
+    {root: 45, chord: [57, 60, 64]}, // Am
+    {root: 41, chord: [53, 57, 60]}, // F
+    {root: 48, chord: [55, 60, 64]}, // C
+    {root: 43, chord: [55, 59, 62]}, // G
+  ];
+  const arpPattern = [0, 1, 2, 1, 2, 1, 0, 2]; // 8 adet 16'lik
   let kickPhase = 0;
-  let bassPhase = 0;
+  let bassPh = 0;
   let prevN = 0;
+  const arpPh = [0, 0];
+  const padPh = [0, 0, 0];
   const out = gen(sec, (t) => {
+    const bar = Math.floor(t / (beat * 4));
+    const p = prog[bar % 4];
+    const full = bar >= 4; // ilk 4 olcu sade, sonra tam
+    const beatPos = (t / beat) % 4;
     const inBeat = t % beat;
-    kickPhase += (2 * Math.PI * (48 + 92 * Math.exp(-inBeat * 30))) / SR;
-    const kick = Math.sin(kickPhase) * Math.exp(-inBeat * 14);
-    const off = (t + beat / 2) % beat;
-    const n = rnd() * 2 - 1;
-    const hat = (n - prevN) * Math.exp(-off * 90) * 0.5;
-    prevN = n;
-    const bar = Math.floor(t / (beat * 4)) % 4;
-    const f = bassNotes[bar];
-    bassPhase += (2 * Math.PI * f) / SR;
-    const half = (t % (beat / 2)) / (beat / 2);
-    const bass = (Math.sin(bassPhase) + 0.3 * Math.sign(Math.sin(bassPhase))) * (1 - half * 0.7) * 0.35;
-    return kick * 0.9 + hat * 0.5 + bass;
+    // Kick: her vurusta, basinda hizli perde dususu
+    kickPhase += (2 * Math.PI * (45 + 110 * Math.exp(-inBeat * 38))) / SR;
+    const kick = Math.sin(kickPhase) * Math.exp(-inBeat * 11);
+    const duck = 1 - 0.65 * Math.exp(-inBeat * 9); // kick'e gore diger sesler kisilir
+    // Clap/snare: 2. ve 4. vurus
+    let snare = 0;
+    if (full || bar % 2 === 1) {
+      const sb = (t - beat) % (beat * 2);
+      const n = rnd() * 2 - 1;
+      snare = n * Math.exp(-sb * 22) * 0.45;
+    }
+    // Hi-hat: 16'lik, ofbeat'lerde acik
+    const sixteenth = beat / 4;
+    const inS = t % sixteenth;
+    const n2 = rnd() * 2 - 1;
+    const hh = (n2 - prevN) * Math.exp(-inS * (Math.floor(beatPos * 4) % 4 === 2 ? 38 : 120)) * (full ? 0.5 : 0.28);
+    prevN = n2;
+    // Bas: 8'lik offbeat testere
+    const inE = t % (beat / 2);
+    const bf = midi(p.root);
+    bassPh += (2 * Math.PI * bf) / SR;
+    const saw = ((bassPh / (2 * Math.PI)) % 1) * 2 - 1;
+    const bass = (Math.sin(bassPh) * 0.7 + saw * 0.25) * Math.exp(-inE * 5) * 0.55 * duck;
+    // Arp: 16'lik, ucuncu olcuden sonra
+    let arp = 0;
+    if (full) {
+      const step = Math.floor(t / sixteenth) % 8;
+      const note = p.chord[arpPattern[step]] + 12;
+      const f = midi(note);
+      arpPh[0] += (2 * Math.PI * f) / SR;
+      arpPh[1] += (2 * Math.PI * f * 1.006) / SR;
+      const sq = Math.sign(Math.sin(arpPh[0])) * 0.5 + Math.sin(arpPh[1]) * 0.5;
+      arp = sq * Math.exp(-inS * 14) * 0.22 * duck;
+    }
+    // Pad: yumusak akor
+    let pad = 0;
+    for (let i = 0; i < 3; i++) {
+      padPh[i] += (2 * Math.PI * midi(p.chord[i])) / SR;
+      pad += Math.sin(padPh[i]);
+    }
+    pad *= (full ? 0.07 : 0.1) * duck;
+    return kick * 0.95 + snare + hh + bass + arp + pad;
   });
   let peak = 0;
   for (const v of out) peak = Math.max(peak, Math.abs(v));
-  for (let i = 0; i < out.length; i++) out[i] = (out[i] / peak) * 0.8;
+  for (let i = 0; i < out.length; i++) out[i] = Math.tanh((out[i] / peak) * 1.3) * 0.75;
+  // Dongu birlesiminde patlama olmasin diye cok kisa fade
+  const fade = Math.floor(0.01 * SR);
+  for (let i = 0; i < fade; i++) {
+    out[i] *= i / fade;
+    out[out.length - 1 - i] *= i / fade;
+  }
   return out;
 }
 
