@@ -103,6 +103,20 @@ async function newestPost(titleRe, maxAgeDays) {
   return p;
 }
 
+export const balanceCheck = (script, facts) => {
+  const errs = [];
+  const cc = script.scenes.filter((s) => s.visual === 'change_card');
+  if (cc.length < 2) errs.push('en az 2 change_card sahnesi olmali');
+  const seen = new Set();
+  for (const s of cc) {
+    const f = facts.find((x) => (s.fact_ids ?? []).includes(x.id) && x.change);
+    if (!f) errs.push("change_card sahnesi bir degisiklik gerceginin id'sini fact_ids icinde icermeli");
+    else if (seen.has(f.change.brawler)) errs.push(`change_card'larda ${f.change.brawler} tekrar ediyor`);
+    else seen.add(f.change.brawler);
+  }
+  return errs;
+};
+
 export async function collectBalance(models) {
   const post = await newestPost(/sürüm notları/i, 75);
   const lines = post.text.split('\n');
@@ -130,19 +144,7 @@ ${section}`;
     data: {changes: top, brawlerIds: Object.fromEntries(top.map((c) => [c.brawler, c.brawlerId]))},
     angle: 'Son resmi güncellemedeki dengeleme değişiklikleri. Giriş sahnesi news_banner, ortadaki sahneler change_card (her biri FARKLI savaşçı), son sahne zoom_punch ile yorum çağrısı. Güçlenme/zayıflama ifadesini yalnızca gerçeklerde "Güçlendirmeler/Zayıflatmalar" yazıyorsa kullan.',
     source: {url: post.url, title: post.title},
-    check: (script, facts) => {
-      const errs = [];
-      const cc = script.scenes.filter((s) => s.visual === 'change_card');
-      if (cc.length < 2) errs.push('en az 2 change_card sahnesi olmali');
-      const seen = new Set();
-      for (const s of cc) {
-        const f = facts.find((x) => (s.fact_ids ?? []).includes(x.id) && x.change);
-        if (!f) errs.push('change_card sahnesi bir degisiklik gerceginin id\'sini fact_ids icinde icermeli');
-        else if (seen.has(f.change.brawler)) errs.push(`change_card'larda ${f.change.brawler} tekrar ediyor`);
-        else seen.add(f.change.brawler);
-      }
-      return errs;
-    },
+    check: balanceCheck,
   };
 }
 

@@ -16,9 +16,9 @@ const good = {title: 't', hook: {narration: 'Bu adam tam üç yüz otuz dokuz bi
   {narration: 'Dünyanın bir numarası Ties tam 339.112 kupada, inanılmaz bir seviye', on_screen_text: '339 BİN KUPA', visual: 'big_number', effect: 'shake', fact_ids: ['f1', 'f2']},
   {narration: 'İkinci sıradaki Mikee ile aradaki fark sadece 3.696 kupa', on_screen_text: 'FARK 3.696', visual: 'comparison', effect: 'glow', fact_ids: ['f4']},
   {narration: 'Üstelik 93.980 tane üç kontra üç galibiyeti var, bu delilik', on_screen_text: '93.980 GALİBİYET', visual: 'player_card', effect: 'zoom', fact_ids: ['f5']},
-  {narration: 'Peki sence bu oyuncu 350 bine ulaşabilir mi, yoruma yaz', on_screen_text: '350 BİN?', visual: 'zoom_punch', effect: 'flash', fact_ids: ['f7']},
-  {narration: 'İlk üçte kimlerin olduğunu görüyorsun, rekabet gerçekten çok kızışmış durumda', on_screen_text: 'İLK ÜÇ', visual: 'ranking_list', effect: 'none', fact_ids: ['f1']},
-  {narration: 'Sence zirveyi kim alır diye yoruma yaz', on_screen_text: 'SENCE?', visual: 'brawler_focus', effect: 'glow', fact_ids: ['f1']},
+  {narration: 'Sence 350 bine ulaşabilir mi', on_screen_text: '350 BİN?', visual: 'zoom_punch', effect: 'flash', fact_ids: ['f7']},
+  {narration: 'İlk üçte rekabet çok kızışmış durumda', on_screen_text: 'İLK ÜÇ', visual: 'ranking_list', effect: 'none', fact_ids: ['f1']},
+  {narration: 'Sence zirveyi kim alır', on_screen_text: 'SENCE?', visual: 'brawler_focus', effect: 'glow', fact_ids: ['f1']},
 ]};
 const errs = validateScript(good, facts);
 console.log('gecerli senaryo hatalari:', errs);

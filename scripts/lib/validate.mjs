@@ -53,6 +53,6 @@ export function validateScript(script, facts) {
   });
   const vis = scenes.map((x) => x.visual).filter((v) => v !== 'change_card');
   if (new Set(vis).size !== vis.length) errors.push('ayni visual birden fazla sahnede kullanilmis; hepsi farkli olmali');
-  if (words < 40 || words > 56) errors.push(`toplam anlatim ${words} kelime; 40-56 arasi olmali (22-30 sn)`);
+  if (words < 34 || words > 48) errors.push(`toplam anlatim ${words} kelime; 34-48 arasi olmali (18-26 sn)`);
   return errors;
 }

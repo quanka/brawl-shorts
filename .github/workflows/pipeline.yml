@@ -44,7 +44,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           CONTENT_TYPE: ${{ github.event.inputs.content_type || 'auto' }}
         run: |
-          rm -f out/tts_feedback.json
+          rm -f out/tts_feedback.json out/content_cache.json
           for i in 1 2 3 4; do
             echo "=== Tur $i ==="
             node scripts/make-script.mjs

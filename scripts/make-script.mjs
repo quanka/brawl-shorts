@@ -1,5 +1,7 @@
 // Gercek veriden dogrulanmis Turkce Shorts senaryosu uretir -> out/script.json
 import {mkdir, writeFile, readFile} from 'node:fs/promises';
+import {existsSync} from 'node:fs';
+import {balanceCheck} from './content/news.mjs';
 import {collect} from './content/index.mjs';
 import {pickModels, generateJson} from './lib/gemini.mjs';
 import {validateScript} from './lib/validate.mjs';
@@ -19,7 +21,7 @@ KURALLAR:
 - Sayıları rakamla yaz ve gerçekte geçtiği biçimde kullan (örn. 339.112 veya 339 bin). Başka sayı uydurma, hesaplama yapma.
 - İlk cümle 2 saniye içinde izleyiciyi yakalayan çarpıcı bir giriş olsun.
 - Kısa, enerjik, konuşma diliyle Türkçe cümleler. Sahne sayısı 5 ile 7 arası (hook hariç). Sahneler arası geçişte konuyu değiştirirken yeni sahneyi doğal bir bağlaçla başlat. Son sahne izleyiciye yorum sorusu sorsun.
-- scenes anlatımının toplamı 40-56 kelime olsun (hook hariç). Ses yavaş ve anlaşılır okunacak, sesli okununca 22-30 saniye sürmeli; sayılar sesli okunurken çok uzun sürer, bu yüzden en fazla 6 farklı sayı kullan ve büyük sayıları kısalt (339.102 yerine 339 bin gibi).
+- scenes anlatımının toplamı 34-48 kelime olsun (hook hariç). Ses yavaş ve anlaşılır okunacak, sesli okununca 18-26 saniye sürmeli; sayılar sesli okunurken çok uzun sürer, bu yüzden en fazla 6 farklı sayı kullan ve büyük sayıları kısalt (339.102 yerine 339 bin gibi).
 - on_screen_text: ekrana basılacak en fazla 4 kelimelik büyük harfli vurgu.
 - visual değerleri: big_number, player_card, ranking_list, brawler_focus, comparison, zoom_punch, change_card, news_banner.
 - effect değerleri: shake, glow, zoom, flash, none. Her videoda sahneler arası farklı efektler kullan.
@@ -44,7 +46,18 @@ ${previousErrors?.length ? `\nÖNCEKİ DENEMEDEKİ HATALAR, bunları düzelt:\n-
 const models = await pickModels();
 let model = models[0];
 console.log('Modeller (sirayla):', models.join(', '));
-const content = await collect(process.env.CONTENT_TYPE, models);
+// Yeniden deneme turlarinda ayni icerik kullanilir (Gemini kotasini bosa harcamamak icin).
+let content;
+const cachePath = 'out/content_cache.json';
+if (existsSync('out/tts_feedback.json') && existsSync(cachePath)) {
+  content = JSON.parse(await readFile(cachePath, 'utf-8'));
+  if (content.type === 'balance_changes') content.check = balanceCheck;
+  console.log('Onceki turun icerigi yeniden kullaniliyor.');
+} else {
+  content = await collect(process.env.CONTENT_TYPE, models);
+  await mkdir('out', {recursive: true});
+  await writeFile(cachePath, JSON.stringify(content));
+}
 const {facts, data, angle} = content;
 console.log('Icerik turu:', content.type);
 if (content.source) console.log('Kaynak:', content.source.title, content.source.url);
