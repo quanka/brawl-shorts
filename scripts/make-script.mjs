@@ -1,7 +1,7 @@
 // Gercek veriden dogrulanmis Turkce Shorts senaryosu uretir -> out/script.json
 import {mkdir, writeFile, readFile} from 'node:fs/promises';
 import {collect} from './content/index.mjs';
-import {pickModel, generateJson} from './lib/gemini.mjs';
+import {pickModels, generateJson} from './lib/gemini.mjs';
 import {validateScript} from './lib/validate.mjs';
 
 function buildPrompt(facts, angle, previousErrors) {
@@ -42,8 +42,9 @@ const content = await collect(process.env.CONTENT_TYPE);
 const {facts, data, angle} = content;
 console.log('Icerik turu:', content.type);
 
-const model = await pickModel();
-console.log('Model:', model);
+const models = await pickModels();
+let model = models[0];
+console.log('Modeller (sirayla):', models.join(', '));
 console.log('Gercekler:\n' + facts.map((f) => `  ${f.id}: ${f.text}`).join('\n'));
 
 let script = null;
@@ -54,7 +55,9 @@ try {
   console.log('Seslendirme geri bildirimi:', fb.message);
 } catch {}
 for (let attempt = 1; attempt <= 3; attempt++) {
-  const candidate = await generateJson(model, buildPrompt(facts, angle, errors));
+  const res = await generateJson(models, buildPrompt(facts, angle, errors));
+  const candidate = res.json;
+  model = res.model;
   errors = validateScript(candidate, facts);
   console.log(`\nDeneme ${attempt}: ${errors.length ? 'GECERSIZ' : 'GECERLI'}`);
   if (errors.length) console.log('  - ' + errors.join('\n  - '));

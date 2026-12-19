@@ -24,39 +24,46 @@ async function call(path, body) {
   return JSON.parse(text);
 }
 
-export async function pickModel() {
-  if (process.env.GEMINI_MODEL) return process.env.GEMINI_MODEL;
+export async function pickModels() {
+  if (process.env.GEMINI_MODEL) return [process.env.GEMINI_MODEL];
   const data = await call('/models?pageSize=200');
   const names = (data.models ?? [])
     .filter((m) => (m.supportedGenerationMethods ?? []).includes('generateContent'))
     .map((m) => m.name.replace(/^models\//, ''));
-  for (const p of PREFERRED) if (names.includes(p)) return p;
-  const flash = names.filter((n) => /^gemini-[\d.]+-flash(-lite)?$/.test(n));
-  if (flash.length) return flash.sort().reverse()[0];
-  throw new Error('Uygun Gemini modeli bulunamadi. Mevcut: ' + names.slice(0, 15).join(', '));
+  const list = PREFERRED.filter((p) => names.includes(p));
+  const flash = names.filter((n) => /^gemini-[\d.]+-flash(-lite)?$/.test(n)).sort().reverse();
+  for (const f of flash) if (!list.includes(f)) list.push(f);
+  if (!list.length) throw new Error('Uygun Gemini modeli bulunamadi. Mevcut: ' + names.slice(0, 15).join(', '));
+  return list;
 }
 
-// JSON dondurmesi istenen tek seferlik uretim; 429/503'te tekrar dener.
-export async function generateJson(model, prompt) {
+// JSON dondurmesi istenen uretim. Kota (429) veya sunucu hatasinda bekler, sonra siradaki modele gecer.
+export async function generateJson(models, prompt) {
   const body = {
     contents: [{role: 'user', parts: [{text: prompt}]}],
     generationConfig: {responseMimeType: 'application/json', temperature: 0.8},
   };
+  const waits = [5000, 15000, 30000];
   let lastErr;
-  for (let attempt = 1; attempt <= 4; attempt++) {
-    try {
-      const data = await call(`/models/${model}:generateContent`, body);
-      const parts = data.candidates?.[0]?.content?.parts ?? [];
-      const text = parts.filter((p) => p.text && !p.thought).map((p) => p.text).join('');
-      if (!text) throw new Error('Gemini bos yanit dondurdu: ' + JSON.stringify(data).slice(0, 300));
-      return JSON.parse(text.replace(/^```json\s*|\s*```$/g, ''));
-    } catch (e) {
-      lastErr = e;
-      if (e.status === 429 || e.status === 503 || e.status === 500) {
-        await new Promise((r) => setTimeout(r, 4000 * attempt));
-        continue;
+  for (const model of models) {
+    for (let attempt = 0; attempt <= waits.length; attempt++) {
+      try {
+        const data = await call(`/models/${model}:generateContent`, body);
+        const parts = data.candidates?.[0]?.content?.parts ?? [];
+        const text = parts.filter((p) => p.text && !p.thought).map((p) => p.text).join('');
+        if (!text) throw new Error('Gemini bos yanit dondurdu: ' + JSON.stringify(data).slice(0, 300));
+        return {json: JSON.parse(text.replace(/^```json\s*|\s*```$/g, '')), model};
+      } catch (e) {
+        lastErr = e;
+        const retryable = e.status === 429 || e.status === 503 || e.status === 500;
+        if (!retryable) throw e;
+        if (attempt < waits.length) {
+          console.log(`Gemini ${model} ${e.status}; ${waits[attempt] / 1000} sn bekleniyor...`);
+          await new Promise((r) => setTimeout(r, waits[attempt]));
+        } else {
+          console.log(`Gemini ${model} ${e.status}; siradaki modele geciliyor.`);
+        }
       }
-      throw e;
     }
   }
   throw lastErr;
