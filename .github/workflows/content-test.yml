@@ -33,3 +33,19 @@ jobs:
           BRAWL_API_KEY: ${{ secrets.BRAWL_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           CONTENT_TYPE: top3_race
+      - name: Dengeleme haberi
+        run: node scripts/make-script.mjs
+        env:
+          BRAWL_API_KEY: ${{ secrets.BRAWL_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CONTENT_TYPE: balance_changes
+      - name: Dengeleme gorselleri
+        run: |
+          node -e "const s=JSON.parse(require('fs').readFileSync('out/script.json','utf8'));require('fs').writeFileSync('out/timeline.json',JSON.stringify({data:s.data}))"
+          node scripts/fetch-assets.mjs
+      - name: Duyuru haberi
+        run: node scripts/make-script.mjs
+        env:
+          BRAWL_API_KEY: ${{ secrets.BRAWL_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CONTENT_TYPE: news_post

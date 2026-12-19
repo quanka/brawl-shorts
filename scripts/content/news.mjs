@@ -7,7 +7,7 @@ import {titleCase} from '../lib/facts.mjs';
 const DAY = 86400000;
 
 export const norm = (s) => String(s).replace(/\s+/g, ' ').trim();
-const key = (s) => String(s).toLocaleLowerCase('tr-TR').replace(/[^a-z0-9çğıöşü]/g, '');
+const key = (s) => String(s).toLowerCase().replace(/ı/g, 'i').replace(/İ/g, 'i').replace(/[^a-z0-9çğöşü]/g, '');
 const stripBullet = (s) => norm(s).replace(/^[•\-*–—\s]+/, '');
 
 // Alinti, kaynak metindeki bir satirda birebir geciyor mu? Satir indeksini dondurur (yoksa -1).
@@ -172,7 +172,7 @@ ${body}`;
       console.log('  elendi -', String(it.fact).slice(0, 70));
       continue;
     }
-    for (const b of brawlers) if (new RegExp(`(^|[^\\p{L}])${b.name.toLocaleLowerCase('tr-TR').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^\\p{L}]|$)`, 'iu').test(it.fact)) mentioned.set(titleCase(b.name), b.id);
+    for (const b of brawlers) if (new RegExp(`(^|[^\\p{L}])${b.name.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^\\p{L}]|$)`, 'iu').test(it.fact)) mentioned.set(titleCase(b.name), b.id);
     facts.push({id: `f${facts.length + 1}`, text: norm(it.fact), numbers: fnums.map(Number), source_quote: q});
   }
   console.log(`Dogrulanan bilgi: ${facts.length}`);
