@@ -61,6 +61,13 @@ for (let attempt = 1; attempt <= 3; attempt++) {
   const candidate = res.json;
   model = res.model;
   errors = validateScript(candidate, facts);
+  if (!errors.length) {
+    const isNews = ['balance_changes', 'news_post'].includes(content.type);
+    for (const sc of candidate.scenes) {
+      if (sc.visual === 'change_card' && content.type !== 'balance_changes') errors.push('change_card yalnizca dengeleme haberlerinde kullanilabilir');
+      if (sc.visual === 'news_banner' && !isNews) errors.push('news_banner yalnizca haber turlerinde kullanilabilir');
+    }
+  }
   if (!errors.length && content.check) errors.push(...content.check(candidate, facts));
   console.log(`\nDeneme ${attempt}: ${errors.length ? 'GECERSIZ' : 'GECERLI'}`);
   if (errors.length) console.log('  - ' + errors.join('\n  - '));
