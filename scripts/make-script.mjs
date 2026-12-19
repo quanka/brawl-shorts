@@ -22,6 +22,13 @@ KURALLAR:
 - on_screen_text: ekrana basılacak en fazla 4 kelimelik büyük harfli vurgu.
 - visual değerleri: big_number, player_card, ranking_list, brawler_focus, comparison, zoom_punch.
 - effect değerleri: shake, glow, zoom, flash, none. Her videoda sahneler arası farklı efektler kullan.
+- Ekranda gösterilen görsel anlatımla ÇELİŞMEMELİ. Her visual şunu gösterir:
+  * player_card: sıralamadaki 1. oyuncunun kartı (sadece 1. oyuncuyu anlatırken kullan)
+  * comparison: yalnızca 1. ve 2. oyuncunun kupasını ve aralarındaki farkı gösterir (başka bir fark söyleyeceksen bu visual'ı kullanma)
+  * ranking_list: ilk 3 oyuncunun listesi
+  * brawler_focus: öne çıkan karakter (varsa) ve kupası
+  * big_number: on_screen_text içindeki sayı büyük gösterilir
+  * zoom_punch: sadece on_screen_text büyük vurgulanır
 - Her sahnede FARKLI bir visual kullan (aynı visual iki kez geçmesin) ve art arda aynı effect kullanma.
 - Her sahnede kullandığın gerçeklerin id'lerini fact_ids listesine yaz.
 - Supercell tarafından onaylanmış veya resmi bir içerikmiş gibi konuşma.

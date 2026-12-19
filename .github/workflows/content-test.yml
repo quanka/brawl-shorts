@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/content-test.yml'
+      - 'scripts/**'
 
 jobs:
   content:
