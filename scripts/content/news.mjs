@@ -110,7 +110,7 @@ export async function collectBalance(models) {
   const section = post.text.slice(Math.max(0, start), Math.max(0, start) + 15000);
   const brawlers = (await brawlGet('/brawlers')).items ?? [];
   const prompt = `Aşağıda Brawl Stars'ın RESMİ Türkçe sürüm notlarının dengeleme bölümü var.
-Metindeki SAYISAL değişikliklerden, oyunculara en ilginç gelecek 6 tanesini seç (hepsi FARKLI savaşçılardan olsun).
+Metindeki SAYISAL değişikliklerden, oyunculara en ilginç gelecek 8 tanesini seç (hepsi FARKLI savaşçılardan olsun).
 Her biri için şu JSON nesnesini üret:
 {"brawler": "savaşçı adı (metindeki başlıktaki gibi)", "what": "neyin değiştiği, 2-6 kelime Türkçe", "from": "eski değer (metindeki gibi) ya da null", "to": "yeni değer ya da null", "value": "yalnızca tek değer varsa (örn. %30), yoksa null", "quote": "değişikliğin geçtiği satırı metinden AYNEN kopyala"}
 KURALLAR: quote metinde BİREBİR geçmeli. from/to/value quote içinde aynen geçmeli. Metinde olmayan hiçbir şey uydurma.
@@ -122,8 +122,8 @@ ${section}`;
   const {kept, dropped} = verifyChanges(res.json.changes, lines, brawlers);
   console.log(`Dogrulanan degisiklik: ${kept.length}, elenen: ${dropped.length}`);
   for (const d of dropped) console.log('  elendi -', d);
-  if (kept.length < 3) throw new Error('Yeterli dogrulanmis degisiklik yok (en az 3 gerekli)');
-  const top = kept.slice(0, 5);
+  if (kept.length < 4) throw new Error('Yeterli dogrulanmis degisiklik yok (en az 4 gerekli)');
+  const top = kept.slice(0, 6);
   const facts = buildChangeFacts(top);
   return {
     facts,
@@ -152,7 +152,7 @@ export async function collectNews(models) {
   const brawlers = (await brawlGet('/brawlers')).items ?? [];
   const body = post.text.slice(post.text.indexOf(post.title) >= 0 ? post.text.lastIndexOf(post.title) : 0, 14000);
   const prompt = `Aşağıda Brawl Stars'ın RESMİ Türkçe duyuru yazısı var.
-Oyuncuların en çok ilgisini çekecek 4-6 somut bilgiyi seç (yeni savaşçı, ücretsiz ödül, etkinlik tarihi, sezon yeniliği gibi).
+Oyuncuların en çok ilgisini çekecek 6-8 somut bilgiyi seç (yeni savaşçı, ücretsiz ödül, etkinlik tarihi, sezon yeniliği gibi).
 Her biri için: {"fact": "tek cümlelik, en fazla 22 kelimelik Türkçe bilgi cümlesi", "quote": "bilginin dayandığı cümleyi/satırı metinden AYNEN kopyala"}
 KURALLAR: quote metinde BİREBİR geçmeli. fact içindeki her SAYI quote içinde de geçmeli. Metinde olmayan hiçbir şey ekleme, tahmin yürütme.
 SADECE şu biçimde yanıt ver: {"items": [...]}

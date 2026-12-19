@@ -7,7 +7,7 @@ import {validateScript} from './lib/validate.mjs';
 function buildPrompt(facts, angle, previousErrors) {
   const factLines = facts.map((f) => `${f.id}: ${f.text}`).join('\n');
   return `Sen, Brawl Stars hakkında hızlı tempolu, profesyonel YouTube Shorts videoları yazan bir Türk içerik üreticisisin.
-Görev: Aşağıdaki DOĞRULANMIŞ GERÇEKLER listesinden 15-20 saniyelik bir Shorts senaryosu yaz.
+Görev: Aşağıdaki DOĞRULANMIŞ GERÇEKLER listesinden yaklaşık 30 saniyelik bir Shorts senaryosu yaz.
 Videonun açısı: ${angle}
 
 DOĞRULANMIŞ GERÇEKLER (tek bilgi kaynağın bu liste):
@@ -17,8 +17,8 @@ KURALLAR:
 - Sadece yukarıdaki gerçekleri kullan. Listede olmayan hiçbir bilgi, sayı, isim, tahmin veya yorum ekleme.
 - Sayıları rakamla yaz ve gerçekte geçtiği biçimde kullan (örn. 339.112 veya 339 bin). Başka sayı uydurma, hesaplama yapma.
 - İlk cümle 2 saniye içinde izleyiciyi yakalayan çarpıcı bir giriş olsun.
-- Kısa, enerjik, konuşma diliyle Türkçe cümleler. Sahne sayısı 4 ile 6 arası.
-- Tüm anlatımın toplamı 26-42 kelime olsun. Sesli okununca TOPLAM 17-19 saniye sürmeli; sayılar sesli okunurken çok uzun sürer, bu yüzden en fazla 4 farklı sayı kullan ve büyük sayıları kısalt (339.102 yerine 339 bin gibi).
+- Kısa, enerjik, konuşma diliyle Türkçe cümleler. Sahne sayısı 5 ile 8 arası. Sahneler arası geçişte konuyu değiştirirken yeni sahneyi doğal bir bağlaçla başlat. Son sahne izleyiciye yorum sorusu sorsun (abone ol/beğen çağrısını SEN yazma, o otomatik eklenecek).
+- Tüm anlatımın toplamı 50-68 kelime olsun. Sesli okununca TOPLAM 24-32 saniye sürmeli; sayılar sesli okunurken çok uzun sürer, bu yüzden en fazla 6 farklı sayı kullan ve büyük sayıları kısalt (339.102 yerine 339 bin gibi).
 - on_screen_text: ekrana basılacak en fazla 4 kelimelik büyük harfli vurgu.
 - visual değerleri: big_number, player_card, ranking_list, brawler_focus, comparison, zoom_punch, change_card, news_banner.
 - effect değerleri: shake, glow, zoom, flash, none. Her videoda sahneler arası farklı efektler kullan.
@@ -91,6 +91,14 @@ for (const sc of script.scenes) {
     if (named) sc.brawler = named;
   }
 }
+
+script.scenes.push({
+  narration: 'Böyle yeni haberleri kaçırmak istemiyorsan abone ol ve videoyu beğenmeyi unutma!',
+  on_screen_text: 'ABONE OL',
+  visual: 'subscribe_cta',
+  effect: 'zoom',
+  fact_ids: [],
+});
 
 await mkdir('out', {recursive: true});
 await writeFile(

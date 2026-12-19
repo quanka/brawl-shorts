@@ -1,6 +1,6 @@
 export type Word = {text: string; start: number; end: number};
 
-export type Visual = 'big_number' | 'player_card' | 'ranking_list' | 'brawler_focus' | 'comparison' | 'zoom_punch' | 'change_card' | 'news_banner';
+export type Visual = 'big_number' | 'player_card' | 'ranking_list' | 'brawler_focus' | 'comparison' | 'zoom_punch' | 'change_card' | 'news_banner' | 'subscribe_cta';
 export type Effect = 'shake' | 'glow' | 'zoom' | 'flash' | 'none';
 
 export type SceneData = {

@@ -1,9 +1,10 @@
 import React from 'react';
 import {AbsoluteFill, Easing, Img, interpolate, random, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
-import {loadFont} from '@remotion/google-fonts/LilitaOne';
+import {loadFont} from '@remotion/google-fonts/Baloo2';
 import type {Effect, SceneData, ShortData} from './types';
 
-export const {fontFamily} = loadFont('normal', {subsets: ['latin', 'latin-ext']});
+const loaded = loadFont('normal', {weights: ['800'], subsets: ['latin', 'latin-ext']});
+export const fontFamily = `${loaded.fontFamily}, 'DejaVu Sans', sans-serif`;
 
 const CL = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const INK = '#1a0d3a';
@@ -34,6 +35,18 @@ export const Background: React.FC<{hue: number}> = ({hue}) => {
           backgroundPosition: `${shift}px 0px`,
         }}
       />
+      <AbsoluteFill
+        style={{
+          opacity: 0.18,
+          backgroundImage: 'radial-gradient(circle, #fff 3px, transparent 4px)',
+          backgroundSize: '36px 36px',
+          backgroundPosition: `${(frame * 1.5) % 36}px ${(frame * 1.5) % 36}px`,
+          maskImage: 'linear-gradient(to bottom, #000 0%, transparent 55%)',
+          WebkitMaskImage: 'linear-gradient(to bottom, #000 0%, transparent 55%)',
+        }}
+      />
+      <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: 26, background: '#ffd21f', borderBottom: '8px solid #1a0d3a'}} />
+      <div style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: 26, background: '#ffd21f', borderTop: '8px solid #1a0d3a'}} />
       {Array.from({length: 16}).map((_, i) => {
         const x = random(`px${i}`) * 1080;
         const speed = 2 + random(`ps${i}`) * 4;
@@ -342,7 +355,7 @@ const ChangeCard: React.FC<P> = ({sc, data, glow, hue}) => {
         {tag}
       </div>
       {c ? (
-        <div style={{display: 'flex', alignItems: 'center', gap: 24, opacity: t, transform: `translateY(${(1 - t) * 40}px)`}}>
+        <div style={{display: 'flex', alignItems: 'center', gap: 24, opacity: t, transform: `translateY(${(1 - t) * 40}px)`, background: 'rgba(26,13,58,0.88)', border: '8px solid #ffd21f', borderRadius: 36, padding: '10px 44px', boxShadow: '0 14px 0 rgba(0,0,0,0.4)'}}>
           {c.from && c.to ? (
             <>
               <div style={{fontFamily, fontSize: 96, color: '#ddd', WebkitTextStroke: `9px ${INK}`, paintOrder: 'stroke fill'}}>{c.from}</div>
@@ -381,6 +394,49 @@ const NewsBanner: React.FC<P> = ({sc, data, glow, hue}) => {
   );
 };
 
+const Bell: React.FC<{size: number; swing?: number}> = ({size, swing = 0}) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" style={{transform: `rotate(${swing}deg)`, transformOrigin: '50% 10%'}}>
+    <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z" fill="#ffd21f" stroke={INK} strokeWidth="1.2" strokeLinejoin="round" />
+  </svg>
+);
+const Thumb: React.FC<{size: number}> = ({size}) => (
+  <svg width={size} height={size} viewBox="0 0 24 24">
+    <path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z" fill="#fff" stroke={INK} strokeWidth="1.2" strokeLinejoin="round" />
+  </svg>
+);
+
+export const ActionBadge: React.FC<{frame: number}> = ({frame}) => (
+  <div style={{display: 'flex', alignItems: 'center', gap: 18, background: '#e8202a', border: `7px solid ${INK}`, borderRadius: 60, padding: '6px 34px 6px 22px', boxShadow: '0 10px 0 rgba(0,0,0,0.4)'}}>
+    <Thumb size={70} />
+    <Bell size={76} swing={Math.sin(frame / 2.2) * 14} />
+    <span style={{fontFamily, fontSize: 54, color: '#fff', WebkitTextStroke: `7px ${INK}`, paintOrder: 'stroke fill'}}>BEĞEN • ABONE OL</span>
+  </div>
+);
+
+const SubscribeCta: React.FC<P> = ({glow, hue}) => {
+  const frame = useCurrentFrame();
+  const pop = usePop(2);
+  const pulse = 1 + Math.sin(frame / 4) * 0.04;
+  return (
+    <>
+      <Rays hue={hue} />
+      <Center gap={40}>
+        <div style={{transform: `scale(${pop})`}}>
+          <Headline text="HABERLERİ KAÇIRMA!" glow={glow} size={120} />
+        </div>
+        <div style={{transform: `scale(${pop * pulse})`, display: 'flex', alignItems: 'center', gap: 28, background: '#e8202a', border: `12px solid ${INK}`, borderRadius: 70, padding: '16px 60px 16px 40px', boxShadow: `0 16px 0 rgba(0,0,0,0.4), 0 0 ${40 * glow}px #ff4d4d`}}>
+          <Bell size={190} swing={Math.sin(frame / 2.2) * 16} />
+          <span style={{fontFamily, fontSize: 130, color: '#fff', WebkitTextStroke: `14px ${INK}`, paintOrder: 'stroke fill'}}>ABONE OL</span>
+        </div>
+        <div style={{transform: `scale(${pop})`, display: 'flex', alignItems: 'center', gap: 22}}>
+          <Thumb size={130} />
+          <span style={{fontFamily, fontSize: 110, color: '#fff', WebkitTextStroke: `12px ${INK}`, paintOrder: 'stroke fill'}}>BEĞEN</span>
+        </div>
+      </Center>
+    </>
+  );
+};
+
 export const SceneContent: React.FC<P> = (props) => {
   switch (props.sc.visual) {
     case 'big_number':
@@ -393,6 +449,8 @@ export const SceneContent: React.FC<P> = (props) => {
       return <Comparison {...props} />;
     case 'brawler_focus':
       return <BrawlerFocus {...props} />;
+    case 'subscribe_cta':
+      return <SubscribeCta {...props} />;
     case 'change_card':
       return <ChangeCard {...props} />;
     case 'news_banner':

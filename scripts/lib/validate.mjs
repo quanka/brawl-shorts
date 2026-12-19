@@ -13,8 +13,8 @@ export function validateScript(script, facts) {
   if (!script || typeof script !== 'object') return ['Cikti bir JSON nesnesi degil'];
   if (!script.title || typeof script.title !== 'string') errors.push('title eksik');
   const scenes = script.scenes;
-  if (!Array.isArray(scenes) || scenes.length < 4 || scenes.length > 6) {
-    errors.push('scenes 4 ile 6 arasi olmali');
+  if (!Array.isArray(scenes) || scenes.length < 5 || scenes.length > 8) {
+    errors.push('scenes 5 ile 8 arasi olmali');
     return errors;
   }
   const ids = new Set(facts.map((f) => f.id));
@@ -42,6 +42,6 @@ export function validateScript(script, facts) {
   });
   const vis = scenes.map((x) => x.visual).filter((v) => v !== 'change_card');
   if (new Set(vis).size !== vis.length) errors.push('ayni visual birden fazla sahnede kullanilmis; hepsi farkli olmali');
-  if (words < 26 || words > 42) errors.push(`toplam anlatim ${words} kelime; 26-42 arasi olmali (15-20 sn)`);
+  if (words < 50 || words > 68) errors.push(`toplam anlatim ${words} kelime; 50-68 arasi olmali (24-32 sn)`);
   return errors;
 }

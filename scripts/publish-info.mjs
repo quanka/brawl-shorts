@@ -1,0 +1,43 @@
+// Video bittikten sonra: YouTube basligi/aciklamasi hazirla ve Actions ozet sayfasina yaz.
+import {readFile, writeFile, appendFile} from 'node:fs/promises';
+
+const sc = JSON.parse(await readFile('out/script.json', 'utf-8'));
+const TYPE_TR = {
+  balance_changes: 'Dengeleme değişiklikleri haberi',
+  news_post: 'Resmi duyuru haberi',
+  brawler_leader: 'Karakter lideri',
+  top3_race: 'İlk 3 yarışı',
+  player_record: 'Oyuncu rekoru',
+};
+const title = `${sc.script.title} #Shorts`.slice(0, 100);
+const lines = [
+  sc.script.scenes.map((s) => s.narration).join(' '),
+  '',
+  sc.source ? `Kaynak: ${sc.source.title} - ${sc.source.url}` : 'Kaynak: Resmi Brawl Stars API',
+  '',
+  'Bu kanal resmi değildir. Supercell tarafından onaylanmamıştır veya desteklenmemiştir. Brawl Stars, Supercell\'in ticari markasıdır.',
+  '',
+  '#BrawlStars #BrawlStarsTürkiye #Shorts #BrawlStarsHaber',
+];
+const info = `BAŞLIK:\n${title}\n\nAÇIKLAMA:\n${lines.join('\n')}\n`;
+await writeFile('out/yayin_bilgisi.txt', info);
+
+const md = [
+  '# Video hazır',
+  '',
+  `**İçerik türü:** ${TYPE_TR[sc.content_type] ?? sc.content_type}`,
+  `**Başlık:** ${title}`,
+  sc.source ? `**Kaynak:** [${sc.source.title}](${sc.source.url})` : '',
+  '',
+  '## Videoyu nasıl indirirsin',
+  '1. Bu sayfanın **en altına** in, "Artifacts" bölümünü bul.',
+  '2. **short-video** yazana dokun, indir (zip içinden short.mp4 çıkar).',
+  '3. Başlık ve açıklama için aynı bölümdeki **uretim-ciktilari** → yayin_bilgisi.txt dosyasına bak.',
+  '',
+  '## Açıklama metni (YouTube için hazır)',
+  '```',
+  ...lines,
+  '```',
+].join('\n');
+if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, md + '\n');
+console.log(info);
