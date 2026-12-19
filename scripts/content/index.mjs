@@ -15,8 +15,8 @@ async function playerRecord() {
   return {
     facts,
     data: {
-      players: ranking.items.slice(0, 3).map((p, i) => ({rank: i + 1, name: spokenName(p.name), trophies: p.trophies})),
-      bestBrawler: best ? {name: titleCase(best.name), trophies: best.trophies} : null,
+      players: ranking.items.slice(0, 3).map((p, i) => ({rank: i + 1, name: spokenName(p.name), trophies: p.trophies, iconId: p.icon?.id})),
+      bestBrawler: best ? {name: titleCase(best.name), trophies: best.trophies, id: best.id} : null,
     },
     angle: 'Dünya 1.si oyuncunun rekor kupası, rakibine farkı ve en güçlü karakteri.',
   };

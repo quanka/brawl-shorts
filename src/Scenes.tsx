@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Easing, interpolate, random, spring, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Easing, Img, interpolate, random, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {loadFont} from '@remotion/google-fonts/LilitaOne';
 import type {Effect, SceneData, ShortData} from './types';
 
@@ -100,7 +100,7 @@ const Star: React.FC<{size: number; color?: string}> = ({size, color = '#ffd21f'
 );
 
 // Gorsel yer tutucu: resmi Fan Kit gorselleri eklenince bunun yerine gelecek.
-const Portrait: React.FC<{label: string; size: number; hue?: number}> = ({label, size, hue = 280}) => {
+const Portrait: React.FC<{label: string; size: number; hue?: number; src?: string}> = ({label, size, hue = 280, src}) => {
   const frame = useCurrentFrame();
   return (
     <div
@@ -111,9 +111,13 @@ const Portrait: React.FC<{label: string; size: number; hue?: number}> = ({label,
         boxShadow: '0 20px 0 rgba(0,0,0,0.35)', transform: `rotate(${Math.sin(frame / 12) * 2}deg)`,
       }}
     >
-      <span style={{fontFamily, fontSize: size * 0.55, color: '#fff', WebkitTextStroke: `8px ${INK}`, paintOrder: 'stroke fill'}}>
-        {up(label.slice(0, 1))}
-      </span>
+      {src ? (
+        <Img src={staticFile(src)} style={{width: '92%', height: '92%', objectFit: 'contain'}} />
+      ) : (
+        <span style={{fontFamily, fontSize: size * 0.55, color: '#fff', WebkitTextStroke: `8px ${INK}`, paintOrder: 'stroke fill'}}>
+          {up(label.slice(0, 1))}
+        </span>
+      )}
     </div>
   );
 };
@@ -180,7 +184,7 @@ const PlayerCard: React.FC<P> = ({sc, data, glow, hue}) => {
             background: 'linear-gradient(160deg, rgba(255,255,255,0.22), rgba(0,0,0,0.35))',
           }}
         >
-          <Portrait label={p.name} size={380} hue={hue} />
+          <Portrait label={p.name} size={380} hue={hue} src={p.image} />
           <div style={{fontFamily, fontSize: 96, color: '#fff', WebkitTextStroke: `10px ${INK}`, paintOrder: 'stroke fill'}}>{up(p.name)}</div>
           <div style={{display: 'flex', alignItems: 'center', gap: 16}}>
             <Star size={100} />
@@ -215,7 +219,10 @@ const RankingList: React.FC<P> = ({sc, data, glow}) => {
             }}
           >
             <div style={{fontFamily, fontSize: 90, color: INK, width: 110}}>{p.rank}</div>
-            <div style={{fontFamily, fontSize: 70, color: INK, flex: 1}}>{up(p.name)}</div>
+            {p.image ? (
+              <Img src={staticFile(p.image)} style={{width: 100, height: 100, borderRadius: 20, border: `6px solid ${INK}`, marginRight: 24}} />
+            ) : null}
+            <div style={{fontFamily, fontSize: 64, color: INK, flex: 1}}>{up(p.name)}</div>
             <div style={{display: 'flex', alignItems: 'center', gap: 10}}>
               <Star size={60} />
               <div style={{fontFamily, fontSize: 64, color: INK}}>{fmt(p.trophies)}</div>
@@ -282,7 +289,7 @@ const BrawlerFocus: React.FC<P> = ({sc, data, glow, hue}) => {
         {b ? (
           <>
             <div style={{transform: `scale(${pop})`}}>
-              <Portrait label={b.name} size={520} hue={hue + 20} />
+              <Portrait label={b.name} size={520} hue={hue + 20} src={b.image} />
             </div>
             <div style={{fontFamily, fontSize: 150, color: '#fff', WebkitTextStroke: `16px ${INK}`, paintOrder: 'stroke fill', textShadow: `0 0 ${40 * glow}px rgba(255,210,31,0.9)`}}>
               {up(b.name)}

@@ -52,6 +52,8 @@ jobs:
             if [ $code -ne 3 ]; then exit $code; fi
           done
           echo "Sure 4 denemede de uygun olmadi"; exit 1
+      - name: Oyun gorsellerini indir (Brawlify CDN)
+        run: node scripts/fetch-assets.mjs
       - name: Node paketlerini kur
         run: npm install
       - name: Tip kontrolu

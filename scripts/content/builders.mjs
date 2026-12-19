@@ -6,7 +6,7 @@ function adder(facts) {
 }
 
 const players3 = (ranking) =>
-  (ranking.items ?? []).slice(0, 3).map((p, i) => ({rank: i + 1, name: spokenName(p.name), trophies: p.trophies}));
+  (ranking.items ?? []).slice(0, 3).map((p, i) => ({rank: i + 1, name: spokenName(p.name), trophies: p.trophies, iconId: p.icon?.id}));
 
 // Belirli bir karakterde dunya siralamasi
 export function buildBrawlerLeaderFacts({brawler, ranking}) {
@@ -26,7 +26,7 @@ export function buildBrawlerLeaderFacts({brawler, ranking}) {
   if (g || s) add(`${b} karakterinin ${g} gadget'ı ve ${s} star power'ı var.`, [g, s]);
   return {
     facts,
-    data: {players: players3(ranking), bestBrawler: {name: b, trophies: p1.trophies}},
+    data: {players: players3(ranking), bestBrawler: {name: b, trophies: p1.trophies, id: brawler.id}},
     angle: `${b} karakterinin dünya sıralamasındaki ilk 3 oyuncusu ve aralarındaki kupa farkı. Karakterin adını girişte söyle.`,
   };
 }

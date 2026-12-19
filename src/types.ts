@@ -17,8 +17,8 @@ export type SceneData = {
 };
 
 export type ShortData = {
-  players?: {rank: number; name: string; trophies: number}[];
-  bestBrawler?: {name: string; trophies: number} | null;
+  players?: {rank: number; name: string; trophies: number; iconId?: number; image?: string}[];
+  bestBrawler?: {name: string; trophies: number; id?: number; image?: string} | null;
 };
 
 export type Timeline = {
