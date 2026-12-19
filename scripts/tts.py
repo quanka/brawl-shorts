@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
 """out/script.json -> sahne basina Turkce ses (edge-tts) + kelime zamanli out/timeline.json"""
 import asyncio
+import base64
 import json
+import os
 import pathlib
+import re
 import subprocess
 import sys
+import time
+import urllib.error
+import urllib.request
 
 VOICE = "tr-TR-AhmetNeural"
 RATE = "+6%"       # dengeli tempo (+18 cok hizli, -6 cok yavasti)
@@ -81,15 +87,112 @@ async def synth(text, path):
     return words
 
 
+GEMINI_API = "https://generativelanguage.googleapis.com/v1beta"
+GEMINI_VOICE = os.environ.get("GEMINI_VOICE", "Puck")
+STYLE = ("Say in an excited, natural, energetic Turkish YouTube gaming-news narrator voice, "
+         "with expressive intonation, lively emphasis and natural pauses, not like a robot: ")
+
+
+def _gemini_request(path, body=None):
+    req = urllib.request.Request(
+        GEMINI_API + path,
+        data=json.dumps(body).encode() if body is not None else None,
+        headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"], "Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(req, timeout=120) as r:
+        return json.loads(r.read())
+
+
+def pick_tts_models():
+    try:
+        items = _gemini_request("/models?pageSize=200").get("models", [])
+    except Exception as e:  # noqa: BLE001
+        print(f"Gemini model listesi alinamadi: {type(e).__name__}")
+        return []
+    names = [m["name"].split("/")[-1] for m in items
+             if "tts" in m["name"] and "generateContent" in m.get("supportedGenerationMethods", [])]
+    names.sort(key=lambda n: (0 if "flash" in n else 1, n))
+    return names
+
+
+def gemini_tts(models, text, path):
+    """Dogal Gemini sesi. Basarili ise True. Anahtar asla yazdirilmaz."""
+    body = {
+        "contents": [{"parts": [{"text": STYLE + text}]}],
+        "generationConfig": {
+            "responseModalities": ["AUDIO"],
+            "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": GEMINI_VOICE}}},
+        },
+    }
+    for model in models:
+        for attempt in range(3):
+            try:
+                data = _gemini_request(f"/models/{model}:generateContent", body)
+                part = data["candidates"][0]["content"]["parts"][0]["inlineData"]
+                pcm = base64.b64decode(part["data"])
+                m = re.search(r"rate=(\d+)", part.get("mimeType", ""))
+                rate = m.group(1) if m else "24000"
+                subprocess.run(
+                    ["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", rate, "-ac", "1", "-i", "pipe:0",
+                     "-af", "silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=1:stop_threshold=-45dB:stop_duration=0.3,apad=pad_dur=0.05",
+                     "-b:a", "128k", str(path)],
+                    input=pcm, check=True)
+                return True
+            except urllib.error.HTTPError as e:
+                print(f"  Gemini TTS {model}: HTTP {e.code}")
+                if e.code in (429, 500, 503) and attempt < 2:
+                    time.sleep(25 if e.code == 429 else 8)
+                    continue
+                break
+            except Exception as e:  # noqa: BLE001
+                print(f"  Gemini TTS {model}: {type(e).__name__}")
+                break
+    return False
+
+
+def scale_words(words, d_from, d_to):
+    f = d_to / d_from if d_from > 0 else 1.0
+    return [{"text": w["text"], "start": w["start"] * f, "end": w["end"] * f} for w in words]
+
+
 async def main():
     data = json.loads((OUT / "script.json").read_text(encoding="utf-8"))
     scenes = data["script"]["scenes"]
     AUDIO.mkdir(parents=True, exist_ok=True)
     durations, words_all = [], []
+    # 1) Edge ses: kelime zamanlari icin (ve yedek ses olarak)
+    edge = []
     for i, sc in enumerate(scenes):
         path = AUDIO / f"scene{i + 1}.mp3"
         words = await synth(sc["narration"], path)
+        edge.append((words, audio_duration(path)))
+    # 2) Gemini ile dogal ses dene; hepsi basarili olmazsa Edge sesi kullanilir
+    use_gemini = False
+    if os.environ.get("GEMINI_API_KEY") and os.environ.get("TTS_ENGINE", "gemini") == "gemini":
+        models = pick_tts_models()
+        print("Gemini TTS modelleri:", models[:3])
+        if models:
+            ok = True
+            gem = []
+            for i, sc in enumerate(scenes):
+                gpath = AUDIO / f"g{i + 1}.mp3"
+                if i:
+                    time.sleep(3)
+                if not gemini_tts(models, sc["narration"], gpath):
+                    ok = False
+                    break
+                gem.append(gpath)
+            if ok:
+                use_gemini = True
+                for i, gpath in enumerate(gem):
+                    gpath.replace(AUDIO / f"scene{i + 1}.mp3")
+    print("Ses motoru:", "Gemini (dogal)" if use_gemini else "Edge (yedek)")
+    for i, sc in enumerate(scenes):
+        path = AUDIO / f"scene{i + 1}.mp3"
         d = audio_duration(path)
+        words, d_edge = edge[i]
+        if use_gemini:
+            words = scale_words(words, d_edge, d)
         durations.append(d)
         words_all.append(words)
         src = "kelime zamani" if words else "YEDEK (harf orani)"

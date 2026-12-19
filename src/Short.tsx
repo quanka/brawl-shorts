@@ -131,17 +131,17 @@ export const Short: React.FC<Timeline> = (tl) => {
         return (
           <Sequence key={`a${i}`} from={from}>
             {sc.audio ? <Audio src={staticFile(sc.audio)} volume={1} /> : null}
-            <Audio src={staticFile('sfx/whoosh.wav')} volume={0.55} />
+            <Audio src={staticFile('sfx/whoosh.wav')} volume={0.2} />
             {impactVisuals.includes(sc.visual) ? (
               <Sequence from={5}>
-                <Audio src={staticFile('sfx/impact.wav')} volume={0.7} />
+                <Audio src={staticFile('sfx/impact.wav')} volume={0.3} />
               </Sequence>
             ) : null}
             {sc.visual === 'ranking_list' ? (
               <>
-                <Sequence from={4}><Audio src={staticFile('sfx/tick.wav')} volume={0.6} /></Sequence>
-                <Sequence from={10}><Audio src={staticFile('sfx/tick.wav')} volume={0.6} /></Sequence>
-                <Sequence from={16}><Audio src={staticFile('sfx/tick.wav')} volume={0.6} /></Sequence>
+                <Sequence from={4}><Audio src={staticFile('sfx/tick.wav')} volume={0.2} /></Sequence>
+                <Sequence from={10}><Audio src={staticFile('sfx/tick.wav')} volume={0.2} /></Sequence>
+                <Sequence from={16}><Audio src={staticFile('sfx/tick.wav')} volume={0.2} /></Sequence>
               </>
             ) : null}
           </Sequence>
@@ -151,7 +151,7 @@ export const Short: React.FC<Timeline> = (tl) => {
       <Audio
         src={staticFile('music/bgm.wav')}
         loop
-        volume={(f) => 0.2 * interpolate(f, [durationInFrames - 20, durationInFrames], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})}
+        volume={(f) => 0.34 * interpolate(f, [durationInFrames - 20, durationInFrames], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})}
       />
     </AbsoluteFill>
   );
