@@ -14,7 +14,7 @@ on:
         type: boolean
         default: false
   schedule:
-    # Istanbul saatiyle 12:00, 17:00, 21:00 (UTC 09, 14, 18). GitHub zamanlayicisi birkac dakika gecikebilir.
+    # Istanbul saatiyle 11:00, 16:00, 21:00 (UTC 08, 13, 18). GitHub zamanlayicisi birkac dakika gecikebilir.
     - cron: '0 8,13,18 * * *'
 
 concurrency:
