@@ -1,11 +1,12 @@
 import {brawlGet} from '../lib/brawl.mjs';
 import {buildPlayerRecordFacts, spokenName, titleCase} from '../lib/facts.mjs';
 import {buildBrawlerLeaderFacts, buildTop3RaceFacts} from './builders.mjs';
+import {collectShortsIdea} from './ideas.mjs';
 import {collectBalance, collectNews, collectFresh, collectTrendBrawler} from './news.mjs';
 
-export const TYPES = ['fresh_news', 'trend_brawler', 'balance_changes', 'news_post', 'brawler_leader', 'top3_race', 'player_record'];
+export const TYPES = ['shorts_idea', 'fresh_news', 'trend_brawler', 'balance_changes', 'news_post', 'brawler_leader', 'top3_race', 'player_record'];
 // Otomatik secimde agirlik: haber turleri daha sik (Cedere tarzi).
-const AUTO_ORDER = ['fresh_news', 'trend_brawler', 'balance_changes', 'news_post']; // once en guncel haber, olmazsa resmi notlar
+const AUTO_ORDER = ['shorts_idea', 'trend_brawler', 'balance_changes', 'news_post']; // once en guncel haber, olmazsa resmi notlar
 
 async function playerRecord() {
   const ranking = await brawlGet('/rankings/global/players?limit=3');
@@ -53,7 +54,7 @@ export async function collect(requested, models) {
     try {
       const fn = {
         player_record: playerRecord, brawler_leader: brawlerLeader, top3_race: top3Race,
-        balance_changes: () => collectBalance(models), fresh_news: () => collectFresh(models), trend_brawler: () => collectTrendBrawler(models, buildBrawlerLeaderFacts), news_post: () => collectNews(models),
+        balance_changes: () => collectBalance(models), fresh_news: () => collectFresh(models), shorts_idea: () => collectShortsIdea(models), trend_brawler: () => collectTrendBrawler(models, buildBrawlerLeaderFacts), news_post: () => collectNews(models),
       }[type];
       return {type, ...(await fn())};
     } catch (e) {

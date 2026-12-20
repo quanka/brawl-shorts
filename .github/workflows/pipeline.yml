@@ -8,7 +8,7 @@ on:
         description: 'Icerik turu'
         type: choice
         default: auto
-        options: [auto, fresh_news, trend_brawler, balance_changes, news_post, brawler_leader, top3_race, player_record]
+        options: [auto, shorts_idea, fresh_news, trend_brawler, balance_changes, news_post, brawler_leader, top3_race, player_record]
   push:
     branches: [main]
     paths:

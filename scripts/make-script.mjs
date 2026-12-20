@@ -76,7 +76,7 @@ for (let attempt = 1; attempt <= 3; attempt++) {
   model = res.model;
   errors = validateScript(candidate, facts);
   if (!errors.length) {
-    const isNews = ['balance_changes', 'news_post', 'fresh_news'].includes(content.type);
+    const isNews = ['balance_changes', 'news_post', 'fresh_news', 'shorts_idea'].includes(content.type);
     for (const sc of candidate.scenes) {
       if (sc.visual === 'change_card' && content.type !== 'balance_changes') errors.push('change_card yalnizca dengeleme haberlerinde kullanilabilir');
       if (sc.visual === 'news_banner' && !isNews) errors.push('news_banner yalnizca haber turlerinde kullanilabilir');
@@ -106,7 +106,7 @@ for (const sc of script.scenes) {
   }
 }
 
-repairVisuals(script.scenes, {news: ['balance_changes', 'news_post', 'fresh_news'].includes(content.type)});
+repairVisuals(script.scenes, {news: ['balance_changes', 'news_post', 'fresh_news', 'shorts_idea'].includes(content.type)});
 
 // Acilis: once merak uyandiran kanca (hook), sonra abone ol/begen cagrisi, sonra asil haber.
 const hookText = `${script.hook.narration} ${script.hook.on_screen_text}`;

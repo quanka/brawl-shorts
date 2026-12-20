@@ -5,6 +5,7 @@ const sc = JSON.parse(await readFile('out/script.json', 'utf-8'));
 const TYPE_TR = {
   balance_changes: 'Dengeleme değişiklikleri haberi',
   news_post: 'Resmi duyuru haberi',
+  shorts_idea: 'YouTube Shorts gündem fikri',
   fresh_news: 'Güncel haber (web aramasıyla bulundu)',
   trend_brawler: 'Gündemdeki savaşçı',
   brawler_leader: 'Karakter lideri',
@@ -15,7 +16,7 @@ const title = `${sc.script.title} #Shorts`.slice(0, 100);
 const lines = [
   sc.script.scenes.map((s) => s.narration).join(' '),
   '',
-  sc.source ? `Kaynak: ${sc.source.title} - ${sc.source.url}` : 'Kaynak: Resmi Brawl Stars API',
+  sc.content_type === 'shorts_idea' ? `Not: Bu video resmi bir haber değil, topluluğun YouTube Shorts'ta konuştuğu bir gündem konusudur. ${sc.source.title}` : sc.source ? `Kaynak: ${sc.source.title} - ${sc.source.url}` : 'Kaynak: Resmi Brawl Stars API',
   '',
   'Bu kanal resmi değildir. Supercell tarafından onaylanmamıştır veya desteklenmemiştir. Brawl Stars, Supercell\'in ticari markasıdır.',
   '',
