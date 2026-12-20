@@ -179,6 +179,7 @@ async function extractNewsFacts(post, models, angle, trendTitles = []) {
 Oyuncuların en çok ilgisini çekecek 6-8 somut bilgiyi seç (yeni savaşçı, ücretsiz ödül, etkinlik tarihi, sezon yeniliği, güncelleme gibi). Söylenti/tahmin içeren cümleleri SEÇME; yalnızca yazının kesin olarak bildirdiği bilgileri seç.
 Her biri için: {"fact": "tek cümlelik, en fazla 22 kelimelik TÜRKÇE bilgi cümlesi", "quote": "bilginin dayandığı cümleyi/satırı metinden AYNEN kopyala (yazının kendi dilinde)"}
 KURALLAR: quote metinde BİREBİR geçmeli. fact içindeki her SAYI quote içinde de geçmeli. Metinde olmayan hiçbir şey ekleme, tahmin yürütme.
+ÖNEMLİ: SADECE Brawl Stars oyunuyla ilgili bilgileri seç. Yazıda başka oyunlar, filmler veya konular varsa onları tamamen YOK SAY.
 SADECE şu biçimde yanıt ver: {"items": [...]}
 
 ${trendTitles.length ? `Şu an YouTube Shorts'ta popüler konular (bunlarla ilgili bilgileri ÖNCELİKLE seç): ${trendTitles.join(' / ')}\n` : ''}
@@ -266,6 +267,15 @@ async function feedItems(now, maxDays, extra = [], trendRe = null) {
     .sort((a, b) => b.date - a.date);
 }
 
+// Haber gercekten Brawl Stars hakkinda mi? (coklu-konu ozetleri, baska oyun haberleri elenir)
+export function isOnTopic(title, text) {
+  if (/(digest|roundup|round-up|weekly|this week|haftalık|haftanın|özet|news recap|\bvs\.?\b.*\bvs\b)/i.test(title)) return false;
+  if ((title.match(/—|–| \| /g) ?? []).length >= 2) return false;
+  const mentions = (text.match(/brawl stars/gi) ?? []).length;
+  const density = mentions / Math.max(1, text.length / 1000);
+  return mentions >= 6 && density >= 1.2;
+}
+
 // Son 1 haftanin haberlerini RSS'ten bul; sayfayi kendimiz okuyup alintilari dogrula.
 export async function collectFresh(models) {
   const now = new Date();
@@ -281,7 +291,9 @@ export async function collectFresh(models) {
   const week = items.length;
   // Hafta sessizse pencereyi 15 gune kadar genislet (yine de en yeni olandan baslanir)
   if (week < 3) items = await feedItems(now, 15, extra, trendRe);
-  if (trendRe) items.sort((a, b) => Number(trendRe.test(b.title)) - Number(trendRe.test(a.title)) || b.date - a.date);
+  const hot = new RegExp(`${trendRe ? trendRe.source + '|' : ''}brawlid|brawl talk|sezon|season|yeni sava|new brawler`, 'i');
+  items.sort((a, b) => Number(hot.test(b.title)) - Number(hot.test(a.title)) || b.date - a.date);
+  if (false) items.sort((a, b) => Number(trendRe.test(b.title)) - Number(trendRe.test(a.title)) || b.date - a.date);
   console.log(`Son ${week < 3 ? 15 : 8} gunde ${items.length} haber basligi:`);
   for (const i of items.slice(0, 12)) console.log(`  ${i.date.toISOString().slice(0, 10)} | ${new URL(i.link).hostname} | ${i.title.slice(0, 70)}`);
   let tried = 0;
@@ -292,7 +304,7 @@ export async function collectFresh(models) {
       if (!res.ok) { console.log(`  sayfa ${res.status}: ${new URL(it.link).hostname}`); continue; }
       const text = htmlToText(await res.text());
       const mentions = (text.match(/brawl stars/gi) ?? []).length;
-      if (text.length < 1500 || mentions < 4) { console.log(`  sayfa yetersiz/konu disi: ${new URL(it.link).hostname} (${text.length} karakter, ${mentions} Brawl Stars anisi)`); continue; }
+      if (text.length < 1500 || !isOnTopic(it.title, text)) { console.log(`  sayfa yetersiz/konu disi: ${new URL(it.link).hostname} (${text.length} karakter, ${mentions} Brawl Stars anisi)`); continue; }
       tried++;
       const post = {title: it.title.replace(/\s+-\s+[^-]+$/, ''), text, url: res.url, date: it.date};
       console.log(`Secilen guncel yazi: ${post.title} (${it.date.toISOString().slice(0, 10)}) ${post.url}`);
