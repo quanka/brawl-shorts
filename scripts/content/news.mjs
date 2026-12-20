@@ -217,7 +217,7 @@ export async function collectNews(models) {
 export async function collectFresh(models) {
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
-  const q = `Today is ${today}. Find the most recent news about the mobile game Brawl Stars published in the last 3 weeks: new brawler, new season, update, free rewards, events, balance changes, Brawl Talk. Prefer official Supercell sources and well-known gaming news sites. Summarize briefly.`;
+  const q = `Today is ${today}. Find the most recent news about the mobile game Brawl Stars published in the last 7 days: new brawler, new season, update, free rewards, events, balance changes, Brawl Talk. Prefer official Supercell sources and well-known gaming news sites. Summarize briefly.`;
   const {sources, model} = await searchGrounded(models, q);
   console.log(`Arama (${model}): ${sources.length} kaynak`);
   const cands = [];
@@ -235,13 +235,13 @@ export async function collectFresh(models) {
       const title = decodeEntities((html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? src.title).replace(/\s+/g, ' ').trim());
       const age = date ? Math.round((now - date) / DAY) : null;
       console.log(`  kaynak: ${new URL(res.url).hostname} | ${title.slice(0, 60)} | ${date ? date.toISOString().slice(0, 10) : 'tarih yok'} | ${text.length} karakter`);
-      if (date && age <= 24 && text.length > 1500) cands.push({title, text, url: res.url, date});
+      if (date && age <= 8 && text.length > 1500) cands.push({title, text, url: res.url, date});
     } catch (e) {
       console.log(`  kaynak okunamadi: ${String(e.message).slice(0, 60)}`);
     }
   }
   cands.sort((a, b) => b.date - a.date);
-  if (!cands.length) throw new Error('Son 24 gunde tarihli, okunabilir guncel haber bulunamadi');
+  if (!cands.length) throw new Error('Son 8 gunde tarihli, okunabilir guncel haber bulunamadi');
   for (const post of cands.slice(0, 3)) {
     try {
       console.log(`Secilen guncel yazi: ${post.title} (${post.date.toISOString().slice(0, 10)}) ${post.url}`);
