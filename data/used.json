@@ -43,5 +43,25 @@
   "key": "news:https://supercell.com/brawlstars/tr/blog/game-updates/s%C3%BCr%C3%BCm-notlar%C4%B1-kas%C4%B1m-2026/",
   "type": "news_post",
   "date": "2026-12-20"
+ },
+ {
+  "key": "bal:16000040:r6f1mn",
+  "type": "balance_changes",
+  "date": "2026-12-20"
+ },
+ {
+  "key": "bal:16000065:147ni4t",
+  "type": "balance_changes",
+  "date": "2026-12-20"
+ },
+ {
+  "key": "bal:16000111:i5ju2m",
+  "type": "balance_changes",
+  "date": "2026-12-20"
+ },
+ {
+  "key": "bal:16000112:4ldlwx",
+  "type": "balance_changes",
+  "date": "2026-12-20"
  }
 ]
