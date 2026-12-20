@@ -1,7 +1,8 @@
 // Resmi Supercell duyurularindan HABER icerigi: her bilgi kaynak metinden birebir alintiyla dogrulanir.
 import {brawlGet} from '../lib/brawl.mjs';
-import {generateJson} from '../lib/gemini.mjs';
+import {generateJson, searchGrounded} from '../lib/gemini.mjs';
 import {collectCandidates, fetchPost} from '../lib/news.mjs';
+import {htmlToText, decodeEntities} from '../lib/news.mjs';
 import {titleCase} from '../lib/facts.mjs';
 
 const DAY = 86400000;
@@ -148,14 +149,34 @@ ${section}`;
   };
 }
 
-export async function collectNews(models) {
-  const post = await newestPost(/./, 40);
+const MON = {
+  ocak: 1, şubat: 2, mart: 3, nisan: 4, mayıs: 5, haziran: 6, temmuz: 7, ağustos: 8, eylül: 9, ekim: 10, kasım: 11, aralık: 12,
+  january: 1, february: 2, march: 3, april: 4, may: 5, june: 6, july: 7, august: 8, september: 9, october: 10, november: 11, december: 12,
+  jan: 1, feb: 2, mar: 3, apr: 4, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12,
+};
+
+// Metindeki tarihlerden bugune en yakin (gelecek olmayan) olanini dondurur.
+export function newestDateIn(text, now = new Date()) {
+  const found = [];
+  const push = (y, m, d) => {
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    if (y >= 2024 && m >= 1 && m <= 12 && d >= 1 && d <= 31 && dt.getTime() <= now.getTime() + DAY) found.push(dt);
+  };
+  const t = text.slice(0, 8000).toLocaleLowerCase('tr-TR');
+  for (const m of t.matchAll(/\b(20\d\d)-(\d\d)-(\d\d)\b/g)) push(+m[1], +m[2], +m[3]);
+  for (const m of t.matchAll(/\b(\d{1,2})[.\/](\d{1,2})[.\/](20\d\d)\b/g)) push(+m[3], +m[2], +m[1]);
+  for (const m of t.matchAll(/\b(\d{1,2})(?:st|nd|rd|th)?\s+([a-zçğıöşü]+)\.?,?\s+(20\d\d)\b/g)) if (MON[m[2]]) push(+m[3], MON[m[2]], +m[1]);
+  for (const m of t.matchAll(/\b([a-zçğıöşü]+)\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20\d\d)\b/g)) if (MON[m[1]]) push(+m[3], MON[m[1]], +m[2]);
+  return found.sort((a, b) => b - a)[0] ?? null;
+}
+
+async function extractNewsFacts(post, models, angle) {
   const lines = post.text.split('\n');
   const brawlers = (await brawlGet('/brawlers')).items ?? [];
-  const body = post.text.slice(post.text.indexOf(post.title) >= 0 ? post.text.lastIndexOf(post.title) : 0, 14000);
-  const prompt = `Aşağıda Brawl Stars'ın RESMİ Türkçe duyuru yazısı var.
-Oyuncuların en çok ilgisini çekecek 6-8 somut bilgiyi seç (yeni savaşçı, ücretsiz ödül, etkinlik tarihi, sezon yeniliği gibi).
-Her biri için: {"fact": "tek cümlelik, en fazla 22 kelimelik Türkçe bilgi cümlesi", "quote": "bilginin dayandığı cümleyi/satırı metinden AYNEN kopyala"}
+  const body = post.text.slice(0, 14000);
+  const prompt = `Aşağıda Brawl Stars hakkında bir haber/duyuru yazısı var (Türkçe ya da İngilizce olabilir).
+Oyuncuların en çok ilgisini çekecek 6-8 somut bilgiyi seç (yeni savaşçı, ücretsiz ödül, etkinlik tarihi, sezon yeniliği, güncelleme gibi). Söylenti/tahmin içeren cümleleri SEÇME; yalnızca yazının kesin olarak bildirdiği bilgileri seç.
+Her biri için: {"fact": "tek cümlelik, en fazla 22 kelimelik TÜRKÇE bilgi cümlesi", "quote": "bilginin dayandığı cümleyi/satırı metinden AYNEN kopyala (yazının kendi dilinde)"}
 KURALLAR: quote metinde BİREBİR geçmeli. fact içindeki her SAYI quote içinde de geçmeli. Metinde olmayan hiçbir şey ekleme, tahmin yürütme.
 SADECE şu biçimde yanıt ver: {"items": [...]}
 
@@ -182,7 +203,52 @@ ${body}`;
   return {
     facts,
     data: {brawlerIds: Object.fromEntries(mentioned)},
-    angle: `Resmi duyuru: "${post.title}". Giriş sahnesi news_banner olsun. Dikkat çekici, haber sunucusu tadında bir anlatım.`,
+    angle: angle ?? `Duyuru: "${post.title}". Giriş sahnesi news_banner olsun. Dikkat çekici, haber sunucusu tadında bir anlatım.`,
     source: {url: post.url, title: post.title},
   };
+}
+
+export async function collectNews(models) {
+  const post = await newestPost(/./, 40);
+  return extractNewsFacts(post, models);
+}
+
+// Gemini'nin Google aramasiyla EN GUNCEL haberi bul; sayfayi kendimiz okuyup alintilari dogrula.
+export async function collectFresh(models) {
+  const now = new Date();
+  const today = now.toISOString().slice(0, 10);
+  const q = `Today is ${today}. Find the most recent news about the mobile game Brawl Stars published in the last 3 weeks: new brawler, new season, update, free rewards, events, balance changes, Brawl Talk. Prefer official Supercell sources and well-known gaming news sites. Summarize briefly.`;
+  const {sources, model} = await searchGrounded(models, q);
+  console.log(`Arama (${model}): ${sources.length} kaynak`);
+  const cands = [];
+  for (const src of sources.slice(0, 10)) {
+    try {
+      const res = await fetch(src.uri, {
+        redirect: 'follow',
+        headers: {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36', 'Accept-Language': 'tr,en;q=0.8'},
+        signal: AbortSignal.timeout(20000),
+      });
+      if (!res.ok) { console.log(`  kaynak ${res.status}: ${src.title.slice(0, 40)}`); continue; }
+      const html = await res.text();
+      const text = htmlToText(html);
+      const date = newestDateIn(text, now);
+      const title = decodeEntities((html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? src.title).replace(/\s+/g, ' ').trim());
+      const age = date ? Math.round((now - date) / DAY) : null;
+      console.log(`  kaynak: ${new URL(res.url).hostname} | ${title.slice(0, 60)} | ${date ? date.toISOString().slice(0, 10) : 'tarih yok'} | ${text.length} karakter`);
+      if (date && age <= 24 && text.length > 1500) cands.push({title, text, url: res.url, date});
+    } catch (e) {
+      console.log(`  kaynak okunamadi: ${String(e.message).slice(0, 60)}`);
+    }
+  }
+  cands.sort((a, b) => b.date - a.date);
+  if (!cands.length) throw new Error('Son 24 gunde tarihli, okunabilir guncel haber bulunamadi');
+  for (const post of cands.slice(0, 3)) {
+    try {
+      console.log(`Secilen guncel yazi: ${post.title} (${post.date.toISOString().slice(0, 10)}) ${post.url}`);
+      return await extractNewsFacts(post, models, `GÜNCEL haber: "${post.title}". Giriş sahnesi news_banner olsun. Haber sunucusu tadında, heyecanlı bir anlatım.`);
+    } catch (e) {
+      console.log('  bu yazidan haber cikmadi:', e.message);
+    }
+  }
+  throw new Error('Guncel yazilardan dogrulanmis bilgi cikarilamadi');
 }

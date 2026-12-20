@@ -73,3 +73,35 @@ export async function generateJson(models, prompt) {
   }
   throw lastErr;
 }
+
+// Google Arama destekli (grounding) sorgu: guncel kaynak URL'lerini bulmak icin. JSON zorlanmaz.
+export async function searchGrounded(models, prompt) {
+  const body = {
+    contents: [{role: 'user', parts: [{text: prompt}]}],
+    tools: [{google_search: {}}],
+    generationConfig: {temperature: 0.2},
+  };
+  let lastErr;
+  for (const model of models) {
+    for (const wait of [0, 20000]) {
+      try {
+        if (wait) await new Promise((r) => setTimeout(r, wait));
+        const data = await call(`/models/${model}:generateContent`, body);
+        const cand = data.candidates?.[0];
+        const text = (cand?.content?.parts ?? []).filter((p) => p.text && !p.thought).map((p) => p.text).join('');
+        const sources = (cand?.groundingMetadata?.groundingChunks ?? [])
+          .map((c) => ({uri: c.web?.uri, title: c.web?.title ?? ''}))
+          .filter((c) => c.uri);
+        if (sources.length) return {text, sources, model};
+        lastErr = new Error(`${model}: arama kaynagi donmedi`);
+        break;
+      } catch (e) {
+        lastErr = e;
+        console.log(`Gemini arama ${model}: ${String(e.message).slice(0, 120)}`);
+        if (e.status === 429 || e.status === 503 || e.status === 500) continue;
+        break;
+      }
+    }
+  }
+  throw lastErr ?? new Error('Arama yapilamadi');
+}
