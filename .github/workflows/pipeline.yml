@@ -15,7 +15,7 @@ on:
         default: false
   schedule:
     # Istanbul saatiyle 12:00, 17:00, 21:00 (UTC 09, 14, 18). GitHub zamanlayicisi birkac dakika gecikebilir.
-    - cron: '0 9,14,18 * * *'
+    - cron: '0 8,13,18 * * *'
 
 concurrency:
   group: video-uret
