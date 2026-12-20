@@ -132,7 +132,7 @@ script.scenes.unshift(
 await mkdir('out', {recursive: true});
 await writeFile(
   'out/script.json',
-  JSON.stringify({content_type: content.type, source: content.source ?? null, language: 'tr', model, generated_at: new Date().toISOString(), facts, data, script}, null, 2),
+  JSON.stringify({content_type: content.type, content_keys: content.usedKeys ?? [], source: content.source ?? null, language: 'tr', model, generated_at: new Date().toISOString(), facts, data, script}, null, 2),
 );
 console.log('\n=== SENARYO ===');
 console.log('Baslik:', script.title);

@@ -4,6 +4,7 @@ import {generateJson} from '../lib/gemini.mjs';
 import {collectCandidates, fetchPost} from '../lib/news.mjs';
 import {htmlToText, decodeEntities} from '../lib/news.mjs';
 import {getTrends} from '../lib/trends.mjs';
+import {usedSet, hash} from '../lib/used.mjs';
 import {titleCase} from '../lib/facts.mjs';
 
 const DAY = 86400000;
@@ -84,24 +85,26 @@ export function buildChangeFacts(kept) {
   return facts;
 }
 
-async function newestPost(titleRe, maxAgeDays) {
+async function recentPosts(titleRe, maxAgeDays) {
   const {links, diag} = await collectCandidates(8);
   console.log(diag.join('\n'));
   const posts = [];
   for (const u of links) {
     try {
       const p = await fetchPost(u);
-      if (p.date && titleRe.test(p.title)) posts.push(p);
+      if (p.date && titleRe.test(p.title) && (Date.now() - p.date.getTime()) / DAY <= maxAgeDays) posts.push(p);
     } catch (e) {
       console.log('Yazi okunamadi:', u, e.message);
     }
   }
   posts.sort((a, b) => b.date - a.date);
-  const p = posts[0];
-  if (!p) throw new Error('Uygun resmi yazi bulunamadi');
-  const age = (Date.now() - p.date.getTime()) / DAY;
-  console.log(`Secilen yazi: ${p.title} (${p.date.toISOString().slice(0, 10)}, ${Math.round(age)} gun once)`);
-  if (age > maxAgeDays) throw new Error(`En yeni yazi cok eski (${Math.round(age)} gun)`);
+  if (!posts.length) throw new Error('Uygun resmi yazi bulunamadi');
+  return posts;
+}
+
+async function newestPost(titleRe, maxAgeDays) {
+  const p = (await recentPosts(titleRe, maxAgeDays))[0];
+  console.log(`Secilen yazi: ${p.title} (${p.date.toISOString().slice(0, 10)})`);
   return p;
 }
 
@@ -120,13 +123,25 @@ export const balanceCheck = (script, facts) => {
 };
 
 export async function collectBalance(models) {
-  const post = await newestPost(/sürüm notları/i, 75);
+  const used = usedSet();
+  for (const post of await recentPosts(/sürüm notları/i, 150)) {
+    try {
+      console.log(`Denenen yazi: ${post.title} (${post.date.toISOString().slice(0, 10)})`);
+      return await balanceFromPost(post, models, used);
+    } catch (e) {
+      console.log(`  bu yazidan dengeleme videosu cikmadi: ${e.message}`);
+    }
+  }
+  throw new Error('Yeni (daha once anlatilmamis) dengeleme degisikligi yok');
+}
+
+async function balanceFromPost(post, models, used) {
   const lines = post.text.split('\n');
   const start = post.text.search(/DENGELEME DEĞİŞİKLİKLERİ/i);
   const section = post.text.slice(Math.max(0, start), Math.max(0, start) + 15000);
   const brawlers = (await brawlGet('/brawlers')).items ?? [];
   const prompt = `Aşağıda Brawl Stars'ın RESMİ Türkçe sürüm notlarının dengeleme bölümü var.
-Metindeki SAYISAL değişikliklerden, oyunculara en ilginç gelecek 8 tanesini seç (hepsi FARKLI savaşçılardan olsun).
+Metindeki SAYISAL değişikliklerden, oyunculara en ilginç gelecek 12 tanesini seç (hepsi FARKLI savaşçılardan olsun).
 Her biri için şu JSON nesnesini üret:
 {"brawler": "savaşçı adı (metindeki başlıktaki gibi)", "what": "neyin değiştiği, 2-6 kelime Türkçe", "from": "eski değer (metindeki gibi) ya da null", "to": "yeni değer ya da null", "value": "yalnızca tek değer varsa (örn. %30), yoksa null", "quote": "değişikliğin geçtiği satırı metinden AYNEN kopyala"}
 KURALLAR: quote metinde BİREBİR geçmeli. from/to/value quote içinde aynen geçmeli. Metinde olmayan hiçbir şey uydurma.
@@ -138,8 +153,10 @@ ${section}`;
   const {kept, dropped} = verifyChanges(res.json.changes, lines, brawlers);
   console.log(`Dogrulanan degisiklik: ${kept.length}, elenen: ${dropped.length}`);
   for (const d of dropped) console.log('  elendi -', d);
-  if (kept.length < 4) throw new Error('Yeterli dogrulanmis degisiklik yok (en az 4 gerekli)');
-  const top = kept.slice(0, 6);
+  const fresh = kept.filter((c) => !used.has(`bal:${c.brawlerId}:${hash(c.quote)}`));
+  console.log(`Daha once anlatilmamis: ${fresh.length}`);
+  if (fresh.length < 4) throw new Error('Yeterli yeni dogrulanmis degisiklik yok (en az 4 gerekli)');
+  const top = fresh.slice(0, 6);
   const facts = buildChangeFacts(top);
   return {
     facts,
@@ -147,6 +164,7 @@ ${section}`;
     angle: 'Son resmi güncellemedeki dengeleme değişiklikleri. Giriş sahnesi news_banner, ortadaki sahneler change_card (her biri FARKLI savaşçı), son sahne zoom_punch ile yorum çağrısı. Güçlenme/zayıflama ifadesini yalnızca gerçeklerde "Güçlendirmeler/Zayıflatmalar" yazıyorsa kullan.',
     source: {url: post.url, title: post.title},
     check: balanceCheck,
+    usedKeys: top.map((c) => `bal:${c.brawlerId}:${hash(c.quote)}`),
   };
 }
 
@@ -212,8 +230,13 @@ ${body}`;
 }
 
 export async function collectNews(models) {
-  const post = await newestPost(/./, 40);
-  return extractNewsFacts(post, models);
+  const used = usedSet();
+  const posts = (await recentPosts(/./, 120)).filter((p) => !used.has(`news:${p.url}`));
+  if (!posts.length) throw new Error('Anlatilmamis yeni resmi duyuru yok');
+  const post = posts[0];
+  console.log(`Secilen duyuru: ${post.title} (${post.date.toISOString().slice(0, 10)})`);
+  const res = await extractNewsFacts(post, models);
+  return {...res, usedKeys: [`news:${post.url}`]};
 }
 
 const UA_BROWSER = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36';

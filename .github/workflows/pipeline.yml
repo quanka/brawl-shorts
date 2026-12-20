@@ -1,5 +1,5 @@
 name: VIDEO URET
-run-name: 'Video: ${{ github.event.inputs.content_type || ''otomatik'' }} (${{ github.event_name == ''workflow_dispatch'' && ''elle baslatildi'' || ''kod guncellendi'' }})'
+run-name: 'Video: ${{ github.event.inputs.content_type || ''otomatik'' }} (${{ github.event_name == ''schedule'' && ''zamanlanmis'' || ''elle baslatildi'' }})'
 
 on:
   workflow_dispatch:
@@ -8,18 +8,26 @@ on:
         description: 'Icerik turu'
         type: choice
         default: auto
-        options: [auto, shorts_idea, fresh_news, trend_brawler, balance_changes, news_post, brawler_leader, top3_race, player_record]
-  push:
-    branches: [main]
-    paths:
-      - 'scripts/**'
-      - 'src/**'
-      - 'package.json'
-      - '.github/workflows/pipeline.yml'
+        options: [auto, balance_changes, player_record, brawler_leader, news_post, top3_race, shorts_idea, fresh_news, trend_brawler]
+      upload:
+        description: 'YouTube a da yukle?'
+        type: boolean
+        default: false
+  schedule:
+    # Istanbul saatiyle 12:00, 17:00, 21:00 (UTC 09, 14, 18). GitHub zamanlayicisi birkac dakika gecikebilir.
+    - cron: '0 9,14,18 * * *'
+
+concurrency:
+  group: video-uret
+  cancel-in-progress: false
+
+permissions:
+  contents: write
 
 jobs:
   pipeline:
     name: Haber bul, seslendir, video yap
+    if: ${{ github.event_name != 'schedule' || vars.OTOMATIK == 'evet' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -44,6 +52,7 @@ jobs:
           BRAWL_API_KEY: ${{ secrets.BRAWL_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           CONTENT_TYPE: ${{ github.event.inputs.content_type || 'auto' }}
+          RUN_NUMBER: ${{ github.run_number }}
         run: |
           rm -f out/tts_feedback.json out/content_cache.json
           for i in 1 2 3 4; do
@@ -70,6 +79,23 @@ jobs:
         run: npm run render:short
       - name: Yayin bilgisi ve ozet sayfasi
         run: node scripts/publish-info.mjs
+      - name: YouTube a yukle
+        if: ${{ github.event_name == 'schedule' || github.event.inputs.upload == 'true' }}
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_PRIVACY: ${{ vars.YT_PRIVACY }}
+        run: node scripts/upload-youtube.mjs
+      - name: Anlatilan icerigi kaydet (tekrar olmasin)
+        if: ${{ hashFiles('out/uploaded.txt') != '' }}
+        run: |
+          node scripts/mark-used.mjs
+          git config user.name "video-bot"
+          git config user.email "video-bot@users.noreply.github.com"
+          git add data/used.json
+          git commit -m "Anlatilan icerik kaydedildi [skip ci]" || exit 0
+          git pull --rebase origin main && git push origin HEAD:main
       - uses: actions/upload-artifact@v4
         with:
           name: short-video

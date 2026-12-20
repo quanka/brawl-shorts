@@ -24,6 +24,7 @@ const lines = [
 ];
 const info = `BAŞLIK:\n${title}\n\nAÇIKLAMA:\n${lines.join('\n')}\n`;
 await writeFile('out/yayin_bilgisi.txt', info);
+await writeFile('out/yayin.json', JSON.stringify({title, description: lines.join('\n'), tags: ['brawl stars', 'brawlstars', 'brawl stars türkçe', 'brawl stars haber', 'shorts']}, null, 1));
 
 const md = [
   '# Video hazır',

@@ -1,17 +1,20 @@
 import {brawlGet} from '../lib/brawl.mjs';
 import {buildPlayerRecordFacts, spokenName, titleCase} from '../lib/facts.mjs';
 import {buildBrawlerLeaderFacts, buildTop3RaceFacts} from './builders.mjs';
+import {usedSet, isoWeek} from '../lib/used.mjs';
 import {collectShortsIdea} from './ideas.mjs';
 import {collectBalance, collectNews, collectFresh, collectTrendBrawler} from './news.mjs';
 
 export const TYPES = ['shorts_idea', 'fresh_news', 'trend_brawler', 'balance_changes', 'news_post', 'brawler_leader', 'top3_race', 'player_record'];
-// Otomatik secimde agirlik: haber turleri daha sik (Cedere tarzi).
-const AUTO_ORDER = ['shorts_idea', 'trend_brawler', 'balance_changes', 'news_post']; // once en guncel haber, olmazsa resmi notlar
+// Otomatik donusum: her calistirmada siradaki tur (GitHub run numarasina gore), olmazsa digerlerine gec.
+const ROTATION = ['balance_changes', 'player_record', 'brawler_leader', 'news_post', 'top3_race']; // once en guncel haber, olmazsa resmi notlar
 
 async function playerRecord() {
   const ranking = await brawlGet('/rankings/global/players?limit=3');
   const top = ranking.items?.[0];
   if (!top) throw new Error('Siralama bos dondu');
+  const key = `player:${top.tag}:${isoWeek()}`;
+  if (usedSet().has(key)) throw new Error('Bu hafta bu oyuncu zaten anlatildi');
   const profile = await brawlGet(`/players/${encodeURIComponent(top.tag)}`);
   const brawlers = await brawlGet('/brawlers');
   const {facts} = buildPlayerRecordFacts({ranking, profile, brawlers});
@@ -23,16 +26,18 @@ async function playerRecord() {
       bestBrawler: best ? {name: titleCase(best.name), trophies: best.trophies, id: best.id} : null,
     },
     angle: 'Dünya 1.si oyuncunun rekor kupası, rakibine farkı ve en güçlü karakteri.',
+    usedKeys: [key],
   };
 }
 
 async function brawlerLeader() {
   const brawlers = await brawlGet('/brawlers');
   const list = [...(brawlers.items ?? [])].sort(() => Math.random() - 0.5);
-  for (const brawler of list.slice(0, 8)) {
+  const used = usedSet();
+  for (const brawler of list.filter((b) => !used.has(`leader:${b.id}:${isoWeek()}`)).slice(0, 8)) {
     try {
       const ranking = await brawlGet(`/rankings/global/brawlers/${brawler.id}?limit=3`);
-      if ((ranking.items ?? []).length >= 3) return buildBrawlerLeaderFacts({brawler, ranking});
+      if ((ranking.items ?? []).length >= 3) return {...buildBrawlerLeaderFacts({brawler, ranking}), usedKeys: [`leader:${brawler.id}:${isoWeek()}`]};
     } catch (e) {
       console.log(`Karakter ${brawler.name} atlandi:`, e.message);
     }
@@ -42,12 +47,15 @@ async function brawlerLeader() {
 
 async function top3Race() {
   const ranking = await brawlGet('/rankings/global/players?limit=3');
-  return buildTop3RaceFacts({ranking});
+  const key = `top3:${ranking.items?.[0]?.tag}:${isoWeek()}`;
+  if (usedSet().has(key)) throw new Error('Bu hafta bu ilk uc zaten anlatildi');
+  return {...buildTop3RaceFacts({ranking}), usedKeys: [key]};
 }
 
 export async function collect(requested, models) {
   const auto = !requested || requested === 'auto';
-  const types = auto ? [...AUTO_ORDER, 'brawler_leader'] : [requested];
+  const start = Number(process.env.RUN_NUMBER || 0) % ROTATION.length;
+  const types = auto ? [...ROTATION.slice(start), ...ROTATION.slice(0, start)] : [requested];
   let lastErr;
   for (const type of types) {
     if (!TYPES.includes(type)) throw new Error(`Bilinmeyen icerik turu: ${type}`);
