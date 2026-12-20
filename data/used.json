@@ -38,5 +38,10 @@
   "key": "leader:16000072:2026-W51",
   "type": "brawler_leader",
   "date": "2026-12-20"
+ },
+ {
+  "key": "news:https://supercell.com/brawlstars/tr/blog/game-updates/s%C3%BCr%C3%BCm-notlar%C4%B1-kas%C4%B1m-2026/",
+  "type": "news_post",
+  "date": "2026-12-20"
  }
 ]
