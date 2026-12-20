@@ -28,5 +28,10 @@
   "key": "bal:16000108:1job8h8",
   "type": "balance_changes",
   "date": "2026-12-20"
+ },
+ {
+  "key": "player:#29C8PULJ9:2026-W51",
+  "type": "player_record",
+  "date": "2026-12-20"
  }
 ]
