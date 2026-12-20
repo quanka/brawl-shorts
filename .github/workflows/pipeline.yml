@@ -1,5 +1,5 @@
 name: VIDEO URET
-run-name: ${{ github.event_name == 'schedule' && format('Video {0} (otomatik) - #{1}', (github.event.schedule == '0 8 * * *' && '1 - 11:00') || (github.event.schedule == '0 13 * * *' && '2 - 16:00') || '3 - 21:00', github.run_number) || format('Elle baslatilan video - #{0}', github.run_number) }}
+run-name: ${{ github.event_name == 'schedule' && format('Video {0} (otomatik) - no {1}', (github.event.schedule == '0 8 * * *' && '1 - 11:00') || (github.event.schedule == '0 13 * * *' && '2 - 16:00') || '3 - 21:00', github.run_number) || format('Elle baslatilan video - no {0}', github.run_number) }}
 on:
   workflow_dispatch:
     inputs:
