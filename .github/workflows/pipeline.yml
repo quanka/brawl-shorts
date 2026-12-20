@@ -21,6 +21,7 @@ jobs:
   pipeline:
     name: Haber bul, seslendir, video yap
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

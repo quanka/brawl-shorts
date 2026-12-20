@@ -326,7 +326,7 @@ export async function collectFresh(models) {
 
 // Su an YouTube Shorts'ta en cok konusulan savasci: resmi siralama verisiyle dogrulanmis video.
 export async function collectTrendBrawler(models, buildBrawlerLeaderFacts) {
-  const trends = await getTrends(models);
+  const trends = await getTrends(models, {withTopics: false});
   for (const b of trends.brawlers.slice(0, 4)) {
     try {
       const ranking = await brawlGet(`/rankings/global/brawlers/${b.id}?limit=3`);

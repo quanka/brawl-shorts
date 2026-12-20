@@ -5,7 +5,7 @@ import {brawlGet} from './brawl.mjs';
 
 const k = (s) => String(s).toLowerCase().replace(/ı/g, 'i').replace(/İ/g, 'i');
 
-export async function getTrends(models) {
+export async function getTrends(models, {withTopics = true} = {}) {
   const queries = ['brawl stars shorts', 'brawl stars gündem', 'brawl stars olay', 'brawl stars herkes bunu konuşuyor', 'brawl stars youtuber', 'brawl stars yeni güncelleme shorts', 'brawl stars haber shorts', 'brawl stars yeni savaşçı shorts', 'brawl stars brawlidays', 'brawl stars ücretsiz ödül'];
   const titles = [];
   const meta = new Map();
@@ -46,7 +46,7 @@ export async function getTrends(models) {
 
   // Haber aramasi icin konu sorgulari
   let topics = [];
-  if (uniq.length >= 5) {
+  if (withTopics && uniq.length >= 5) {
     try {
       const res = await generateJson(models, `Aşağıda YouTube Shorts'ta şu an popüler olan Brawl Stars video başlıkları var.
 Bunlardan HABER niteliği taşıyan (yeni savaşçı, etkinlik, ücretsiz ödül, güncelleme, sezon, e-spor) en çok konuşulan 4 konuyu bul.

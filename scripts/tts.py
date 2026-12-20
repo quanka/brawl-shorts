@@ -115,6 +115,9 @@ def pick_tts_models():
     return names
 
 
+_QUOTA_HITS = 0
+
+
 def gemini_tts(models, text, path):
     """Dogal Gemini sesi. Basarili ise True. Anahtar asla yazdirilmaz."""
     body = {
@@ -124,8 +127,11 @@ def gemini_tts(models, text, path):
             "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": GEMINI_VOICE}}},
         },
     }
-    for model in models:
-        for attempt in range(3):
+    global _QUOTA_HITS
+    for model in models[:2]:
+        for attempt in range(2):
+            if _QUOTA_HITS >= 3:
+                return False
             try:
                 data = _gemini_request(f"/models/{model}:generateContent", body)
                 part = data["candidates"][0]["content"]["parts"][0]["inlineData"]
@@ -140,8 +146,10 @@ def gemini_tts(models, text, path):
                 return True
             except urllib.error.HTTPError as e:
                 print(f"  Gemini TTS {model}: HTTP {e.code}")
-                if e.code in (429, 500, 503) and attempt < 2:
-                    time.sleep(25 if e.code == 429 else 8)
+                if e.code == 429:
+                    _QUOTA_HITS += 1
+                if e.code in (429, 500, 503) and attempt < 1 and _QUOTA_HITS < 3:
+                    time.sleep(15 if e.code == 429 else 6)
                     continue
                 break
             except Exception as e:  # noqa: BLE001
@@ -179,6 +187,10 @@ async def main():
                 if i:
                     time.sleep(3)
                 if not gemini_tts(models, sc["narration"], gpath):
+                    ok = False
+                    break
+                if audio_duration(gpath) > max(3.0, edge[i][1] * 1.8):
+                    print(f"  sahne {i + 1}: Gemini sesi anormal uzun ({audio_duration(gpath):.1f} sn), Edge sesine donuluyor")
                     ok = False
                     break
                 gem.append(gpath)

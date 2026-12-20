@@ -8,7 +8,7 @@ const digits = (s) => (String(s ?? '').match(/\d[\d.,]*/g) ?? []).map((x) => x.r
 const clean = (s) => String(s).replace(/\s+/g, ' ').trim();
 
 export async function collectShortsIdea(models) {
-  const trends = await getTrends(models);
+  const trends = await getTrends(models, {withTopics: false});
   const titles = trends.titles;
   if (titles.length < 8) throw new Error('Shorts gundemi icin yeterli baslik bulunamadi');
   const set = new Set(titles);
