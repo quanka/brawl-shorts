@@ -3,6 +3,7 @@ import {brawlGet} from '../lib/brawl.mjs';
 import {generateJson} from '../lib/gemini.mjs';
 import {collectCandidates, fetchPost} from '../lib/news.mjs';
 import {htmlToText, decodeEntities} from '../lib/news.mjs';
+import {getTrends} from '../lib/trends.mjs';
 import {titleCase} from '../lib/facts.mjs';
 
 const DAY = 86400000;
@@ -170,7 +171,7 @@ export function newestDateIn(text, now = new Date()) {
   return found.sort((a, b) => b - a)[0] ?? null;
 }
 
-async function extractNewsFacts(post, models, angle) {
+async function extractNewsFacts(post, models, angle, trendTitles = []) {
   const lines = post.text.split('\n');
   const brawlers = (await brawlGet('/brawlers')).items ?? [];
   const body = post.text.slice(0, 14000);
@@ -180,6 +181,7 @@ Her biri için: {"fact": "tek cümlelik, en fazla 22 kelimelik TÜRKÇE bilgi c�
 KURALLAR: quote metinde BİREBİR geçmeli. fact içindeki her SAYI quote içinde de geçmeli. Metinde olmayan hiçbir şey ekleme, tahmin yürütme.
 SADECE şu biçimde yanıt ver: {"items": [...]}
 
+${trendTitles.length ? `Şu an YouTube Shorts'ta popüler konular (bunlarla ilgili bilgileri ÖNCELİKLE seç): ${trendTitles.join(' / ')}\n` : ''}
 BAŞLIK: ${post.title}
 METİN:
 ${body}`;
@@ -234,13 +236,17 @@ export function parseFeed(xml) {
   return out;
 }
 
-async function feedItems(now, maxDays) {
+async function feedItems(now, maxDays, extra = [], trendRe = null) {
   const feeds = [
     ...['%22Brawl+Stars%22', 'Brawl+Stars+g%C3%BCncelleme', 'Brawl+Stars+yeni+sava%C5%9F%C3%A7%C4%B1', 'Brawl+Stars+hediye', 'Brawl+Stars+sezon']
       .map((q) => `https://www.bing.com/news/search?q=${q}&format=rss&setlang=tr&cc=TR&qft=interval%3d%229%22`),
     ...['%22Brawl+Stars%22+update', 'Brawl+Stars+new+brawler', 'Brawl+Stars+esports', 'Brawl+Stars+season']
       .map((q) => `https://www.bing.com/news/search?q=${q}&format=rss&setlang=en&cc=US&qft=interval%3d%229%22`),
   ];
+  const enc = (q) => encodeURIComponent(q).replace(/%20/g, '+');
+  for (const q of extra) {
+    feeds.unshift(`https://www.bing.com/news/search?q=${enc(q)}&format=rss&setlang=tr&cc=TR&qft=interval%3d%229%22`);
+  }
   const all = [];
   for (const url of feeds) {
     try {
@@ -255,7 +261,7 @@ async function feedItems(now, maxDays) {
   }
   const seen = new Set();
   return all
-    .filter((i) => i.date && (now - i.date) / DAY <= maxDays && /brawl/i.test(i.title) && !/(guide|rehber|tier list|best gadgets|can you play)/i.test(i.title) && !/news\.google\.com/.test(i.link))
+    .filter((i) => i.date && (now - i.date) / DAY <= maxDays && /brawl/i.test(i.title) && (!/(guide|rehber|tier list|best gadgets|can you play)/i.test(i.title) || (trendRe && trendRe.test(i.title))) && !/news\.google\.com/.test(i.link))
     .filter((i) => (seen.has(i.title) ? false : seen.add(i.title)))
     .sort((a, b) => b.date - a.date);
 }
@@ -263,10 +269,19 @@ async function feedItems(now, maxDays) {
 // Son 1 haftanin haberlerini RSS'ten bul; sayfayi kendimiz okuyup alintilari dogrula.
 export async function collectFresh(models) {
   const now = new Date();
-  let items = await feedItems(now, 8);
+  let trends = {titles: [], brawlers: [], topics: []};
+  try {
+    trends = await getTrends(models);
+  } catch (e) {
+    console.log('Gundem alinamadi:', String(e.message).slice(0, 100));
+  }
+  const extra = trends.topics.flatMap((t) => [t.query_tr, t.query_en]).filter(Boolean).map((q) => (/brawl/i.test(q) ? q : `Brawl Stars ${q}`));
+  const trendRe = trends.brawlers.length ? new RegExp(trends.brawlers.slice(0, 6).map((b) => b.name).join('|'), 'i') : null;
+  let items = await feedItems(now, 8, extra, trendRe);
   const week = items.length;
   // Hafta sessizse pencereyi 15 gune kadar genislet (yine de en yeni olandan baslanir)
-  if (week < 3) items = await feedItems(now, 15);
+  if (week < 3) items = await feedItems(now, 15, extra, trendRe);
+  if (trendRe) items.sort((a, b) => Number(trendRe.test(b.title)) - Number(trendRe.test(a.title)) || b.date - a.date);
   console.log(`Son ${week < 3 ? 15 : 8} gunde ${items.length} haber basligi:`);
   for (const i of items.slice(0, 12)) console.log(`  ${i.date.toISOString().slice(0, 10)} | ${new URL(i.link).hostname} | ${i.title.slice(0, 70)}`);
   let tried = 0;
@@ -281,10 +296,29 @@ export async function collectFresh(models) {
       tried++;
       const post = {title: it.title.replace(/\s+-\s+[^-]+$/, ''), text, url: res.url, date: it.date};
       console.log(`Secilen guncel yazi: ${post.title} (${it.date.toISOString().slice(0, 10)}) ${post.url}`);
-      return await extractNewsFacts(post, models, `GÜNCEL haber: "${post.title}". Giriş sahnesi news_banner olsun. Haber sunucusu tadında, heyecanlı bir anlatım.`);
+      return await extractNewsFacts(post, models, `GÜNCEL haber: "${post.title}". Giriş sahnesi news_banner olsun. Haber sunucusu tadında, heyecanlı bir anlatım.`, trends.titles.slice(0, 12));
     } catch (e) {
       console.log('  yazi kullanilamadi:', String(e.message).slice(0, 100));
     }
   }
   throw new Error('Son 1 haftada okunabilir ve dogrulanabilir guncel haber bulunamadi');
+}
+
+// Su an YouTube Shorts'ta en cok konusulan savasci: resmi siralama verisiyle dogrulanmis video.
+export async function collectTrendBrawler(models, buildBrawlerLeaderFacts) {
+  const trends = await getTrends(models);
+  for (const b of trends.brawlers.slice(0, 4)) {
+    try {
+      const ranking = await brawlGet(`/rankings/global/brawlers/${b.id}?limit=3`);
+      if ((ranking.items ?? []).length < 3) continue;
+      const brawler = ((await brawlGet('/brawlers')).items ?? []).find((x) => x.id === b.id);
+      const res = buildBrawlerLeaderFacts({brawler, ranking});
+      res.angle = `${titleCase(b.name)} şu an YouTube Shorts'ta çok konuşuluyor. Giriş: "${titleCase(b.name)} şu sıralar gündemde" gibi merak uyandır, sonra dünya sıralamasının ilk 3 oyuncusunu ve kupa farklarını anlat.`;
+      console.log(`Gundem savascisi: ${b.name}`);
+      return res;
+    } catch (e) {
+      console.log(`  ${b.name} atlandi: ${String(e.message).slice(0, 80)}`);
+    }
+  }
+  throw new Error('Gundemde siralamasi alinabilen savasci yok');
 }

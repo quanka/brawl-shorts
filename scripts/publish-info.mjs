@@ -6,6 +6,7 @@ const TYPE_TR = {
   balance_changes: 'Dengeleme değişiklikleri haberi',
   news_post: 'Resmi duyuru haberi',
   fresh_news: 'Güncel haber (web aramasıyla bulundu)',
+  trend_brawler: 'Gündemdeki savaşçı',
   brawler_leader: 'Karakter lideri',
   top3_race: 'İlk 3 yarışı',
   player_record: 'Oyuncu rekoru',
