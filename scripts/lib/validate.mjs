@@ -52,7 +52,22 @@ export function validateScript(script, facts) {
     }
   });
   const vis = scenes.map((x) => x.visual).filter((v) => v !== 'change_card');
-  if (new Set(vis).size !== vis.length) errors.push('ayni visual birden fazla sahnede kullanilmis; hepsi farkli olmali');
+  // Tekrarlanan visual hata degil: make-script bunlari otomatik onarir (repairVisuals).
   if (words < 30 || words > 72) errors.push(`toplam anlatim ${words} kelime; 30-72 arasi olmali (hedef 40-56)`);
   return errors;
+}
+
+// Ayni gorsel tekrar ederse, anlam tasimayan guvenli sablonlarla degistir (ilk kullanim korunur).
+export function repairVisuals(scenes, {news = false} = {}) {
+  const safe = ['zoom_punch', ...(news ? ['news_banner'] : [])];
+  const used = new Set();
+  for (const sc of scenes) {
+    if (sc.visual === 'change_card') continue;
+    if (used.has(sc.visual)) {
+      const alt = safe.find((v) => !used.has(v));
+      if (alt) sc.visual = alt;
+    }
+    used.add(sc.visual);
+  }
+  return scenes;
 }

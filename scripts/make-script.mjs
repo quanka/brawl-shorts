@@ -4,7 +4,7 @@ import {existsSync} from 'node:fs';
 import {balanceCheck} from './content/news.mjs';
 import {collect} from './content/index.mjs';
 import {pickModels, generateJson} from './lib/gemini.mjs';
-import {validateScript} from './lib/validate.mjs';
+import {validateScript, repairVisuals} from './lib/validate.mjs';
 
 function buildPrompt(facts, angle, previousErrors) {
   const factLines = facts.map((f) => `${f.id}: ${f.text}`).join('\n');
@@ -105,6 +105,8 @@ for (const sc of script.scenes) {
     if (named) sc.brawler = named;
   }
 }
+
+repairVisuals(script.scenes, {news: ['balance_changes', 'news_post', 'fresh_news'].includes(content.type)});
 
 // Acilis: once merak uyandiran kanca (hook), sonra abone ol/begen cagrisi, sonra asil haber.
 const hookText = `${script.hook.narration} ${script.hook.on_screen_text}`;

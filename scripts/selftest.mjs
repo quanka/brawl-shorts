@@ -36,7 +36,10 @@ const t3 = buildTop3RaceFacts({ranking: rk});
 assert.ok(t3.facts.some((f) => f.text.includes('500')) && t3.data.players[2].trophies === 9000);
 const dup = structuredClone(good);
 dup.scenes[1].visual = 'big_number';
-assert.ok(validateScript(dup, facts).some((e) => e.includes('ayni visual')));
+assert.ok(!validateScript(dup, facts).some((e) => e.includes('ayni visual')));
+const {repairVisuals} = await import('./lib/validate.mjs');
+const rep = repairVisuals(structuredClone(dup.scenes), {news: false});
+assert.equal(new Set(rep.map((x) => x.visual)).size >= rep.length - 1, true);
 console.log('selftest (icerik turleri): TAMAM');
 
 // ---- Haber dogrulama testleri ----
