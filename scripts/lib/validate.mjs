@@ -61,7 +61,9 @@ export function validateScript(script, facts) {
 export function repairVisuals(scenes, {news = false} = {}) {
   const safe = ['zoom_punch', ...(news ? ['news_banner'] : [])];
   const used = new Set();
+  const dataVisuals = ['player_card', 'ranking_list', 'comparison', 'brawler_focus'];
   for (const sc of scenes) {
+    if (news && dataVisuals.includes(sc.visual)) sc.visual = 'zoom_punch'; // haberde oyuncu verisi yok
     if (sc.visual === 'change_card') continue;
     if (used.has(sc.visual)) {
       const alt = safe.find((v) => !used.has(v));
