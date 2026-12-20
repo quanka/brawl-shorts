@@ -12,7 +12,7 @@ const TYPE_TR = {
   top3_race: 'İlk 3 yarışı',
   player_record: 'Oyuncu rekoru',
 };
-const title = `${sc.script.title} #Shorts`.slice(0, 100);
+const title = `${sc.script.title} #Shorts #brawlstars`.slice(0, 100);
 const lines = [
   sc.script.scenes.map((s) => s.narration).join(' '),
   '',
