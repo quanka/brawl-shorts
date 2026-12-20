@@ -1,1 +1,32 @@
-[]
+[
+ {
+  "key": "bal:16000110:15crocx",
+  "type": "balance_changes",
+  "date": "2026-12-20"
+ },
+ {
+  "key": "bal:16000063:zkshdw",
+  "type": "balance_changes",
+  "date": "2026-12-20"
+ },
+ {
+  "key": "bal:16000041:1yii8zb",
+  "type": "balance_changes",
+  "date": "2026-12-20"
+ },
+ {
+  "key": "bal:16000035:1545fa",
+  "type": "balance_changes",
+  "date": "2026-12-20"
+ },
+ {
+  "key": "bal:16000031:xcdl9",
+  "type": "balance_changes",
+  "date": "2026-12-20"
+ },
+ {
+  "key": "bal:16000108:1job8h8",
+  "type": "balance_changes",
+  "date": "2026-12-20"
+ }
+]
