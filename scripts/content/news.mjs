@@ -234,11 +234,12 @@ export function parseFeed(xml) {
   return out;
 }
 
-async function feedItems(now) {
+async function feedItems(now, maxDays) {
   const feeds = [
-    'https://www.bing.com/news/search?q=%22Brawl+Stars%22&format=rss&setlang=tr&cc=TR&qft=interval%3d%228%22',
-    'https://www.bing.com/news/search?q=%22Brawl+Stars%22+update&format=rss&setlang=en&cc=US&qft=interval%3d%228%22',
-    'https://news.google.com/rss/search?q=%22Brawl+Stars%22+when:7d&hl=tr&gl=TR&ceid=TR:tr',
+    ...['%22Brawl+Stars%22', 'Brawl+Stars+g%C3%BCncelleme', 'Brawl+Stars+yeni+sava%C5%9F%C3%A7%C4%B1', 'Brawl+Stars+hediye', 'Brawl+Stars+sezon']
+      .map((q) => `https://www.bing.com/news/search?q=${q}&format=rss&setlang=tr&cc=TR&qft=interval%3d%229%22`),
+    ...['%22Brawl+Stars%22+update', 'Brawl+Stars+new+brawler', 'Brawl+Stars+esports', 'Brawl+Stars+season']
+      .map((q) => `https://www.bing.com/news/search?q=${q}&format=rss&setlang=en&cc=US&qft=interval%3d%229%22`),
   ];
   const all = [];
   for (const url of feeds) {
@@ -254,7 +255,7 @@ async function feedItems(now) {
   }
   const seen = new Set();
   return all
-    .filter((i) => i.date && (now - i.date) / DAY <= 8 && /brawl/i.test(i.title) && !/news\.google\.com/.test(i.link))
+    .filter((i) => i.date && (now - i.date) / DAY <= maxDays && /brawl/i.test(i.title) && !/(guide|rehber|tier list|best gadgets|can you play)/i.test(i.title) && !/news\.google\.com/.test(i.link))
     .filter((i) => (seen.has(i.title) ? false : seen.add(i.title)))
     .sort((a, b) => b.date - a.date);
 }
@@ -262,17 +263,21 @@ async function feedItems(now) {
 // Son 1 haftanin haberlerini RSS'ten bul; sayfayi kendimiz okuyup alintilari dogrula.
 export async function collectFresh(models) {
   const now = new Date();
-  const items = await feedItems(now);
-  console.log(`Son 8 gunde ${items.length} haber basligi:`);
+  let items = await feedItems(now, 8);
+  const week = items.length;
+  // Hafta sessizse pencereyi 15 gune kadar genislet (yine de en yeni olandan baslanir)
+  if (week < 3) items = await feedItems(now, 15);
+  console.log(`Son ${week < 3 ? 15 : 8} gunde ${items.length} haber basligi:`);
   for (const i of items.slice(0, 12)) console.log(`  ${i.date.toISOString().slice(0, 10)} | ${new URL(i.link).hostname} | ${i.title.slice(0, 70)}`);
   let tried = 0;
   for (const it of items) {
-    if (tried >= 6) break;
+    if (tried >= 4) break;
     try {
       const res = await fetch(it.link, {redirect: 'follow', headers: {'User-Agent': UA_BROWSER, 'Accept-Language': 'tr,en;q=0.8'}, signal: AbortSignal.timeout(20000)});
       if (!res.ok) { console.log(`  sayfa ${res.status}: ${new URL(it.link).hostname}`); continue; }
       const text = htmlToText(await res.text());
-      if (text.length < 1500 || !/brawl/i.test(text)) { console.log(`  sayfa yetersiz: ${new URL(it.link).hostname} (${text.length})`); continue; }
+      const mentions = (text.match(/brawl stars/gi) ?? []).length;
+      if (text.length < 1500 || mentions < 4) { console.log(`  sayfa yetersiz/konu disi: ${new URL(it.link).hostname} (${text.length} karakter, ${mentions} Brawl Stars anisi)`); continue; }
       tried++;
       const post = {title: it.title.replace(/\s+-\s+[^-]+$/, ''), text, url: res.url, date: it.date};
       console.log(`Secilen guncel yazi: ${post.title} (${it.date.toISOString().slice(0, 10)}) ${post.url}`);
