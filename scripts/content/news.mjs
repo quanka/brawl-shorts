@@ -179,7 +179,7 @@ async function extractNewsFacts(post, models, angle, trendTitles = []) {
 Oyuncuların en çok ilgisini çekecek 6-8 somut bilgiyi seç (yeni savaşçı, ücretsiz ödül, etkinlik tarihi, sezon yeniliği, güncelleme gibi). Söylenti/tahmin içeren cümleleri SEÇME; yalnızca yazının kesin olarak bildirdiği bilgileri seç.
 Her biri için: {"fact": "tek cümlelik, en fazla 22 kelimelik TÜRKÇE bilgi cümlesi", "quote": "bilginin dayandığı cümleyi/satırı metinden AYNEN kopyala (yazının kendi dilinde)"}
 KURALLAR: quote metinde BİREBİR geçmeli. fact içindeki her SAYI quote içinde de geçmeli. Metinde olmayan hiçbir şey ekleme, tahmin yürütme.
-ÖNEMLİ: SADECE Brawl Stars oyunuyla ilgili bilgileri seç. Yazıda başka oyunlar, filmler veya konular varsa onları tamamen YOK SAY.
+Bugünün tarihi ${new Date().toISOString().slice(0, 10)}. Yalnızca son 10 gün içinde olan ya da duyurulan şeyleri seç; geçmişte kalmış olayları (eski turnuvalar, eski güncellemeler) SEÇME.\nÖNEMLİ: SADECE Brawl Stars oyunuyla ilgili bilgileri seç. Yazıda başka oyunlar, filmler veya konular varsa onları tamamen YOK SAY.
 SADECE şu biçimde yanıt ver: {"items": [...]}
 
 ${trendTitles.length ? `Şu an YouTube Shorts'ta popüler konular (bunlarla ilgili bilgileri ÖNCELİKLE seç): ${trendTitles.join(' / ')}\n` : ''}
@@ -303,11 +303,19 @@ export async function collectFresh(models) {
       const res = await fetch(it.link, {redirect: 'follow', headers: {'User-Agent': UA_BROWSER, 'Accept-Language': 'tr,en;q=0.8'}, signal: AbortSignal.timeout(20000)});
       if (!res.ok) { console.log(`  sayfa ${res.status}: ${new URL(it.link).hostname}`); continue; }
       const text = htmlToText(await res.text());
+      const letters = text.match(/\p{L}/gu) ?? [];
+      const latin = letters.filter((c) => /[a-zA-ZçğıöşüÇĞİÖŞÜ]/.test(c)).length;
+      if (letters.length && latin / letters.length < 0.9) { console.log(`  sayfa TR/EN degil: ${new URL(it.link).hostname}`); continue; }
+      const pageDate = newestDateIn(text, now);
+      if (!pageDate || (now - pageDate) / DAY > 10) {
+        console.log(`  sayfada guncel tarih yok (${pageDate ? pageDate.toISOString().slice(0, 10) : 'tarih yok'}): ${new URL(it.link).hostname}`);
+        continue;
+      }
       const mentions = (text.match(/brawl stars/gi) ?? []).length;
       if (text.length < 1500 || !isOnTopic(it.title, text)) { console.log(`  sayfa yetersiz/konu disi: ${new URL(it.link).hostname} (${text.length} karakter, ${mentions} Brawl Stars anisi)`); continue; }
       tried++;
-      const post = {title: it.title.replace(/\s+-\s+[^-]+$/, ''), text, url: res.url, date: it.date};
-      console.log(`Secilen guncel yazi: ${post.title} (${it.date.toISOString().slice(0, 10)}) ${post.url}`);
+      const post = {title: it.title.replace(/\s+-\s+[^-]+$/, ''), text, url: res.url, date: pageDate};
+      console.log(`Secilen guncel yazi: ${post.title} (sayfa tarihi ${pageDate.toISOString().slice(0, 10)}) ${post.url}`);
       return await extractNewsFacts(post, models, `GÜNCEL haber: "${post.title}". Giriş sahnesi news_banner olsun. Haber sunucusu tadında, heyecanlı bir anlatım.`, trends.titles.slice(0, 12));
     } catch (e) {
       console.log('  yazi kullanilamadi:', String(e.message).slice(0, 100));
