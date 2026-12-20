@@ -1,6 +1,6 @@
 // Resmi Supercell duyurularindan HABER icerigi: her bilgi kaynak metinden birebir alintiyla dogrulanir.
 import {brawlGet} from '../lib/brawl.mjs';
-import {generateJson, searchGrounded} from '../lib/gemini.mjs';
+import {generateJson} from '../lib/gemini.mjs';
 import {collectCandidates, fetchPost} from '../lib/news.mjs';
 import {htmlToText, decodeEntities} from '../lib/news.mjs';
 import {titleCase} from '../lib/facts.mjs';
@@ -213,42 +213,73 @@ export async function collectNews(models) {
   return extractNewsFacts(post, models);
 }
 
-// Gemini'nin Google aramasiyla EN GUNCEL haberi bul; sayfayi kendimiz okuyup alintilari dogrula.
+const UA_BROWSER = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36';
+
+function tag(block, name) {
+  const m = block.match(new RegExp(`<${name}[^>]*>([\\s\\S]*?)</${name}>`, 'i'));
+  return m ? decodeEntities(m[1].replace(/<!\[CDATA\[|\]\]>/g, '').trim()) : '';
+}
+
+// Haber akislari (RSS): Bing Haber (son 1 hafta) ve Google Haber. Anahtar gerekmez.
+export function parseFeed(xml) {
+  const out = [];
+  for (const m of xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)) {
+    const b = m[1];
+    let link = tag(b, 'link');
+    const real = link.match(/[?&]url=([^&]+)/);
+    if (real && /bing\.com/.test(link)) link = decodeURIComponent(real[1]);
+    const date = new Date(tag(b, 'pubDate'));
+    out.push({title: tag(b, 'title'), link, date: isNaN(date) ? null : date, source: tag(b, 'source') || tag(b, 'News:Source')});
+  }
+  return out;
+}
+
+async function feedItems(now) {
+  const feeds = [
+    'https://www.bing.com/news/search?q=%22Brawl+Stars%22&format=rss&setlang=tr&cc=TR&qft=interval%3d%228%22',
+    'https://www.bing.com/news/search?q=%22Brawl+Stars%22+update&format=rss&setlang=en&cc=US&qft=interval%3d%228%22',
+    'https://news.google.com/rss/search?q=%22Brawl+Stars%22+when:7d&hl=tr&gl=TR&ceid=TR:tr',
+  ];
+  const all = [];
+  for (const url of feeds) {
+    try {
+      const res = await fetch(url, {headers: {'User-Agent': UA_BROWSER, Accept: 'application/rss+xml,text/xml,*/*'}, signal: AbortSignal.timeout(20000)});
+      const xml = await res.text();
+      const items = parseFeed(xml);
+      console.log(`Haber akisi ${new URL(url).hostname}: HTTP ${res.status}, ${items.length} haber`);
+      all.push(...items);
+    } catch (e) {
+      console.log(`Haber akisi okunamadi (${new URL(url).hostname}): ${String(e.message).slice(0, 80)}`);
+    }
+  }
+  const seen = new Set();
+  return all
+    .filter((i) => i.date && (now - i.date) / DAY <= 8 && /brawl/i.test(i.title) && !/news\.google\.com/.test(i.link))
+    .filter((i) => (seen.has(i.title) ? false : seen.add(i.title)))
+    .sort((a, b) => b.date - a.date);
+}
+
+// Son 1 haftanin haberlerini RSS'ten bul; sayfayi kendimiz okuyup alintilari dogrula.
 export async function collectFresh(models) {
   const now = new Date();
-  const today = now.toISOString().slice(0, 10);
-  const q = `Today is ${today}. Find the most recent news about the mobile game Brawl Stars published in the last 7 days: new brawler, new season, update, free rewards, events, balance changes, Brawl Talk. Prefer official Supercell sources and well-known gaming news sites. Summarize briefly.`;
-  const {sources, model} = await searchGrounded(models, q);
-  console.log(`Arama (${model}): ${sources.length} kaynak`);
-  const cands = [];
-  for (const src of sources.slice(0, 10)) {
+  const items = await feedItems(now);
+  console.log(`Son 8 gunde ${items.length} haber basligi:`);
+  for (const i of items.slice(0, 12)) console.log(`  ${i.date.toISOString().slice(0, 10)} | ${new URL(i.link).hostname} | ${i.title.slice(0, 70)}`);
+  let tried = 0;
+  for (const it of items) {
+    if (tried >= 6) break;
     try {
-      const res = await fetch(src.uri, {
-        redirect: 'follow',
-        headers: {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36', 'Accept-Language': 'tr,en;q=0.8'},
-        signal: AbortSignal.timeout(20000),
-      });
-      if (!res.ok) { console.log(`  kaynak ${res.status}: ${src.title.slice(0, 40)}`); continue; }
-      const html = await res.text();
-      const text = htmlToText(html);
-      const date = newestDateIn(text, now);
-      const title = decodeEntities((html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? src.title).replace(/\s+/g, ' ').trim());
-      const age = date ? Math.round((now - date) / DAY) : null;
-      console.log(`  kaynak: ${new URL(res.url).hostname} | ${title.slice(0, 60)} | ${date ? date.toISOString().slice(0, 10) : 'tarih yok'} | ${text.length} karakter`);
-      if (date && age <= 8 && text.length > 1500) cands.push({title, text, url: res.url, date});
-    } catch (e) {
-      console.log(`  kaynak okunamadi: ${String(e.message).slice(0, 60)}`);
-    }
-  }
-  cands.sort((a, b) => b.date - a.date);
-  if (!cands.length) throw new Error('Son 8 gunde tarihli, okunabilir guncel haber bulunamadi');
-  for (const post of cands.slice(0, 3)) {
-    try {
-      console.log(`Secilen guncel yazi: ${post.title} (${post.date.toISOString().slice(0, 10)}) ${post.url}`);
+      const res = await fetch(it.link, {redirect: 'follow', headers: {'User-Agent': UA_BROWSER, 'Accept-Language': 'tr,en;q=0.8'}, signal: AbortSignal.timeout(20000)});
+      if (!res.ok) { console.log(`  sayfa ${res.status}: ${new URL(it.link).hostname}`); continue; }
+      const text = htmlToText(await res.text());
+      if (text.length < 1500 || !/brawl/i.test(text)) { console.log(`  sayfa yetersiz: ${new URL(it.link).hostname} (${text.length})`); continue; }
+      tried++;
+      const post = {title: it.title.replace(/\s+-\s+[^-]+$/, ''), text, url: res.url, date: it.date};
+      console.log(`Secilen guncel yazi: ${post.title} (${it.date.toISOString().slice(0, 10)}) ${post.url}`);
       return await extractNewsFacts(post, models, `GÜNCEL haber: "${post.title}". Giriş sahnesi news_banner olsun. Haber sunucusu tadında, heyecanlı bir anlatım.`);
     } catch (e) {
-      console.log('  bu yazidan haber cikmadi:', e.message);
+      console.log('  yazi kullanilamadi:', String(e.message).slice(0, 100));
     }
   }
-  throw new Error('Guncel yazilardan dogrulanmis bilgi cikarilamadi');
+  throw new Error('Son 1 haftada okunabilir ve dogrulanabilir guncel haber bulunamadi');
 }
