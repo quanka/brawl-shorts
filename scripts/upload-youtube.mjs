@@ -41,9 +41,13 @@ if (!up.ok || !out.id) {
   console.log('Yukleme HATASI:', up.status, JSON.stringify(out).slice(0, 400));
   process.exit(2);
 }
-await (await import('node:fs/promises')).writeFile('out/uploaded.txt', out.id);
-console.log(`YUKLENDI: https://youtube.com/shorts/${out.id} (gizlilik: ${privacy})`);
+const actual = out.status?.privacyStatus ?? privacy;
+const fsp = await import('node:fs/promises');
+await fsp.writeFile('out/uploaded.txt', out.id);
+await fsp.writeFile('out/uploaded.json', JSON.stringify({id: out.id, privacy: actual, requested: privacy}));
+console.log(`YUKLENDI: https://youtube.com/shorts/${out.id} (gizlilik: ${actual})`);
+if (actual !== privacy) console.log(`NOT: istenen gizlilik ${privacy}, YouTube ${actual} yapti.`);
 if (process.env.GITHUB_STEP_SUMMARY) {
   const {appendFile} = await import('node:fs/promises');
-  await appendFile(process.env.GITHUB_STEP_SUMMARY, `\n## YouTube'a yüklendi\nhttps://youtube.com/shorts/${out.id} (gizlilik: ${privacy})\n`);
+  await appendFile(process.env.GITHUB_STEP_SUMMARY, `\n## YouTube'a yüklendi\nhttps://youtube.com/shorts/${out.id} (gizlilik: ${actual})\n`);
 }

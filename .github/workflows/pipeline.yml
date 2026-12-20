@@ -12,6 +12,10 @@ on:
         description: 'YouTube a da yukle?'
         type: boolean
         default: false
+      preview:
+        description: 'Panel icin onizlemeye koy (yuklemeden)'
+        type: boolean
+        default: false
   schedule:
     # Istanbul saatiyle 11:00, 16:00, 21:00 (UTC 08, 13, 18). GitHub zamanlayicisi birkac dakika gecikebilir.
     - cron: '0 8 * * *'
@@ -80,6 +84,14 @@ jobs:
         run: npm run render:short
       - name: Yayin bilgisi ve ozet sayfasi
         run: node scripts/publish-info.mjs
+      - name: Panel onizlemesine koy
+        if: ${{ github.event.inputs.preview == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete onizleme --cleanup-tag -y || true
+          node scripts/preview-body.mjs
+          gh release create onizleme out/short.mp4 out/yayin.json out/script.json --prerelease --title "Onizleme" --notes-file out/preview_body.json
       - name: YouTube a yukle
         if: ${{ github.event_name == 'schedule' || github.event.inputs.upload == 'true' }}
         env:
@@ -94,7 +106,7 @@ jobs:
           node scripts/mark-used.mjs
           git config user.name "video-bot"
           git config user.email "video-bot@users.noreply.github.com"
-          git add data/used.json
+          git add data/used.json data/yuklenenler.json
           git commit -m "Anlatilan icerik kaydedildi [skip ci]" || exit 0
           git pull --rebase origin main && git push origin HEAD:main
       - uses: actions/upload-artifact@v4

@@ -1,0 +1,66 @@
+name: YAYINLA
+run-name: Yayin - ${{ github.event.inputs.privacy }} - no ${{ github.run_number }}
+on:
+  workflow_dispatch:
+    inputs:
+      privacy:
+        description: 'Gizlilik'
+        type: choice
+        default: public
+        options: [public, unlisted, private]
+      title:
+        description: 'Baslik (bos birakirsan onizlemedeki kullanilir)'
+        type: string
+        default: ''
+
+concurrency:
+  group: yayinla
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    name: Onizlemedeki videoyu YouTube a yukle
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Onizlemeyi indir
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p out
+          gh release download onizleme --dir out --pattern short.mp4 --pattern yayin.json --pattern script.json
+      - name: Basligi uygula
+        env:
+          NEW_TITLE: ${{ github.event.inputs.title }}
+        run: |
+          node -e "
+          const fs=require('fs');
+          const t=(process.env.NEW_TITLE||'').trim();
+          if(t){const j=JSON.parse(fs.readFileSync('out/yayin.json','utf8'));j.title=t.slice(0,100);fs.writeFileSync('out/yayin.json',JSON.stringify(j));console.log('Baslik panelden degistirildi.');}
+          "
+      - name: YouTube a yukle
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_PRIVACY: ${{ github.event.inputs.privacy }}
+        run: node scripts/upload-youtube.mjs
+      - name: Kaydet ve onizlemeyi temizle
+        if: ${{ hashFiles('out/uploaded.txt') != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/mark-used.mjs
+          git config user.name "video-bot"
+          git config user.email "video-bot@users.noreply.github.com"
+          git add data/used.json data/yuklenenler.json
+          git commit -m "Anlatilan icerik kaydedildi [skip ci]" || true
+          git pull --rebase origin main && git push origin HEAD:main
+          gh release delete onizleme --cleanup-tag -y || true

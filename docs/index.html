@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Brawl Shorts Panel</title>
+<style>
+:root{
+  --bg:#0a0a0f; --s1:#14141c; --s2:#1d1d28; --line:#2b2b3a;
+  --text:#ececf4; --muted:#8e8ea3; --p:#8b5cf6; --pd:#6d28d9; --pl:#c4b5fd;
+  --ok:#a7f3d0; --bad:#fca5a5;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:14px 16px;background:linear-gradient(180deg,#14101f,#0a0a0f);border-bottom:1px solid var(--line)}
+.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--p),var(--pd));display:grid;place-items:center;font-weight:900;box-shadow:0 0 18px #8b5cf655}
+header h1{font-size:17px;margin:0;letter-spacing:.3px}
+header small{display:block;color:var(--muted);font-size:12px}
+main{max-width:680px;margin:0 auto;padding:14px}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 4px;font-size:16px;color:var(--pl)}
+.card p.sub{margin:0 0 12px;color:var(--muted);font-size:13px}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.6px}
+input,select,textarea{width:100%;background:var(--s2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:13px 12px;font:inherit;outline:none}
+input:focus,select:focus{border-color:var(--p);box-shadow:0 0 0 3px #8b5cf633}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:14px 16px;color:#fff;cursor:pointer;width:100%;margin-top:12px;background:linear-gradient(135deg,var(--p),var(--pd));box-shadow:0 6px 18px #6d28d94d}
+button:active{transform:scale(.98)}
+button.ghost{background:var(--s2);border:1px solid var(--line);box-shadow:none;color:var(--text)}
+button.danger{background:transparent;border:1px solid #5b2b35;color:var(--bad);box-shadow:none}
+button:disabled{opacity:.45;pointer-events:none}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--s2);border:1px solid var(--line);color:var(--muted)}
+.badge.run{color:var(--pl);border-color:var(--pd);background:#6d28d922}
+.badge.ok{color:var(--ok);border-color:#1f5a45;background:#1f5a4522}
+.badge.bad{color:var(--bad);border-color:#5b2b35;background:#5b2b3522}
+.item{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0}
+.item .t{flex:1;min-width:0}.item .t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.item .t span{color:var(--muted);font-size:12px}
+a{color:var(--pl)}
+video{width:100%;max-height:62vh;border-radius:14px;background:#000;border:1px solid var(--line)}
+.muted{color:var(--muted);font-size:13px}
+.warn{background:#2a1d05;border:1px solid #5a4210;color:#fcd34d;border-radius:12px;padding:10px 12px;font-size:13px;margin-top:10px}
+ol{padding-left:20px;margin:8px 0;color:#cfcfe0;font-size:14px}ol li{margin:5px 0}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0f0f16f2;backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav button{flex:1;margin:0;border-radius:0;background:transparent;box-shadow:none;color:var(--muted);padding:12px 4px;font-size:13px}
+nav button.on{color:var(--pl);box-shadow:inset 0 2px 0 var(--p)}
+nav button span{display:block;font-size:20px;line-height:1.1}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:9;display:none;background:var(--s2);border:1px solid var(--p);border-radius:12px;padding:12px 14px;box-shadow:0 8px 30px #000a;text-align:center}
+#toast.bad{border-color:#7f2d3b;color:var(--bad)}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.switch button{width:auto;margin:0;padding:10px 18px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">B</div>
+  <div><h1>Brawl Shorts Panel</h1><small>Video üret • Onayla • YouTube'a yayınla</small></div>
+</header>
+<main id="app"></main>
+<div id="toast"></div>
+<nav id="nav" hidden>
+  <button data-tab="uret" class="on"><span>🎬</span>Üret</button>
+  <button data-tab="gecmis"><span>📜</span>Geçmiş</button>
+  <button data-tab="ayar"><span>⚙️</span>Ayarlar</button>
+</nav>
+<script src="nacl-fast.min.js"></script>
+<script src="seal.js"></script>
+<script>
+'use strict';
+const OWNER = 'quanka', REPO = 'brawl-shorts', API = 'https://api.github.com';
+const TYPES = {auto:'Otomatik seç', balance_changes:'Dengeleme değişiklikleri', player_record:'Oyuncu profili', brawler_leader:'Karakter lideri', news_post:'Resmi duyuru', top3_race:'İlk 3 yarışı'};
+const TYPE_TR = Object.assign({}, TYPES);
+const PRIVACY = {public:'Herkese açık', unlisted:'Liste dışı', private:'Özel'};
+const SECRETS = {
+  YT_REFRESH_TOKEN:'YouTube yenileme anahtarı',
+  YT_CLIENT_ID:'YouTube istemci kimliği',
+  YT_CLIENT_SECRET:'YouTube istemci sırrı',
+  GEMINI_API_KEY:'Gemini anahtarı',
+  BRAWL_API_KEY:'Brawl Stars API anahtarı',
+};
+const state = {token: '', tab: 'uret', previewId: null, wasActive: false, timer: null};
+try { state.token = localStorage.getItem('gh_token') || ''; } catch (e) {}
+
+// ---------- yardimcilar ----------
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const k of kids.flat()) { if (k == null || k === false) continue; e.append(k.nodeType ? k : document.createTextNode(String(k))); }
+  return e;
+}
+const app = document.getElementById('app');
+function toast(msg, bad) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = bad ? 'bad' : ''; t.style.display = 'block';
+  clearTimeout(toast.t); toast.t = setTimeout(() => (t.style.display = 'none'), bad ? 6000 : 3500);
+}
+async function gh(path, {method = 'GET', body} = {}) {
+  const headers = {Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'};
+  if (state.token) headers.Authorization = 'Bearer ' + state.token;
+  if (body) headers['Content-Type'] = 'application/json';
+  const r = await fetch(`${API}/repos/${OWNER}/${REPO}${path}`, {method, headers, body: body ? JSON.stringify(body) : undefined, cache: 'no-store'});
+  if (r.status === 204) return null;
+  const data = await r.json().catch(() => null);
+  if (!r.ok) { const e = new Error((data && data.message) || 'HTTP ' + r.status); e.status = r.status; throw e; }
+  return data;
+}
+function ago(iso) {
+  const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+  if (s < 60) return 'az önce';
+  if (s < 3600) return Math.floor(s / 60) + ' dk önce';
+  if (s < 86400) return Math.floor(s / 3600) + ' sa önce';
+  return Math.floor(s / 86400) + ' gün önce';
+}
+function fmtDate(iso) { try { return new Date(iso).toLocaleString('tr-TR', {day:'2-digit', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit'}); } catch (e) { return iso; } }
+function b64ToBytes(b64) { const bin = atob(b64); return Uint8Array.from(bin, c => c.charCodeAt(0)); }
+function bytesToB64(bytes) { let s = ''; bytes.forEach(b => (s += String.fromCharCode(b))); return btoa(s); }
+
+// ---------- giris ----------
+function renderLogin(err) {
+  document.getElementById('nav').hidden = true;
+  app.replaceChildren(
+    h('div', {class: 'card'},
+      h('h2', {}, 'Giriş'),
+      h('p', {class: 'sub'}, 'Paneli kullanmak için GitHub erişim anahtarın gerekir. Anahtar sadece bu cihazın tarayıcısında saklanır.'),
+      h('label', {}, 'GitHub erişim anahtarı'),
+      h('input', {id: 'tok', type: 'password', placeholder: 'github_pat_...', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false'}),
+      err ? h('div', {class: 'warn'}, err) : null,
+      h('button', {onclick: login}, 'Giriş yap')),
+    h('div', {class: 'card'},
+      h('h2', {}, 'Anahtarı nasıl alırım?'),
+      h('ol', {},
+        h('li', {}, 'github.com → profil resmin → Settings'),
+        h('li', {}, 'En altta Developer settings → Personal access tokens → Fine-grained tokens → Generate new token'),
+        h('li', {}, 'Repository access: "Only select repositories" → brawl-shorts'),
+        h('li', {}, 'Permissions → Repository permissions: Actions, Contents, Secrets, Variables hepsi "Read and write"'),
+        h('li', {}, 'Generate token → çıkan anahtarı buraya yapıştır. Anahtarı kimseye gösterme.'))));
+}
+async function login() {
+  const v = document.getElementById('tok').value.trim();
+  if (!v) return;
+  state.token = v;
+  try {
+    await gh('');
+    await gh('/actions/variables');
+    try { localStorage.setItem('gh_token', v); } catch (e) {}
+    start();
+  } catch (e) {
+    state.token = '';
+    renderLogin(e.status === 401 ? 'Anahtar geçersiz.' : e.status === 403 || e.status === 404 ? 'Anahtarın yetkisi eksik. Actions, Contents, Secrets ve Variables için "Read and write" ver.' : 'Hata: ' + e.message);
+  }
+}
+function logout() { try { localStorage.removeItem('gh_token'); } catch (e) {} state.token = ''; clearTimeout(state.timer); renderLogin(); }
+
+// ---------- sekmeler ----------
+function start() {
+  const nav = document.getElementById('nav'); nav.hidden = false;
+  showTab(state.tab);
+}
+document.getElementById('nav').addEventListener('click', ev => {
+  const b = ev.target.closest('button[data-tab]'); if (b) showTab(b.dataset.tab);
+});
+function showTab(tab) {
+  state.tab = tab; clearTimeout(state.timer);
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  if (tab === 'uret') renderUret(); else if (tab === 'gecmis') renderGecmis(); else renderAyar();
+  window.scrollTo(0, 0);
+}
+
+// ---------- ÜRET ----------
+function runBadge(r) {
+  if (r.status !== 'completed') return h('span', {class: 'badge run'}, r.status === 'queued' ? 'Sırada' : 'Çalışıyor…');
+  if (r.conclusion === 'success') return h('span', {class: 'badge ok'}, 'Bitti');
+  if (r.conclusion === 'cancelled') return h('span', {class: 'badge'}, 'İptal');
+  return h('span', {class: 'badge bad'}, 'Hata');
+}
+function renderUret() {
+  const sel = h('select', {id: 'ctype'}, Object.entries(TYPES).map(([k, v]) => h('option', {value: k}, v)));
+  const priv = h('select', {id: 'priv'}, Object.entries(PRIVACY).map(([k, v]) => h('option', {value: k}, v)));
+  const title = h('input', {id: 'vtitle', maxlength: '100', placeholder: 'Başlık'});
+  const prevBox = h('div', {id: 'prevbox'}, h('p', {class: 'muted'}, 'Yükleniyor…'));
+  const runsBox = h('div', {id: 'runsbox'}, h('p', {class: 'muted'}, 'Yükleniyor…'));
+  const genBtn = h('button', {id: 'genbtn', onclick: generate}, '🎬 Video üret');
+  app.replaceChildren(
+    h('div', {class: 'card'},
+      h('h2', {}, 'Yeni video'),
+      h('p', {class: 'sub'}, 'Video hazırlanıp önizlemeye konur, sen onaylamadan YouTube\'a gitmez. Yaklaşık 10-15 dakika sürer.'),
+      h('label', {}, 'İçerik türü'), sel, genBtn),
+    h('div', {class: 'card'}, h('h2', {}, 'Önizleme'), prevBox),
+    h('div', {class: 'card'}, h('h2', {}, 'Son çalışmalar'), runsBox));
+  state.previewId = null; state.wasActive = false;
+  refreshPreview(); refreshRuns();
+}
+async function generate() {
+  const type = document.getElementById('ctype').value;
+  const hasPrev = state.previewId != null;
+  if (hasPrev && !confirm('Mevcut önizleme silinip yenisi gelecek. Devam edilsin mi?')) return;
+  const btn = document.getElementById('genbtn'); btn.disabled = true;
+  try {
+    await gh('/actions/workflows/pipeline.yml/dispatches', {method: 'POST', body: {ref: 'main', inputs: {content_type: type, upload: 'false', preview: 'true'}}});
+    toast('Video üretimi başladı.');
+    setTimeout(refreshRuns, 3000);
+  } catch (e) { toast('Başlatılamadı: ' + e.message, true); }
+  btn.disabled = false;
+}
+async function refreshRuns() {
+  if (state.tab !== 'uret') return;
+  const box = document.getElementById('runsbox'); if (!box) return;
+  let active = false;
+  try {
+    const [a, b] = await Promise.all([
+      gh('/actions/workflows/pipeline.yml/runs?per_page=6'),
+      gh('/actions/workflows/publish.yml/runs?per_page=4').catch(() => ({workflow_runs: []})),
+    ]);
+    const runs = [...a.workflow_runs.map(r => ({...r, wf: 'Üretim'})), ...b.workflow_runs.map(r => ({...r, wf: 'Yayın'}))]
+      .sort((x, y) => new Date(y.created_at) - new Date(x.created_at)).slice(0, 6);
+    active = runs.some(r => r.status !== 'completed');
+    box.replaceChildren(...(runs.length ? runs.map(r => h('div', {class: 'item'},
+      h('div', {class: 't'}, h('b', {}, r.display_title || r.name), h('span', {}, `${r.wf} • ${ago(r.created_at)}`)),
+      runBadge(r), h('a', {href: r.html_url, target: '_blank', rel: 'noopener'}, 'Aç'))) : [h('p', {class: 'muted'}, 'Henüz çalışma yok.')]));
+  } catch (e) {
+    box.replaceChildren(h('p', {class: 'muted'}, 'Çalışmalar alınamadı: ' + e.message));
+  }
+  if (state.wasActive && !active) refreshPreview(true);
+  state.wasActive = active;
+  clearTimeout(state.timer);
+  state.timer = setTimeout(refreshRuns, active ? 10000 : 30000);
+}
+async function refreshPreview(force) {
+  const box = document.getElementById('prevbox'); if (!box) return;
+  let rel = null;
+  try { rel = await gh('/releases/tags/onizleme'); } catch (e) { if (e.status !== 404) { box.replaceChildren(h('p', {class: 'muted'}, 'Önizleme alınamadı: ' + e.message)); return; } }
+  if (!rel) { state.previewId = null; box.replaceChildren(h('p', {class: 'muted'}, 'Önizleme yok. "Video üret" ile başla.')); return; }
+  if (!force && state.previewId === rel.id) return;
+  state.previewId = rel.id;
+  let info = {};
+  try { info = JSON.parse(rel.body || '{}'); } catch (e) {}
+  const asset = (rel.assets || []).find(a => a.name === 'short.mp4');
+  const url = asset && asset.browser_download_url && asset.browser_download_url.startsWith('https://github.com/' + OWNER + '/') ? asset.browser_download_url + '?v=' + asset.id : null;
+  const title = h('input', {id: 'vtitle', maxlength: '100'}); title.value = info.title || '';
+  const priv = h('select', {id: 'priv'}, Object.entries(PRIVACY).map(([k, v]) => h('option', {value: k}, v)));
+  priv.value = 'public';
+  gh('/actions/variables/YT_PRIVACY').then(v => { if (PRIVACY[v.value]) priv.value = v.value; }).catch(() => {});
+  box.replaceChildren(
+    url ? h('video', {src: url, controls: true, playsinline: true, preload: 'metadata'}) : h('p', {class: 'muted'}, 'Video dosyası bulunamadı.'),
+    h('p', {class: 'muted'}, `${TYPE_TR[info.type] || info.type || ''} • ${info.created ? fmtDate(info.created) : ''}`),
+    h('label', {}, 'YouTube başlığı'), title,
+    h('label', {}, 'Gizlilik'), priv,
+    h('button', {id: 'pubbtn', onclick: publish}, '🚀 YouTube\'da yayınla'),
+    h('button', {class: 'danger', onclick: () => discard(rel.id)}, 'Bu videoyu sil'));
+}
+async function publish() {
+  const privacy = document.getElementById('priv').value;
+  const title = document.getElementById('vtitle').value.trim();
+  if (!confirm(`Video YouTube'a "${PRIVACY[privacy]}" olarak yüklenecek. Devam edilsin mi?`)) return;
+  const btn = document.getElementById('pubbtn'); btn.disabled = true;
+  try {
+    await gh('/actions/workflows/publish.yml/dispatches', {method: 'POST', body: {ref: 'main', inputs: {privacy, title}}});
+    toast('Yükleme başladı. Birkaç dakika içinde Geçmiş sekmesinde görünür.');
+    setTimeout(refreshRuns, 3000);
+  } catch (e) { toast('Başlatılamadı: ' + e.message, true); btn.disabled = false; }
+}
+async function discard(id) {
+  if (!confirm('Önizlemedeki video silinsin mi?')) return;
+  try {
+    await gh('/releases/' + id, {method: 'DELETE'});
+    await gh('/git/refs/tags/onizleme', {method: 'DELETE'}).catch(() => {});
+    toast('Silindi.'); state.previewId = null; refreshPreview(true);
+  } catch (e) { toast('Silinemedi: ' + e.message, true); }
+}
+
+// ---------- GEÇMİŞ ----------
+async function renderGecmis() {
+  const box = h('div', {}, h('p', {class: 'muted'}, 'Yükleniyor…'));
+  app.replaceChildren(h('div', {class: 'card'}, h('h2', {}, 'Yüklenen videolar'), h('p', {class: 'sub'}, 'Otomatik ve panelden yüklenenler.'), box));
+  try {
+    const f = await gh('/contents/data/yuklenenler.json?ref=main');
+    const list = JSON.parse(new TextDecoder().decode(b64ToBytes(f.content.replace(/\n/g, ''))));
+    box.replaceChildren(...(list.length ? list.map(v => h('div', {class: 'item'},
+      h('div', {class: 't'}, h('b', {}, v.title), h('span', {}, `${fmtDate(v.date)} • ${TYPE_TR[v.type] || v.type || ''}`)),
+      h('span', {class: 'badge ' + (v.privacy === 'public' ? 'ok' : '')}, PRIVACY[v.privacy] || v.privacy),
+      h('a', {href: 'https://youtube.com/shorts/' + encodeURIComponent(v.id), target: '_blank', rel: 'noopener'}, 'İzle'))) : [h('p', {class: 'muted'}, 'Henüz kayıt yok.')]));
+  } catch (e) {
+    box.replaceChildren(h('p', {class: 'muted'}, e.status === 404 ? 'Henüz kayıt yok. Bir sonraki yüklemeden sonra burada görünür.' : 'Alınamadı: ' + e.message));
+  }
+}
+
+// ---------- AYARLAR ----------
+async function getVar(name) { try { return (await gh('/actions/variables/' + name)).value; } catch (e) { if (e.status === 404) return null; throw e; } }
+async function setVar(name, value) {
+  try { await gh('/actions/variables/' + name, {method: 'PATCH', body: {name, value}}); }
+  catch (e) { if (e.status === 404) await gh('/actions/variables', {method: 'POST', body: {name, value}}); else throw e; }
+}
+async function renderAyar() {
+  const auto = h('div', {class: 'switch'}, h('span', {class: 'muted'}, 'Yükleniyor…'));
+  const privSel = h('select', {id: 'defpriv'}, Object.entries(PRIVACY).map(([k, v]) => h('option', {value: k}, v)));
+  const secBox = h('div', {id: 'secbox'}, h('p', {class: 'muted'}, 'Yükleniyor…'));
+  const secName = h('select', {id: 'secname'}, Object.entries(SECRETS).map(([k, v]) => h('option', {value: k}, v)));
+  const secVal = h('input', {id: 'secval', type: 'password', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', placeholder: 'Yeni değeri yapıştır'});
+  app.replaceChildren(
+    h('div', {class: 'card'}, h('h2', {}, 'Otomatik üretim'),
+      h('p', {class: 'sub'}, 'Açıkken her gün 11:00, 16:00 ve 21:00\'de otomatik video üretilip YouTube\'a yüklenir.'), auto),
+    h('div', {class: 'card'}, h('h2', {}, 'Otomatik yüklemelerin gizliliği'),
+      h('p', {class: 'sub'}, 'Sadece zamanlanmış yüklemeleri etkiler. Panelden yayınlarken ayrıca seçersin.'), privSel,
+      h('button', {onclick: async () => { try { await setVar('YT_PRIVACY', privSel.value); toast('Kaydedildi.'); } catch (e) { toast('Kaydedilemedi: ' + e.message, true); } }}, 'Kaydet')),
+    h('div', {class: 'card'}, h('h2', {}, 'Anahtarlar'),
+      h('p', {class: 'sub'}, 'Kayıtlı anahtarların değeri okunamaz, sadece yenisiyle değiştirilebilir.'), secBox,
+      h('label', {}, 'Değiştirilecek anahtar'), secName, h('label', {}, 'Yeni değer'), secVal,
+      h('button', {id: 'secbtn', onclick: saveSecret}, 'Şifreleyip kaydet'),
+      h('p', {class: 'muted', style: 'margin-top:12px'}, 'YouTube yenileme anahtarını almak için: ', h('a', {href: 'https://developers.google.com/oauthplayground', target: '_blank', rel: 'noopener'}, 'Google OAuth Playground'), ' (yeni anahtarı aldıktan sonra buraya yapıştır).')),
+    h('div', {class: 'card'}, h('h2', {}, 'Hesap'),
+      h('p', {class: 'sub'}, 'GitHub erişim anahtarı sadece bu cihazda saklanıyor.'),
+      h('button', {class: 'danger', onclick: logout}, 'Çıkış yap (anahtarı bu cihazdan sil)')));
+  // otomatik uretim
+  try {
+    let v = await getVar('OTOMATIK'); const on = v === 'evet';
+    auto.replaceChildren(h('span', {class: 'badge ' + (on ? 'ok' : '')}, on ? 'Açık' : 'Kapalı'),
+      h('button', {class: on ? 'ghost' : '', onclick: async () => { try { await setVar('OTOMATIK', on ? 'hayir' : 'evet'); toast(on ? 'Otomatik üretim kapatıldı.' : 'Otomatik üretim açıldı.'); renderAyar(); } catch (e) { toast('Değişmedi: ' + e.message, true); } }}, on ? 'Kapat' : 'Aç'));
+  } catch (e) { auto.replaceChildren(h('span', {class: 'muted'}, 'Okunamadı: ' + e.message)); }
+  getVar('YT_PRIVACY').then(v => { if (v && PRIVACY[v]) privSel.value = v; else privSel.value = 'private'; }).catch(() => {});
+  loadSecrets();
+}
+async function loadSecrets() {
+  const box = document.getElementById('secbox'); if (!box) return;
+  try {
+    const d = await gh('/actions/secrets?per_page=100');
+    const map = Object.fromEntries(d.secrets.map(s => [s.name, s]));
+    box.replaceChildren(...Object.entries(SECRETS).map(([k, label]) => {
+      const s = map[k]; const days = s ? Math.floor((Date.now() - new Date(s.updated_at)) / 86400000) : null;
+      const old = k === 'YT_REFRESH_TOKEN' && s && days >= 6;
+      return h('div', {class: 'item'}, h('div', {class: 't'}, h('b', {}, label),
+        h('span', {}, s ? (days === 0 ? 'bugün güncellendi' : days + ' gün önce güncellendi') + (old ? ' • yenilemen gerekebilir' : '') : 'tanımlı değil')),
+        h('span', {class: 'badge ' + (!s ? 'bad' : old ? 'bad' : 'ok')}, !s ? 'Yok' : old ? 'Süresi yaklaştı' : 'Tamam'));
+    }));
+  } catch (e) { box.replaceChildren(h('p', {class: 'muted'}, 'Anahtar listesi alınamadı: ' + e.message)); }
+}
+async function saveSecret() {
+  const name = document.getElementById('secname').value;
+  const inp = document.getElementById('secval'); const val = inp.value.trim();
+  if (!val) { toast('Değer boş.', true); return; }
+  const btn = document.getElementById('secbtn'); btn.disabled = true;
+  try {
+    const pk = await gh('/actions/secrets/public-key');
+    const enc = Seal.sealedBox(new TextEncoder().encode(val), b64ToBytes(pk.key));
+    await gh('/actions/secrets/' + name, {method: 'PUT', body: {encrypted_value: bytesToB64(enc), key_id: pk.key_id}});
+    inp.value = ''; toast('Kaydedildi.'); loadSecrets();
+  } catch (e) { toast('Kaydedilemedi: ' + e.message, true); }
+  btn.disabled = false;
+}
+
+if (state.token) start(); else renderLogin();
+</script>
+</body>
+</html>
