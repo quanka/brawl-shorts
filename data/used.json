@@ -33,5 +33,10 @@
   "key": "player:#29C8PULJ9:2026-W51",
   "type": "player_record",
   "date": "2026-12-20"
+ },
+ {
+  "key": "leader:16000072:2026-W51",
+  "type": "brawler_leader",
+  "date": "2026-12-20"
  }
 ]
