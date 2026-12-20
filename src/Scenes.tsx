@@ -87,12 +87,22 @@ export function useCamera(effect: Effect, dur: number) {
 }
 
 // ---------- Ortak parcalar ----------
+// Metin ekrana sigsin: en uzun kelimeye ve toplam uzunluga gore yazi boyutunu kucult.
+const fitSize = (text: string, size: number, width = 900): number => {
+  const t = up(text);
+  const longest = Math.max(1, ...t.split(/\s+/).map((w) => w.length));
+  const byWord = width / (0.66 * longest);
+  const byTotal = (width * 3.2) / (0.62 * Math.max(1, t.length)); // en fazla ~3 satir
+  return Math.floor(Math.min(size, byWord, byTotal));
+};
+
 const Headline: React.FC<{text: string; glow: number; size?: number; delay?: number}> = ({text, glow, size = 120, delay = 0}) => {
   const pop = usePop(delay);
+  size = fitSize(text, size);
   return (
     <div
       style={{
-        fontFamily, fontSize: size, lineHeight: 1.02, textAlign: 'center', color: '#ffe14d',
+        fontFamily, fontSize: size, lineHeight: 1.02, maxWidth: 1040, overflowWrap: 'anywhere', textAlign: 'center', color: '#ffe14d',
         WebkitTextStroke: `${Math.round(size / 9)}px ${INK}`, paintOrder: 'stroke fill',
         textShadow: `0 0 ${30 * glow}px rgba(255,190,0,0.9), 0 10px 0 rgba(0,0,0,0.35)`,
         transform: `scale(${pop})`, padding: '0 50px',
@@ -350,7 +360,7 @@ const ChangeCard: React.FC<P> = ({sc, data, glow, hue}) => {
       <div style={{transform: `scale(${pop})`}}>
         <Portrait label={sc.brawler ?? '?'} size={470} hue={hue + 20} src={img} />
       </div>
-      <div style={{fontFamily, fontSize: 112, color: '#fff', WebkitTextStroke: `13px ${INK}`, paintOrder: 'stroke fill', transform: `scale(${pop})`}}>
+      <div style={{fontFamily, fontSize: fitSize(sc.brawler ?? sc.on_screen_text, 112), color: '#fff', WebkitTextStroke: `13px ${INK}`, paintOrder: 'stroke fill', transform: `scale(${pop})`}}>
         {up(sc.brawler ?? sc.on_screen_text)}
       </div>
       <div style={{fontFamily, fontSize: 40, color: '#fff', background: col, border: `7px solid ${INK}`, borderRadius: 22, padding: '4px 30px', boxShadow: `0 0 ${30 * glow}px ${col}`}}>
