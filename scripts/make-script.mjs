@@ -4,7 +4,7 @@ import {existsSync} from 'node:fs';
 import {balanceCheck} from './content/news.mjs';
 import {collect} from './content/index.mjs';
 import {pickModels, generateJson} from './lib/gemini.mjs';
-import {validateScript, repairVisuals} from './lib/validate.mjs';
+import {validateScript, validateCommentary, repairVisuals} from './lib/validate.mjs';
 
 function buildPrompt(facts, angle, previousErrors) {
   const factLines = facts.map((f) => `${f.id}: ${f.text}`).join('\n');
@@ -17,11 +17,12 @@ ${factLines}
 
 KURALLAR:
 - HOOK (kanca): videonun en başında söylenecek, en fazla 12 kelimelik, merak uyandıran TEK cümle. En çarpıcı gerçeğe dayansın (örn. 'Bu adam Shelly ile 5000 kupa kastı!' gibi, ama yalnızca gerçeklerde varsa). on_screen_text en fazla 4 kelime. Hook'tan sonra otomatik olarak 'abone ol ve beğen' cümlesi eklenecek; sen yazma. scenes bölümü hook'u tekrar ETMESİN, konuyu açıp anlatsın.
-- Sadece yukarıdaki gerçekleri kullan. Listede olmayan hiçbir bilgi, sayı, isim, tahmin veya yorum ekleme.
+- Sadece yukarıdaki gerçekleri kullan. Listede olmayan hiçbir bilgi, sayı, isim veya tahmin ekleme. Yorum yalnızca aşağıdaki commentary alanında olabilir.
+- COMMENTARY (benim yorumum): 8-16 kelimelik, 'Bence' ya da 'Bana göre' ile başlayan TEK cümle. Verilen gerçeklerin oyuncular için ne anlama geldiğini, sana göre neden önemli olduğunu söyle (örn. 'Bence bu değişiklik ...'). Kesin hüküm verme, rakam kullanma, listede olmayan isim ya da bilgi ekleme, gelecek hakkında kesin tahmin yapma. fact_ids'e yorumladığın gerçeklerin id'lerini yaz.
 - Sayıları rakamla yaz ve gerçekte geçtiği biçimde kullan (örn. 339.112 veya 339 bin). Başka sayı uydurma, hesaplama yapma.
 - İlk cümle 2 saniye içinde izleyiciyi yakalayan çarpıcı bir giriş olsun.
 - Kısa, enerjik, konuşma diliyle Türkçe cümleler. Sahne sayısı 5 ile 7 arası (hook hariç). Sahneler arası geçişte konuyu değiştirirken yeni sahneyi doğal bir bağlaçla başlat. Son sahne izleyiciye yorum sorusu sorsun.
-- scenes anlatımının toplamı 34-48 kelime olsun (hook hariç). Ses yavaş ve anlaşılır okunacak, sesli okununca 18-26 saniye sürmeli; sayılar sesli okunurken çok uzun sürer, bu yüzden en fazla 6 farklı sayı kullan ve büyük sayıları kısalt (339.102 yerine 339 bin gibi).
+- scenes anlatımının toplamı 30-42 kelime olsun (hook ve commentary hariç). Ses yavaş ve anlaşılır okunacak, sesli okununca 18-26 saniye sürmeli; sayılar sesli okunurken çok uzun sürer, bu yüzden en fazla 6 farklı sayı kullan ve büyük sayıları kısalt (339.102 yerine 339 bin gibi).
 - on_screen_text: ekrana basılacak en fazla 4 kelimelik büyük harfli vurgu.
 - visual değerleri: big_number, player_card, ranking_list, brawler_focus, comparison, zoom_punch, change_card, news_banner.
 - effect değerleri: shake, glow, zoom, flash, none. Her videoda sahneler arası farklı efektler kullan.
@@ -39,7 +40,7 @@ KURALLAR:
 - Supercell tarafından onaylanmış veya resmi bir içerikmiş gibi konuşma.
 
 SADECE şu JSON biçiminde yanıt ver:
-{"title": "kısa video başlığı", "hook": {"narration": "...", "on_screen_text": "...", "fact_ids": ["f1"]}, "scenes": [{"narration": "...", "on_screen_text": "...", "visual": "...", "effect": "...", "fact_ids": ["f1"]}]}
+{"title": "kısa video başlığı", "hook": {"narration": "...", "on_screen_text": "...", "fact_ids": ["f1"]}, "commentary": {"narration": "Bence ...", "fact_ids": ["f1"]}, "scenes": [{"narration": "...", "on_screen_text": "...", "visual": "...", "effect": "...", "fact_ids": ["f1"]}]}
 ${previousErrors?.length ? `\nÖNCEKİ DENEMEDEKİ HATALAR, bunları düzelt:\n- ${previousErrors.join('\n- ')}\n` : ''}`;
 }
 
@@ -75,6 +76,7 @@ for (let attempt = 1; attempt <= 3; attempt++) {
   const candidate = res.json;
   model = res.model;
   errors = validateScript(candidate, facts);
+  if (!errors.length) errors.push(...validateCommentary(candidate.commentary, facts));
   if (!errors.length) {
     const isNews = ['balance_changes', 'news_post', 'fresh_news', 'shorts_idea'].includes(content.type);
     for (const sc of candidate.scenes) {
@@ -107,6 +109,16 @@ for (const sc of script.scenes) {
 }
 
 repairVisuals(script.scenes, {news: ['balance_changes', 'news_post', 'fresh_news', 'shorts_idea'].includes(content.type)});
+
+// Kendi yorumum: son sahne (yorum sorusu) oncesine eklenir.
+script.scenes.splice(script.scenes.length - 1, 0, {
+  narration: script.commentary.narration,
+  on_screen_text: 'BENCE',
+  visual: 'zoom_punch',
+  effect: 'glow',
+  fact_ids: script.commentary.fact_ids,
+  commentary: true,
+});
 
 // Acilis: once merak uyandiran kanca (hook), sonra abone ol/begen cagrisi, sonra asil haber.
 const hookText = `${script.hook.narration} ${script.hook.on_screen_text}`;

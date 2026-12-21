@@ -61,3 +61,15 @@ console.log('selftest (icerik turleri): TAMAM');
   assert.ok(f[1].change && f[1].numbers.includes(6));
   console.log('haber dogrulama testleri: OK');
 }
+
+// Yorum (commentary) dogrulamasi
+{
+  const {validateCommentary} = await import('./lib/validate.mjs');
+  const f = [{id: 'f1', text: 'x', numbers: []}];
+  assert.deepEqual(validateCommentary({narration: 'Bence bu değişiklik oyunun dengesini oldukça iyi etkiler.', fact_ids: ['f1']}, f), []);
+  assert.ok(validateCommentary({narration: 'Bu değişiklik oyunun dengesini oldukça iyi etkiler.', fact_ids: ['f1']}, f).length);
+  assert.ok(validateCommentary({narration: 'Bence bu 5 kat daha güçlü olacak gibi duruyor.', fact_ids: ['f1']}, f).length);
+  assert.ok(validateCommentary({narration: 'Bence iyi.', fact_ids: ['f1']}, f).length);
+  assert.ok(validateCommentary({narration: 'Bence bu değişiklik oyunun dengesini oldukça iyi etkiler.', fact_ids: ['zz']}, f).length);
+  console.log('yorum dogrulama testleri: OK');
+}

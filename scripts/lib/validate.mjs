@@ -73,3 +73,16 @@ export function repairVisuals(scenes, {news = false} = {}) {
   }
   return scenes;
 }
+
+// Kendi yorumum bolumu: kisa, "bence" ile baslayan, sayi icermeyen, gercek id'lerine bagli gorus.
+export function validateCommentary(c, facts) {
+  const errors = [];
+  if (!c || typeof c.narration !== 'string') return ['commentary eksik (narration, fact_ids)'];
+  const n = countWords(c.narration);
+  if (n < 6 || n > 18) errors.push(`commentary 6-18 kelime olmali (su an ${n})`);
+  if (/\d/.test(c.narration)) errors.push('commentary rakam icermemeli');
+  if (!/\b(bence|bana göre|bana gore|benim görüşüm|bence de)\b/i.test(c.narration)) errors.push('commentary "Bence" ya da "Bana göre" ile gorus bildirmeli');
+  const ids = new Set(facts.map((f) => f.id));
+  if (!Array.isArray(c.fact_ids) || !c.fact_ids.length || c.fact_ids.some((id) => !ids.has(id))) errors.push('commentary fact_ids gecersiz');
+  return errors;
+}

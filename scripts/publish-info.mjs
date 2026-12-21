@@ -19,7 +19,7 @@ const lines = [
   '',
   sc.content_type === 'shorts_idea' ? `Not: Bu video resmi bir haber değil, topluluğun YouTube Shorts'ta konuştuğu bir gündem konusudur. ${sc.source.title}` : sc.source ? `Kaynak: ${sc.source.title} - ${sc.source.url}` : 'Kaynak: Resmi Brawl Stars API',
   '',
-  'Bu kanal resmi değildir. Supercell tarafından onaylanmamıştır veya desteklenmemiştir. Brawl Stars, Supercell\'in ticari markasıdır.',
+  'Bu kanal resmi değildir. Supercell tarafından onaylanmamıştır veya desteklenmemiştir. Brawl Stars, Supercell\'in ticari markasıdır. This material is unofficial and is not endorsed by Supercell. For more information see Supercell\'s Fan Content Policy: www.supercell.com/fan-content-policy',
   '',
   '#BrawlStars #BrawlStarsTürkiye #Shorts #BrawlStarsHaber',
 ];

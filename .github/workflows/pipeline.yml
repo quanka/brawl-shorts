@@ -1,5 +1,5 @@
 name: VIDEO URET
-run-name: ${{ github.event_name == 'schedule' && format('Video {0} (otomatik) - no {1}', (github.event.schedule == '0 8 * * *' && '1 - 11:00') || (github.event.schedule == '0 13 * * *' && '2 - 16:00') || '3 - 21:00', github.run_number) || format('Elle baslatilan video - no {0}', github.run_number) }}
+run-name: ${{ github.event_name == 'schedule' && format('Video {0} (otomatik) - no {1}', (github.event.schedule == '40 8 * * *' && '1 - 12:00') || '2 - 20:00', github.run_number) || format('Elle baslatilan video - no {0}', github.run_number) }}
 on:
   workflow_dispatch:
     inputs:
@@ -21,10 +21,9 @@ on:
         type: boolean
         default: false
   schedule:
-    # Istanbul saatiyle 11:00, 16:00, 21:00 (UTC 08, 13, 18). GitHub zamanlayicisi birkac dakika gecikebilir.
-    - cron: '0 8 * * *'
-    - cron: '0 13 * * *'
-    - cron: '0 18 * * *'
+    # Gunde 2 video: Istanbul ~12:00 ve ~20:00 (UTC 08:40 ve 16:40 baslar, yayin ~15-20 dk sonra). Tam saat basi GitHub'da cok yogun.
+    - cron: '40 8 * * *'
+    - cron: '40 16 * * *'
 
 concurrency:
   group: video-uret
