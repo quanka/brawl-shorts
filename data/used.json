@@ -63,5 +63,35 @@
   "key": "bal:16000112:4ldlwx",
   "type": "balance_changes",
   "date": "2026-12-20"
+ },
+ {
+  "key": "bal:16000086:1u9e7a3",
+  "type": "balance_changes",
+  "date": "2026-12-21"
+ },
+ {
+  "key": "bal:16000061:1g5cxq",
+  "type": "balance_changes",
+  "date": "2026-12-21"
+ },
+ {
+  "key": "bal:16000010:10e3pd4",
+  "type": "balance_changes",
+  "date": "2026-12-21"
+ },
+ {
+  "key": "bal:16000040:10gcb4h",
+  "type": "balance_changes",
+  "date": "2026-12-21"
+ },
+ {
+  "key": "bal:16000107:17lzjix",
+  "type": "balance_changes",
+  "date": "2026-12-21"
+ },
+ {
+  "key": "bal:16000108:i0a6q2",
+  "type": "balance_changes",
+  "date": "2026-12-21"
  }
 ]
