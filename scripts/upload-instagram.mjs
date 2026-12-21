@@ -2,7 +2,7 @@
 // Gizli anahtari ASLA yazdirmaz. Anahtar yoksa sessizce atlar (exit 0), hata olursa exit 2.
 import {readFile, writeFile, stat} from 'node:fs/promises';
 
-const TOKEN = process.env.IG_ACCESS_TOKEN;
+const TOKEN = (process.env.IG_ACCESS_TOKEN || '').trim();
 if (!TOKEN) { console.log('IG_ACCESS_TOKEN tanimli degil: Instagram yuklemesi ATLANDI.'); process.exit(0); }
 const BASE = process.env.IG_GRAPH_BASE || 'https://graph.instagram.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
