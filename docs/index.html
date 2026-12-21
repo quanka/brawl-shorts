@@ -54,6 +54,7 @@ nav button span{display:block;font-size:20px;line-height:1.1}
 #toast.bad{border-color:#7f2d3b;color:var(--bad)}
 .chk{display:flex;align-items:center;gap:10px;text-transform:none;font-size:15px;color:var(--text);letter-spacing:0;margin:6px 0}
 .chk input{width:22px;height:22px;accent-color:var(--p);padding:0}
+.btnlink{display:block;text-align:center;text-decoration:none;font-weight:700;border-radius:12px;padding:14px 16px;color:#fff;background:var(--s2);border:1px solid var(--line)}
 .switch{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .switch button{width:auto;margin:0;padding:10px 18px}
 </style>
@@ -264,6 +265,13 @@ async function refreshPreview(force) {
     h('label', {class: 'chk'}, h('input', {type: 'checkbox', id: 'toyt', checked: true}), ' YouTube'),
     h('label', {class: 'chk'}, h('input', {type: 'checkbox', id: 'toig', checked: true}), ' Instagram Reels'),
     h('button', {id: 'pubbtn', onclick: publish}, '🚀 Yayınla'),
+    h('label', {}, 'Instagram\'a elle yüklemek için'),
+    h('div', {class: 'row'},
+      url ? h('a', {href: url, target: '_blank', rel: 'noopener', class: 'btnlink'}, '⬇️ Videoyu indir') : null,
+      h('button', {class: 'ghost', style: 'margin-top:0', onclick: async () => {
+        const cap = (String(info.title || '').replace(/#\S+/g, '').trim() + '\n\n' + (info.description || '')).slice(0, 2200);
+        try { await navigator.clipboard.writeText(cap); toast('Açıklama kopyalandı.'); } catch (e) { toast('Kopyalanamadı.', true); }
+      }}, '📋 Açıklamayı kopyala')),
     h('button', {class: 'danger', onclick: () => discard(rel.id)}, 'Bu videoyu sil'));
 }
 async function publish() {
