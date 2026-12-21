@@ -109,6 +109,18 @@ jobs:
           git add data/used.json data/yuklenenler.json
           git commit -m "Anlatilan icerik kaydedildi [skip ci]" || exit 0
           git pull --rebase origin main && git push origin HEAD:main
+      - name: Bildirim - yuklendi
+        if: ${{ hashFiles('out/uploaded.json') != '' }}
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node scripts/notify.mjs uploaded
+      - name: Bildirim - onizleme hazir
+        if: ${{ github.event.inputs.preview == 'true' }}
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node scripts/notify.mjs preview
       - uses: actions/upload-artifact@v4
         with:
           name: short-video
@@ -121,3 +133,9 @@ jobs:
             out/yayin_bilgisi.txt
             out/timeline.json
             out/audio/
+      - name: Bildirim - hata
+        if: ${{ failure() }}
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node scripts/notify.mjs fail

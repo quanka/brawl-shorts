@@ -64,3 +64,15 @@ jobs:
           git commit -m "Anlatilan icerik kaydedildi [skip ci]" || true
           git pull --rebase origin main && git push origin HEAD:main
           gh release delete onizleme --cleanup-tag -y || true
+      - name: Bildirim - yuklendi
+        if: ${{ hashFiles('out/uploaded.json') != '' }}
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node scripts/notify.mjs uploaded
+      - name: Bildirim - hata
+        if: ${{ failure() }}
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node scripts/notify.mjs fail
