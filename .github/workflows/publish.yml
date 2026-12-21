@@ -8,6 +8,14 @@ on:
         type: choice
         default: public
         options: [public, unlisted, private]
+      youtube:
+        description: 'YouTube a yukle'
+        type: boolean
+        default: true
+      instagram:
+        description: 'Instagram a yukle'
+        type: boolean
+        default: true
       title:
         description: 'Baslik (bos birakirsan onizlemedeki kullanilir)'
         type: string
@@ -46,16 +54,20 @@ jobs:
           if(t){const j=JSON.parse(fs.readFileSync('out/yayin.json','utf8'));j.title=t.slice(0,100);fs.writeFileSync('out/yayin.json',JSON.stringify(j));console.log('Baslik panelden degistirildi.');}
           "
       - name: YouTube a yukle
+        if: ${{ github.event.inputs.youtube != 'false' }}
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           YT_PRIVACY: ${{ github.event.inputs.privacy }}
         run: node scripts/upload-youtube.mjs
-      - name: Kaydet ve onizlemeyi temizle
-        if: ${{ hashFiles('out/uploaded.txt') != '' }}
+      - name: Instagram a yukle
+        if: ${{ !cancelled() && github.event.inputs.instagram != 'false' }}
         env:
-          GH_TOKEN: ${{ github.token }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+        run: node scripts/upload-instagram.mjs
+      - name: Kaydet
+        if: ${{ !cancelled() && (hashFiles('out/uploaded.txt') != '' || hashFiles('out/instagram.json') != '') }}
         run: |
           node scripts/mark-used.mjs
           git config user.name "video-bot"
@@ -63,9 +75,13 @@ jobs:
           git add data/used.json data/yuklenenler.json
           git commit -m "Anlatilan icerik kaydedildi [skip ci]" || true
           git pull --rebase origin main && git push origin HEAD:main
-          gh release delete onizleme --cleanup-tag -y || true
+      - name: Onizlemeyi temizle (her sey basariliysa)
+        if: ${{ success() && (hashFiles('out/uploaded.txt') != '' || hashFiles('out/instagram.json') != '') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release delete onizleme --cleanup-tag -y || true
       - name: Bildirim - yuklendi
-        if: ${{ hashFiles('out/uploaded.json') != '' }}
+        if: ${{ !cancelled() && (hashFiles('out/uploaded.json') != '' || hashFiles('out/instagram.json') != '') }}
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

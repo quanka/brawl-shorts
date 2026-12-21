@@ -52,6 +52,8 @@ nav button.on{color:var(--pl);box-shadow:inset 0 2px 0 var(--p)}
 nav button span{display:block;font-size:20px;line-height:1.1}
 #toast{position:fixed;left:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:9;display:none;background:var(--s2);border:1px solid var(--p);border-radius:12px;padding:12px 14px;box-shadow:0 8px 30px #000a;text-align:center}
 #toast.bad{border-color:#7f2d3b;color:var(--bad)}
+.chk{display:flex;align-items:center;gap:10px;text-transform:none;font-size:15px;color:var(--text);letter-spacing:0;margin:6px 0}
+.chk input{width:22px;height:22px;accent-color:var(--p);padding:0}
 .switch{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .switch button{width:auto;margin:0;padding:10px 18px}
 </style>
@@ -78,11 +80,15 @@ const TYPE_TR = Object.assign({}, TYPES);
 const PRIVACY = {public:'Herkese açık', unlisted:'Liste dışı', private:'Özel'};
 const SECRETS = {
   YT_REFRESH_TOKEN:'YouTube yenileme anahtarı',
+  IG_ACCESS_TOKEN:'Instagram erişim anahtarı',
+  NTFY_TOPIC:'Bildirim konu adı (ntfy)',
   YT_CLIENT_ID:'YouTube istemci kimliği',
   YT_CLIENT_SECRET:'YouTube istemci sırrı',
   GEMINI_API_KEY:'Gemini anahtarı',
   BRAWL_API_KEY:'Brawl Stars API anahtarı',
 };
+const WARN_DAYS = {YT_REFRESH_TOKEN: 6, IG_ACCESS_TOKEN: 50};
+const EXPIRY_NOTE = {YT_REFRESH_TOKEN: 'her 7 günde bir yenilenir', IG_ACCESS_TOKEN: '60 günde süresi dolar'};
 const state = {token: '', tab: 'uret', previewId: null, wasActive: false, timer: null};
 try { state.token = localStorage.getItem('gh_token') || ''; } catch (e) {}
 
@@ -253,17 +259,23 @@ async function refreshPreview(force) {
     url ? h('video', {src: url, controls: true, playsinline: true, preload: 'metadata'}) : h('p', {class: 'muted'}, 'Video dosyası bulunamadı.'),
     h('p', {class: 'muted'}, `${TYPE_TR[info.type] || info.type || ''} • ${info.created ? fmtDate(info.created) : ''}`),
     h('label', {}, 'YouTube başlığı'), title,
-    h('label', {}, 'Gizlilik'), priv,
-    h('button', {id: 'pubbtn', onclick: publish}, '🚀 YouTube\'da yayınla'),
+    h('label', {}, 'YouTube gizliliği'), priv,
+    h('label', {}, 'Nereye yüklensin?'),
+    h('label', {class: 'chk'}, h('input', {type: 'checkbox', id: 'toyt', checked: true}), ' YouTube'),
+    h('label', {class: 'chk'}, h('input', {type: 'checkbox', id: 'toig', checked: true}), ' Instagram Reels'),
+    h('button', {id: 'pubbtn', onclick: publish}, '🚀 Yayınla'),
     h('button', {class: 'danger', onclick: () => discard(rel.id)}, 'Bu videoyu sil'));
 }
 async function publish() {
   const privacy = document.getElementById('priv').value;
   const title = document.getElementById('vtitle').value.trim();
-  if (!confirm(`Video YouTube'a "${PRIVACY[privacy]}" olarak yüklenecek. Devam edilsin mi?`)) return;
+  const yt = document.getElementById('toyt').checked, ig = document.getElementById('toig').checked;
+  if (!yt && !ig) { toast('En az bir yer seç.', true); return; }
+  const where = [yt && `YouTube (${PRIVACY[privacy]})`, ig && 'Instagram'].filter(Boolean).join(' + ');
+  if (!confirm(`Video şuraya yüklenecek: ${where}. Devam edilsin mi?`)) return;
   const btn = document.getElementById('pubbtn'); btn.disabled = true;
   try {
-    await gh('/actions/workflows/publish.yml/dispatches', {method: 'POST', body: {ref: 'main', inputs: {privacy, title}}});
+    await gh('/actions/workflows/publish.yml/dispatches', {method: 'POST', body: {ref: 'main', inputs: {privacy, title, youtube: String(yt), instagram: String(ig)}}});
     toast('Yükleme başladı. Birkaç dakika içinde Geçmiş sekmesinde görünür.');
     setTimeout(refreshRuns, 3000);
   } catch (e) { toast('Başlatılamadı: ' + e.message, true); btn.disabled = false; }
@@ -286,8 +298,9 @@ async function renderGecmis() {
     const list = JSON.parse(new TextDecoder().decode(b64ToBytes(f.content.replace(/\n/g, ''))));
     box.replaceChildren(...(list.length ? list.map(v => h('div', {class: 'item'},
       h('div', {class: 't'}, h('b', {}, v.title), h('span', {}, `${fmtDate(v.date)} • ${TYPE_TR[v.type] || v.type || ''}`)),
-      h('span', {class: 'badge ' + (v.privacy === 'public' ? 'ok' : '')}, PRIVACY[v.privacy] || v.privacy),
-      h('a', {href: 'https://youtube.com/shorts/' + encodeURIComponent(v.id), target: '_blank', rel: 'noopener'}, 'İzle'))) : [h('p', {class: 'muted'}, 'Henüz kayıt yok.')]));
+      v.id ? h('span', {class: 'badge ' + (v.privacy === 'public' ? 'ok' : '')}, PRIVACY[v.privacy] || v.privacy) : null,
+      v.id ? h('a', {href: 'https://youtube.com/shorts/' + encodeURIComponent(v.id), target: '_blank', rel: 'noopener'}, 'YouTube') : null,
+      v.ig && v.ig.startsWith('https://www.instagram.com/') || v.ig && v.ig.startsWith('https://instagram.com/') ? h('a', {href: v.ig, target: '_blank', rel: 'noopener'}, 'Instagram') : null)) : [h('p', {class: 'muted'}, 'Henüz kayıt yok.')]));
   } catch (e) {
     box.replaceChildren(h('p', {class: 'muted'}, e.status === 404 ? 'Henüz kayıt yok. Bir sonraki yüklemeden sonra burada görünür.' : 'Alınamadı: ' + e.message));
   }
@@ -335,9 +348,9 @@ async function loadSecrets() {
     const map = Object.fromEntries(d.secrets.map(s => [s.name, s]));
     box.replaceChildren(...Object.entries(SECRETS).map(([k, label]) => {
       const s = map[k]; const days = s ? Math.floor((Date.now() - new Date(s.updated_at)) / 86400000) : null;
-      const old = k === 'YT_REFRESH_TOKEN' && s && days >= 6;
+      const old = WARN_DAYS[k] && s && days >= WARN_DAYS[k];
       return h('div', {class: 'item'}, h('div', {class: 't'}, h('b', {}, label),
-        h('span', {}, s ? (days === 0 ? 'bugün güncellendi' : days + ' gün önce güncellendi') + (old ? ' • yenilemen gerekebilir' : '') : 'tanımlı değil')),
+        h('span', {}, s ? (days === 0 ? 'bugün güncellendi' : days + ' gün önce güncellendi') + (old ? ' • yenilemen gerekebilir' : EXPIRY_NOTE[k] ? ' • ' + EXPIRY_NOTE[k] : '') : 'tanımlı değil')),
         h('span', {class: 'badge ' + (!s ? 'bad' : old ? 'bad' : 'ok')}, !s ? 'Yok' : old ? 'Süresi yaklaştı' : 'Tamam'));
     }));
   } catch (e) { box.replaceChildren(h('p', {class: 'muted'}, 'Anahtar listesi alınamadı: ' + e.message)); }

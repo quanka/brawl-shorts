@@ -11,10 +11,12 @@ const panelUrl = 'https://quanka.github.io/brawl-shorts/';
 let msg;
 try {
   if (mode === 'uploaded') {
-    const up = JSON.parse(await readFile('out/uploaded.json', 'utf-8'));
+    const up = await readFile('out/uploaded.json', 'utf-8').then(JSON.parse).catch(() => null);
+    const ig = await readFile('out/instagram.json', 'utf-8').then(JSON.parse).catch(() => null);
     const info = JSON.parse(await readFile('out/yayin.json', 'utf-8'));
-    const gizlilik = {public: 'herkese açık', unlisted: 'liste dışı', private: 'ÖZEL'}[up.privacy] ?? up.privacy;
-    msg = {title: `Video yayınlandı (${gizlilik})`, message: String(info.title ?? ''), click: `https://youtube.com/shorts/${up.id}`, tags: ['tada'], priority: 3};
+    const gizlilik = up ? ({public: 'herkese açık', unlisted: 'liste dışı', private: 'ÖZEL'}[up.privacy] ?? up.privacy) : '';
+    const where = [up && `YouTube (${gizlilik})`, ig && 'Instagram'].filter(Boolean).join(' + ');
+    msg = {title: `Video yayınlandı: ${where}`, message: String(info.title ?? ''), click: up ? `https://youtube.com/shorts/${up.id}` : (ig?.permalink ?? ''), tags: ['tada'], priority: 3};
   } else if (mode === 'preview') {
     const info = JSON.parse(await readFile('out/yayin.json', 'utf-8'));
     msg = {title: 'Video hazır, onayını bekliyor', message: String(info.title ?? ''), click: panelUrl, tags: ['clapper'], priority: 3};

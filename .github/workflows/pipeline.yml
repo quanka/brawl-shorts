@@ -12,6 +12,10 @@ on:
         description: 'YouTube a da yukle?'
         type: boolean
         default: false
+      instagram:
+        description: 'Instagram a da yukle? (sadece YouTube yukleme acikken)'
+        type: boolean
+        default: true
       preview:
         description: 'Panel icin onizlemeye koy (yuklemeden)'
         type: boolean
@@ -100,8 +104,13 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           YT_PRIVACY: ${{ vars.YT_PRIVACY }}
         run: node scripts/upload-youtube.mjs
+      - name: Instagram a yukle
+        if: ${{ !cancelled() && (github.event_name == 'schedule' || (github.event.inputs.upload == 'true' && github.event.inputs.instagram != 'false')) }}
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+        run: node scripts/upload-instagram.mjs
       - name: Anlatilan icerigi kaydet (tekrar olmasin)
-        if: ${{ hashFiles('out/uploaded.txt') != '' }}
+        if: ${{ !cancelled() && (hashFiles('out/uploaded.txt') != '' || hashFiles('out/instagram.json') != '') }}
         run: |
           node scripts/mark-used.mjs
           git config user.name "video-bot"
@@ -110,7 +119,7 @@ jobs:
           git commit -m "Anlatilan icerik kaydedildi [skip ci]" || exit 0
           git pull --rebase origin main && git push origin HEAD:main
       - name: Bildirim - yuklendi
-        if: ${{ hashFiles('out/uploaded.json') != '' }}
+        if: ${{ !cancelled() && (hashFiles('out/uploaded.json') != '' || hashFiles('out/instagram.json') != '') }}
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -122,10 +131,12 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: node scripts/notify.mjs preview
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
         with:
           name: short-video
           path: out/short.mp4
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
         with:
           name: uretim-ciktilari
           path: |
