@@ -85,6 +85,10 @@ export function buildChangeFacts(kept) {
   return facts;
 }
 
+// Eski haber anlatmamak icin: dengeleme notlari en fazla 21, resmi duyuru en fazla 14 gunluk olabilir.
+const BALANCE_MAX_DAYS = 21;
+const NEWS_MAX_DAYS = 14;
+
 async function recentPosts(titleRe, maxAgeDays) {
   const {links, diag} = await collectCandidates(8);
   console.log(diag.join('\n'));
@@ -124,7 +128,7 @@ export const balanceCheck = (script, facts) => {
 
 export async function collectBalance(models) {
   const used = usedSet();
-  for (const post of await recentPosts(/sürüm notları/i, 150)) {
+  for (const post of await recentPosts(/sürüm notları/i, BALANCE_MAX_DAYS)) {
     try {
       console.log(`Denenen yazi: ${post.title} (${post.date.toISOString().slice(0, 10)})`);
       return await balanceFromPost(post, models, used);
@@ -231,7 +235,7 @@ ${body}`;
 
 export async function collectNews(models) {
   const used = usedSet();
-  const posts = (await recentPosts(/./, 120)).filter((p) => !used.has(`news:${p.url}`));
+  const posts = (await recentPosts(/./, NEWS_MAX_DAYS)).filter((p) => !used.has(`news:${p.url}`));
   if (!posts.length) throw new Error('Anlatilmamis yeni resmi duyuru yok');
   const post = posts[0];
   console.log(`Secilen duyuru: ${post.title} (${post.date.toISOString().slice(0, 10)})`);

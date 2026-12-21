@@ -7,7 +7,7 @@ import {collectBalance, collectNews, collectFresh, collectTrendBrawler} from './
 
 export const TYPES = ['shorts_idea', 'fresh_news', 'trend_brawler', 'balance_changes', 'news_post', 'brawler_leader', 'top3_race', 'player_record'];
 // Otomatik donusum: her calistirmada siradaki tur (GitHub run numarasina gore), olmazsa digerlerine gec.
-const ROTATION = ['balance_changes', 'player_record', 'brawler_leader', 'news_post', 'top3_race']; // once en guncel haber, olmazsa resmi notlar
+const ROTATION = ['shorts_idea', 'fresh_news', 'player_record', 'trend_brawler', 'brawler_leader', 'balance_changes', 'top3_race', 'news_post']; // once guncel konular; eski resmi notlar sadece yeniyse (21/14 gun) kullanilir
 
 async function playerRecord() {
   const ranking = await brawlGet('/rankings/global/players?limit=3');

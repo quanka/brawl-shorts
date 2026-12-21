@@ -4,7 +4,9 @@ import {readFile, writeFile, stat} from 'node:fs/promises';
 
 const TOKEN = (process.env.IG_ACCESS_TOKEN || '').trim();
 if (!TOKEN) { console.log('IG_ACCESS_TOKEN tanimli degil: Instagram yuklemesi ATLANDI.'); process.exit(0); }
-const BASE = process.env.IG_GRAPH_BASE || 'https://graph.instagram.com';
+// Anahtar "IG..." ile basliyorsa Instagram Login, degilse (EAA...) Facebook Login anahtaridir.
+const IS_IG_LOGIN = TOKEN.startsWith('IG');
+const BASE = process.env.IG_GRAPH_BASE || (IS_IG_LOGIN ? 'https://graph.instagram.com' : `https://graph.facebook.com/${process.env.IG_API_VERSION || 'v26.0'}`);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 function fail(msg, detail) {
@@ -18,6 +20,19 @@ async function call(url, opts) {
 }
 const metaErr = j => j?.error ? `${j.error.code ?? ''} ${j.error.message ?? ''}`.trim() : JSON.stringify(j);
 
+// Hesap kimligi: Instagram Login'de /me, Facebook Login'de anahtara atanmis Instagram hesabi
+let ME = 'me';
+if (!IS_IG_LOGIN) {
+  ME = (process.env.IG_USER_ID || '').trim();
+  if (!ME) {
+    const a = await call(`${BASE}/me/assigned_instagram_accounts?fields=id,username&access_token=${encodeURIComponent(TOKEN)}`);
+    const acc = a.j?.data?.[0];
+    if (!a.ok || !acc) fail(`Instagram hesabi bulunamadi (HTTP ${a.status})`, metaErr(a.j));
+    ME = acc.id;
+    console.log(`Instagram hesabi: ${acc.username ?? acc.id}`);
+  }
+}
+
 const info = JSON.parse(await readFile('out/yayin.json', 'utf-8'));
 const size = (await stat('out/short.mp4')).size;
 const title = String(info.title ?? '').replace(/#\S+/g, '').trim();
@@ -25,7 +40,7 @@ const caption = `${title}\n\n${info.description ?? ''}`.slice(0, 2200);
 
 // 1) Kapsayici (container) olustur, yukleme oturumu ac
 const form = new URLSearchParams({media_type: 'REELS', upload_type: 'resumable', caption, share_to_feed: 'true', access_token: TOKEN});
-const c = await call(`${BASE}/me/media`, {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: form});
+const c = await call(`${BASE}/${ME}/media`, {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: form});
 if (!c.ok || !c.j.id) fail(`kapsayici olusturulamadi (HTTP ${c.status})`, metaErr(c.j));
 const containerId = c.j.id;
 const uploadUri = c.j.uri || `https://rupload.facebook.com/ig-api-upload/${containerId}`;
@@ -50,8 +65,10 @@ for (let i = 0; i < 48; i++) {
 }
 if (state !== 'FINISHED' && state !== 'PUBLISHED') fail('islenme zaman asimina ugradi', state);
 
+if (process.env.IG_DRY) { console.log('DENEME TAMAM: video yuklendi ve islendi (FINISHED). Yayinlanmadi.'); process.exit(0); }
+
 // 4) Yayinla
-const p = await call(`${BASE}/me/media_publish`, {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: new URLSearchParams({creation_id: containerId, access_token: TOKEN})});
+const p = await call(`${BASE}/${ME}/media_publish`, {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: new URLSearchParams({creation_id: containerId, access_token: TOKEN})});
 if (!p.ok || !p.j.id) fail(`yayinlanamadi (HTTP ${p.status})`, metaErr(p.j));
 let permalink = '';
 const g = await call(`${BASE}/${p.j.id}?fields=permalink&access_token=${encodeURIComponent(TOKEN)}`);
