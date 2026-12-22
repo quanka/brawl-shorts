@@ -172,7 +172,7 @@ def gemini_tts(models, text, path, trim=True):
 def find_silences(path):
     """[(orta_nokta, sure)] - konusma icindeki sessizlikler."""
     r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(path), "-af",
-                        "silencedetect=noise=-38dB:d=0.15", "-f", "null", "-"], capture_output=True, text=True)
+                        "silencedetect=noise=-33dB:d=0.07", "-f", "null", "-"], capture_output=True, text=True)
     res = []
     for end, dur in re.findall(r"silence_end: ([\d.]+) \| silence_duration: ([\d.]+)", r.stderr):
         end, dur = float(end), float(dur)
@@ -190,7 +190,7 @@ def split_points(silences, est):
     if n < m:
         return None
     INF = 1e18
-    cost = lambda i, k: abs(silences[i][0] - est[k]) - 6.0 * min(silences[i][1], 0.8)  # noqa: E731
+    cost = lambda i, k: abs(silences[i][0] - est[k]) - 3.0 * min(silences[i][1], 0.5)  # noqa: E731
     dp = [[INF] * n for _ in range(m)]
     back = [[-1] * n for _ in range(m)]
     for i in range(n):
