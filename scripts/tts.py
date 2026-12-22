@@ -130,7 +130,7 @@ TRIM = ("silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
 def gemini_tts(models, text, path, trim=True):
     """Dogal Gemini sesi. Basarili ise True. Anahtar asla yazdirilmaz. trim=False: ham kayit (wav)."""
     body = {
-        "contents": [{"parts": [{"text": STYLE + text}]}],
+        "contents": [{"parts": [{"text": text}]}],
         "generationConfig": {
             "responseModalities": ["AUDIO"],
             "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": GEMINI_VOICE}}},
@@ -224,6 +224,9 @@ def gemini_full(models, scenes, edge):
     if not gemini_tts(models, "\n\n".join(sc["narration"] for sc in scenes), full, trim=False):
         return None
     g = audio_duration(full)
+    if g > 1.6 * sum(d for _, d in edge) + 2:
+        print(f"  Gemini sesi beklenenden cok uzun ({g:.1f} sn): fazladan konusma olabilir")
+        return None
     sil = find_silences(full)
     tot = sum(d for _, d in edge) or 1.0
     cum, acc = [], 0.0
