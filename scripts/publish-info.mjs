@@ -10,6 +10,10 @@ const TYPE_TR = {
   trend_brawler: 'Gündemdeki savaşçı',
   brawler_leader: 'Karakter lideri',
   top3_race: 'İlk 3 yarışı',
+  country_top: 'Ülke sıralaması',
+  club_top: 'Kulüp sıralaması',
+  brawler_spotlight: 'Karakter tanıtımı',
+  event_rotation: 'Etkinlik dönüşü',
   player_record: 'Oyuncu rekoru',
 };
 const TAGS = ' #brawlstars #Shorts';

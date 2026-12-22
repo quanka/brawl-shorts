@@ -3,11 +3,22 @@ import {buildPlayerRecordFacts, spokenName, titleCase} from '../lib/facts.mjs';
 import {buildBrawlerLeaderFacts, buildTop3RaceFacts} from './builders.mjs';
 import {usedSet, isoWeek} from '../lib/used.mjs';
 import {collectShortsIdea} from './ideas.mjs';
+import {collectCountryTop, collectClubTop, collectBrawlerSpotlight, collectEventRotation} from './extra.mjs';
+import {readFileSync, existsSync} from 'node:fs';
 import {collectBalance, collectNews, collectFresh, collectTrendBrawler} from './news.mjs';
 
-export const TYPES = ['shorts_idea', 'fresh_news', 'trend_brawler', 'balance_changes', 'news_post', 'brawler_leader', 'top3_race', 'player_record'];
+export const TYPES = ['country_top', 'club_top', 'brawler_spotlight', 'event_rotation', 'shorts_idea', 'fresh_news', 'trend_brawler', 'balance_changes', 'news_post', 'brawler_leader', 'top3_race', 'player_record'];
 // Otomatik donusum: her calistirmada siradaki tur (GitHub run numarasina gore), olmazsa digerlerine gec.
-const ROTATION = ['shorts_idea', 'fresh_news', 'player_record', 'trend_brawler', 'brawler_leader', 'balance_changes', 'top3_race', 'news_post']; // once guncel konular; eski resmi notlar sadece yeniyse (21/14 gun) kullanilir
+const ROTATION = ['shorts_idea', 'brawler_spotlight', 'fresh_news', 'country_top', 'event_rotation', 'trend_brawler', 'club_top', 'brawler_leader', 'player_record', 'balance_changes', 'top3_race', 'news_post']; // cesitlilik: son yuklenen turler sona atilir
+
+function recentTypes(n = 4) {
+  try {
+    const f = 'data/yuklenenler.json';
+    return existsSync(f) ? JSON.parse(readFileSync(f, 'utf-8')).slice(-n).map((x) => x.type) : [];
+  } catch {
+    return [];
+  }
+}
 
 async function playerRecord() {
   const ranking = await brawlGet('/rankings/global/players?limit=3');
@@ -55,13 +66,16 @@ async function top3Race() {
 export async function collect(requested, models) {
   const auto = !requested || requested === 'auto';
   const start = Number(process.env.RUN_NUMBER || 0) % ROTATION.length;
-  const types = auto ? [...ROTATION.slice(start), ...ROTATION.slice(0, start)] : [requested];
+  const rot = [...ROTATION.slice(start), ...ROTATION.slice(0, start)];
+  const recent = recentTypes();
+  const types = auto ? [...rot.filter((t) => !recent.includes(t)), ...rot.filter((t) => recent.includes(t))] : [requested];
   let lastErr;
   for (const type of types) {
     if (!TYPES.includes(type)) throw new Error(`Bilinmeyen icerik turu: ${type}`);
     try {
       const fn = {
         player_record: playerRecord, brawler_leader: brawlerLeader, top3_race: top3Race,
+        country_top: collectCountryTop, club_top: collectClubTop, brawler_spotlight: collectBrawlerSpotlight, event_rotation: collectEventRotation,
         balance_changes: () => collectBalance(models), fresh_news: () => collectFresh(models), shorts_idea: () => collectShortsIdea(models), trend_brawler: () => collectTrendBrawler(models, buildBrawlerLeaderFacts), news_post: () => collectNews(models),
       }[type];
       return {type, ...(await fn())};
