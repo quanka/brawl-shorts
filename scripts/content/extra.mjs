@@ -88,7 +88,6 @@ export async function collectBrawlerPrestige() {
       const add = adder(facts);
       add(`${bn} karakterinde dünya 1. sıradaki oyuncu ${pn}.`, [1]);
       add(`${pn}, ${bn} ile ${formatTR(pb.trophies)} kupada.`, [pb.trophies]);
-      if (pb.highestTrophies) add(`${pn} oyuncusunun ${bn} ile ulaştığı en yüksek kupa ${formatTR(pb.highestTrophies)}.`, [pb.highestTrophies]);
       const pres = pb.prestige ?? pb.prestigeLevel;
       if (Number.isInteger(pres) && pres > 0) add(`${pn}, ${bn} karakterinde ${pres}. prestij seviyesinde.`, [pres]);
       add(`${pn} oyuncusunun toplam kupası ${formatTR(profile.trophies)}.`, [profile.trophies]);
@@ -103,7 +102,7 @@ export async function collectBrawlerPrestige() {
           players: [{rank: 1, name: pn, trophies: pb.trophies, iconId: profile.icon?.id}],
           bestBrawler: {name: bn, trophies: pb.trophies, id: b.id},
         },
-        angle: `Bu videonun yapısı ZORUNLU: (1) hook: "Bu oyuncu ${bn} ile ${pb.trophies} kupaya ulaştı!" gibi merak uyandıran tek cümle. (2) İlk sahne şöyle başlasın: "${pn} isimli oyuncu ${bn} ile tam tamına ${pb.trophies} kupaya ulaştı" (karakterdeki kupa ve varsa prestij seviyesi). (3) Sonraki sahnelerde oyuncunun profilini anlat: toplam kupası, 3v3/solo/düo galibiyet sayıları, ${bn} karakterinde ulaştığı en yüksek kupa ve prestij seviyesi. Gadget, star power ve hypercharge'dan KESİNLİKLE bahsetme. (4) Son sahne izleyiciye sorsun: "Peki senin ${bn} ile kupan kaç?". Karakter gücü ve rank seviyesinden bahsetme.`,
+        angle: `Bu videonun yapısı ZORUNLU: (1) hook: "Bu oyuncu ${bn} ile ${pb.trophies} kupaya ulaştı!" gibi merak uyandıran tek cümle. (2) İlk sahne şöyle başlasın: "${pn} isimli oyuncu ${bn} ile tam tamına ${pb.trophies} kupaya ulaştı" (karakterdeki kupa ve varsa prestij seviyesi). (3) Sonraki sahnelerde oyuncunun profilini anlat: toplam kupası, 3v3/solo/düo galibiyet sayıları, ${bn} karakterinde prestij seviyesi. Gadget, star power ve hypercharge'dan KESİNLİKLE bahsetme. (4) Son sahne izleyiciye sorsun: "Peki senin ${bn} ile kupan kaç?". Karakter gücü ve rank seviyesinden bahsetme.`,
         usedKeys: [`prestige:${b.id}:${isoWeek()}`],
       };
     } catch (e) {

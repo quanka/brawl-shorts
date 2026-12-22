@@ -113,21 +113,9 @@ const Headline: React.FC<{text: string; glow: number; size?: number; delay?: num
   );
 };
 
-// Oyundaki kupa simgesi (altin kupa, koyu kontur). Resmi Fan Kit gorseli eklenirse bunun yerine gelebilir.
+// Oyundaki kupa simgesi (resmi Fan Kit gorseli: public/icons/trophy.png)
 const Trophy: React.FC<{size: number}> = ({size}) => (
-  <svg width={size} height={size} viewBox="0 0 100 100">
-    <g strokeLinejoin="round" strokeLinecap="round" stroke={INK} strokeWidth="5">
-      <path d="M24 22 C8 22 8 52 30 56" fill="none" strokeWidth="9" />
-      <path d="M76 22 C92 22 92 52 70 56" fill="none" strokeWidth="9" />
-      <path d="M24 22 C8 22 8 52 30 56" fill="none" stroke="#ffb400" strokeWidth="4" />
-      <path d="M76 22 C92 22 92 52 70 56" fill="none" stroke="#ffb400" strokeWidth="4" />
-      <path d="M22 10 H78 V34 C78 56 66 64 50 64 C34 64 22 56 22 34 Z" fill="#ffd21f" />
-      <rect x="43" y="62" width="14" height="14" fill="#ffb400" />
-      <path d="M30 76 H70 L74 90 H26 Z" fill="#ffd21f" />
-    </g>
-    <path d="M30 17 V34 C30 46 36 53 43 56" fill="none" stroke="#fff6b8" strokeWidth="5" strokeLinecap="round" />
-    <rect x="30" y="80" width="40" height="4" rx="2" fill="#ffb400" />
-  </svg>
+  <Img src={staticFile('icons/trophy.png')} style={{height: size, width: 'auto', objectFit: 'contain', filter: 'drop-shadow(0 4px 0 rgba(0,0,0,0.35))'}} />
 );
 
 // Gorsel yer tutucu: resmi Fan Kit gorselleri eklenince bunun yerine gelecek.

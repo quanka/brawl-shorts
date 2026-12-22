@@ -56,7 +56,6 @@ export function buildPlayerRecordFacts({ranking, profile, brawlers}) {
     );
   }
   if (wins) add(`${name} toplam ${formatTR(wins)} adet 3v3 galibiyeti almış.`, [wins]);
-  if (owned && total) add(`Oyunda ${total} karakter var; ${name} bunların ${owned} tanesine sahip.`, [total, owned]);
   if (trophies < goal) {
     add(`350 bin kupa hedefine ${name} için ${formatTR(goal - trophies)} kupa kaldı.`, [350000, goal - trophies]);
   }
