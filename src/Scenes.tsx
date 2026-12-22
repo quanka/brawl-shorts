@@ -447,10 +447,25 @@ const SubscribeCta: React.FC<P> = ({glow, hue}) => {
 };
 
 const RewardImage: React.FC<P> = ({sc, glow}) => {
+  const frame = useCurrentFrame();
   const pop = usePop(3);
+  const float = Math.sin(frame / 9) * 14;
+  const tilt = Math.sin(frame / 14) * 3.5;
+  const sweep = interpolate((frame % 70), [0, 70], [-40, 140]);
+  const src = staticFile(sc.image as string);
   return (
     <Center gap={30}>
-      <Img src={staticFile(sc.image as string)} style={{maxWidth: 760, maxHeight: 760, width: 'auto', height: 'auto', transform: `scale(${pop})`, filter: `drop-shadow(0 14px 0 rgba(0,0,0,0.35)) drop-shadow(0 0 ${40 * glow}px rgba(255,210,31,0.8))`}} />
+      <div style={{position: 'relative', transform: `translateY(${float}px) rotate(${tilt}deg) scale(${pop})`}}>
+        <Img src={src} style={{maxWidth: 760, maxHeight: 760, width: 'auto', height: 'auto', display: 'block', filter: `drop-shadow(0 14px 0 rgba(0,0,0,0.35)) drop-shadow(0 0 ${40 * glow}px rgba(255,210,31,0.8))`}} />
+        <div
+          style={{
+            position: 'absolute', inset: 0,
+            WebkitMaskImage: `url(${src})`, maskImage: `url(${src})`, WebkitMaskSize: 'contain', maskSize: 'contain',
+            WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat', WebkitMaskPosition: 'center', maskPosition: 'center',
+            background: `linear-gradient(105deg, transparent ${sweep - 14}%, rgba(255,255,255,0.65) ${sweep}%, transparent ${sweep + 14}%)`,
+          }}
+        />
+      </div>
       <Headline text={sc.on_screen_text} glow={glow} size={96} delay={6} />
     </Center>
   );
