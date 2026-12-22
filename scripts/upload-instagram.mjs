@@ -1,11 +1,13 @@
 // out/short.mp4 dosyasini Instagram Reels olarak yayinlar (Instagram API with Instagram Login).
 // Gizli anahtari ASLA yazdirmaz. Anahtar yoksa sessizce atlar (exit 0), hata olursa exit 2.
 import {readFile, writeFile, stat} from 'node:fs/promises';
+import {existsSync} from 'node:fs';
 
 const TOKEN = (process.env.IG_ACCESS_TOKEN || '').trim();
 if (!TOKEN) { console.log('IG_ACCESS_TOKEN tanimli degil: Instagram yuklemesi ATLANDI.'); process.exit(0); }
 // Anahtar "IG..." ile basliyorsa Instagram Login, degilse (EAA...) Facebook Login anahtaridir.
 const IS_IG_LOGIN = TOKEN.startsWith('IG');
+if (!existsSync('out/short.mp4') || !existsSync('out/yayin.json')) { console.log('Video dosyasi yok: Instagram yuklemesi ATLANDI.'); process.exit(0); }
 const BASE = process.env.IG_GRAPH_BASE || (IS_IG_LOGIN ? 'https://graph.instagram.com' : `https://graph.facebook.com/${process.env.IG_API_VERSION || 'v26.0'}`);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -14,9 +16,13 @@ function fail(msg, detail) {
   process.exit(2);
 }
 async function call(url, opts) {
-  const r = await fetch(url, opts);
-  const j = await r.json().catch(() => ({}));
-  return {ok: r.ok, status: r.status, j};
+  try {
+    const r = await fetch(url, opts);
+    const j = await r.json().catch(() => ({}));
+    return {ok: r.ok, status: r.status, j};
+  } catch (e) {
+    return {ok: false, status: 0, j: {error: {message: `baglanti hatasi: ${e.message}`}}};
+  }
 }
 const metaErr = j => j?.error ? `${j.error.code ?? ''} ${j.error.message ?? ''}`.trim() : JSON.stringify(j);
 

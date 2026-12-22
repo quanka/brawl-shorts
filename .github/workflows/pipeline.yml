@@ -1,5 +1,5 @@
 name: VIDEO URET
-run-name: ${{ github.event_name == 'schedule' && format('Video {0} (otomatik) - no {1}', (github.event.schedule == '40 8 * * *' && '1 - 12:00') || '2 - 20:00', github.run_number) || format('Elle baslatilan video - no {0}', github.run_number) }}
+run-name: Video uret - no ${{ github.run_number }}
 on:
   workflow_dispatch:
     inputs:
@@ -20,10 +20,6 @@ on:
         description: 'Panel icin onizlemeye koy (yuklemeden)'
         type: boolean
         default: false
-  schedule:
-    # Gunde 2 video: Istanbul ~12:00 ve ~20:00 (UTC 08:40 ve 16:40 baslar, yayin ~15-20 dk sonra). Tam saat basi GitHub'da cok yogun.
-    - cron: '40 8 * * *'
-    - cron: '40 16 * * *'
 
 concurrency:
   group: video-uret
@@ -104,7 +100,7 @@ jobs:
           YT_PRIVACY: ${{ vars.YT_PRIVACY }}
         run: node scripts/upload-youtube.mjs
       - name: Instagram a yukle
-        if: ${{ !cancelled() && (github.event_name == 'schedule' || (github.event.inputs.upload == 'true' && github.event.inputs.instagram != 'false')) }}
+        if: ${{ !cancelled() && hashFiles('out/short.mp4') != '' && github.event.inputs.upload == 'true' && github.event.inputs.instagram != 'false' }}
         env:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
         run: node scripts/upload-instagram.mjs
