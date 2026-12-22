@@ -190,7 +190,7 @@ def split_points(silences, est):
     if n < m:
         return None
     INF = 1e18
-    cost = lambda i, k: abs(silences[i][0] - est[k]) - 1.5 * min(silences[i][1], 0.6)  # noqa: E731
+    cost = lambda i, k: abs(silences[i][0] - est[k]) - 6.0 * min(silences[i][1], 0.8)  # noqa: E731
     dp = [[INF] * n for _ in range(m)]
     back = [[-1] * n for _ in range(m)]
     for i in range(n):
@@ -230,6 +230,7 @@ def gemini_full(models, scenes, edge):
     for _, d in edge[:-1]:
         acc += d
         cum.append(g * acc / tot)
+    print('  sessizlikler:', [(round(t, 1), round(d, 2)) for t, d in sil], '| tahmin:', [round(c, 1) for c in cum])
     pts = split_points(sil, cum)
     if pts is None:
         print(f"  Gemini sesi sahnelere bolunemedi ({len(sil)} sessizlik, {len(cum)} sinir gerekli)")
@@ -240,7 +241,7 @@ def gemini_full(models, scenes, edge):
         path = AUDIO / f"g{i + 1}.mp3"
         cut_audio(full, bounds[i], bounds[i + 1], path)
         d, de = audio_duration(path), edge[i][1]
-        if d < 0.35 * de or d > 2.5 * de:
+        if d < 0.3 * de or d > 3.0 * de:
             print(f"  sahne {i + 1}: Gemini parcasi uygunsuz ({d:.1f} sn, Edge {de:.1f} sn)")
             return None
         out.append(path)
