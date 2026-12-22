@@ -446,7 +446,18 @@ const SubscribeCta: React.FC<P> = ({glow, hue}) => {
   );
 };
 
+const RewardImage: React.FC<P> = ({sc, glow}) => {
+  const pop = usePop(3);
+  return (
+    <Center gap={30}>
+      <Img src={staticFile(sc.image as string)} style={{maxWidth: 760, maxHeight: 760, width: 'auto', height: 'auto', transform: `scale(${pop})`, filter: `drop-shadow(0 14px 0 rgba(0,0,0,0.35)) drop-shadow(0 0 ${40 * glow}px rgba(255,210,31,0.8))`}} />
+      <Headline text={sc.on_screen_text} glow={glow} size={96} delay={6} />
+    </Center>
+  );
+};
+
 export const SceneContent: React.FC<P> = (props) => {
+  if (props.sc.image) return <RewardImage {...props} />;
   switch (props.sc.visual) {
     case 'big_number':
       return <BigNumber {...props} />;

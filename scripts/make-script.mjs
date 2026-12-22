@@ -109,6 +109,8 @@ if (!script) {
 }
 
 for (const sc of script.scenes) {
+  const imgFact = facts.find((x) => (sc.fact_ids ?? []).includes(x.id) && x.image);
+  if (imgFact) sc.image = imgFact.image;
   const f = facts.find((x) => (sc.fact_ids ?? []).includes(x.id) && x.change);
   if (f) {
     sc.change = f.change;
