@@ -103,6 +103,13 @@ def _gemini_request(path, body=None):
         return json.loads(r.read())
 
 
+def _model_key(n):
+    m = re.search(r"gemini-(\d+(?:\.\d+)?)", n)
+    ver = float(m.group(1)) if m else 0.0
+    group = 1 if "lite" in n else (0 if "flash" in n else 2)
+    return (group, -ver, n)
+
+
 def pick_tts_models():
     try:
         items = _gemini_request("/models?pageSize=200").get("models", [])
@@ -111,15 +118,17 @@ def pick_tts_models():
         return []
     names = [m["name"].split("/")[-1] for m in items
              if "tts" in m["name"] and "generateContent" in m.get("supportedGenerationMethods", [])]
-    names.sort(key=lambda n: (0 if "flash" in n else 1, n))
+    names.sort(key=_model_key)
     return names
 
 
-_QUOTA_HITS = 0
+_DEAD = set()  # kotasi dolan / calismayan modeller (bu calistirma boyunca denenmez)
+TRIM = ("silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
+        "silenceremove=start_periods=1:start_threshold=-45dB,areverse,apad=pad_dur=0.05")
 
 
-def gemini_tts(models, text, path):
-    """Dogal Gemini sesi. Basarili ise True. Anahtar asla yazdirilmaz."""
+def gemini_tts(models, text, path, trim=True):
+    """Dogal Gemini sesi. Basarili ise True. Anahtar asla yazdirilmaz. trim=False: ham kayit (wav)."""
     body = {
         "contents": [{"parts": [{"text": STYLE + text}]}],
         "generationConfig": {
@@ -127,35 +136,115 @@ def gemini_tts(models, text, path):
             "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": GEMINI_VOICE}}},
         },
     }
-    global _QUOTA_HITS
-    for model in models[:2]:
+    for model in models:
+        if model in _DEAD:
+            continue
         for attempt in range(2):
-            if _QUOTA_HITS >= 3:
-                return False
             try:
                 data = _gemini_request(f"/models/{model}:generateContent", body)
                 part = data["candidates"][0]["content"]["parts"][0]["inlineData"]
                 pcm = base64.b64decode(part["data"])
                 m = re.search(r"rate=(\d+)", part.get("mimeType", ""))
                 rate = m.group(1) if m else "24000"
-                subprocess.run(
-                    ["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", rate, "-ac", "1", "-i", "pipe:0",
-                     "-af", "silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=1:stop_threshold=-45dB:stop_duration=0.3,apad=pad_dur=0.05",
-                     "-b:a", "128k", str(path)],
-                    input=pcm, check=True)
+                cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", rate, "-ac", "1", "-i", "pipe:0"]
+                if trim:
+                    cmd += ["-af", TRIM]
+                if not str(path).endswith(".wav"):
+                    cmd += ["-b:a", "128k"]
+                subprocess.run(cmd + [str(path)], input=pcm, check=True)
+                print(f"  Gemini TTS {model}: TAMAM")
                 return True
             except urllib.error.HTTPError as e:
                 print(f"  Gemini TTS {model}: HTTP {e.code}")
-                if e.code == 429:
-                    _QUOTA_HITS += 1
-                if e.code in (429, 500, 503) and attempt < 1 and _QUOTA_HITS < 3:
-                    time.sleep(15 if e.code == 429 else 6)
+                if e.code in (429, 400, 403, 404):
+                    _DEAD.add(model)  # kota dolu / model yok: siradaki modele gec
+                    break
+                if e.code in (500, 503) and attempt < 1:
+                    time.sleep(6)
                     continue
                 break
             except Exception as e:  # noqa: BLE001
                 print(f"  Gemini TTS {model}: {type(e).__name__}")
                 break
     return False
+
+
+def find_silences(path):
+    """[(orta_nokta, sure)] - konusma icindeki sessizlikler."""
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(path), "-af",
+                        "silencedetect=noise=-38dB:d=0.15", "-f", "null", "-"], capture_output=True, text=True)
+    res = []
+    for end, dur in re.findall(r"silence_end: ([\d.]+) \| silence_duration: ([\d.]+)", r.stderr):
+        end, dur = float(end), float(dur)
+        start = end - dur
+        if start > 0.3:
+            res.append((round(start + dur / 2, 3), dur))
+    return res
+
+
+def split_points(silences, est):
+    """Tahmini sinirlara en yakin (uzun sessizlik odullu), artan sirali sessizlikleri secer."""
+    n, m = len(silences), len(est)
+    if m == 0:
+        return []
+    if n < m:
+        return None
+    INF = 1e18
+    cost = lambda i, k: abs(silences[i][0] - est[k]) - 1.5 * min(silences[i][1], 0.6)  # noqa: E731
+    dp = [[INF] * n for _ in range(m)]
+    back = [[-1] * n for _ in range(m)]
+    for i in range(n):
+        dp[0][i] = cost(i, 0)
+    for k in range(1, m):
+        best, bj = INF, -1
+        for i in range(n):
+            if i > 0 and dp[k - 1][i - 1] < best:
+                best, bj = dp[k - 1][i - 1], i - 1
+            if bj >= 0:
+                dp[k][i] = best + cost(i, k)
+                back[k][i] = bj
+    last = min(range(n), key=lambda i: dp[m - 1][i])
+    if dp[m - 1][last] >= INF:
+        return None
+    idx = [last]
+    for k in range(m - 1, 0, -1):
+        idx.append(back[k][idx[-1]])
+    idx.reverse()
+    return [silences[i][0] for i in idx]
+
+
+def cut_audio(src, start, end, dst):
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-ss", f"{start:.3f}", "-to", f"{end:.3f}",
+                    "-af", TRIM, "-b:a", "128k", str(dst)], check=True)
+
+
+def gemini_full(models, scenes, edge):
+    """Tum anlatimi TEK istekle seslendirir (kota icin), sessizliklerden sahnelere boler. Basarisizsa None."""
+    full = AUDIO / "gfull.wav"
+    if not gemini_tts(models, "\n\n".join(sc["narration"] for sc in scenes), full, trim=False):
+        return None
+    g = audio_duration(full)
+    sil = find_silences(full)
+    tot = sum(d for _, d in edge) or 1.0
+    cum, acc = [], 0.0
+    for _, d in edge[:-1]:
+        acc += d
+        cum.append(g * acc / tot)
+    pts = split_points(sil, cum)
+    if pts is None:
+        print(f"  Gemini sesi sahnelere bolunemedi ({len(sil)} sessizlik, {len(cum)} sinir gerekli)")
+        return None
+    bounds = [0.0] + pts + [g]
+    out = []
+    for i in range(len(scenes)):
+        path = AUDIO / f"g{i + 1}.mp3"
+        cut_audio(full, bounds[i], bounds[i + 1], path)
+        d, de = audio_duration(path), edge[i][1]
+        if d < 0.35 * de or d > 2.5 * de:
+            print(f"  sahne {i + 1}: Gemini parcasi uygunsuz ({d:.1f} sn, Edge {de:.1f} sn)")
+            return None
+        out.append(path)
+    return out
 
 
 def scale_words(words, d_from, d_to):
@@ -174,29 +263,19 @@ async def main():
         path = AUDIO / f"scene{i + 1}.mp3"
         words = await synth(sc["narration"], path)
         edge.append((words, audio_duration(path)))
-    # 2) Gemini ile dogal ses dene; hepsi basarili olmazsa Edge sesi kullanilir
+    # 2) Gemini ile dogal ses dene (TEK istek; basarisizsa Edge sesi)
     use_gemini = False
+    edge_total = sum(d for _, d in edge)
     if os.environ.get("GEMINI_API_KEY") and os.environ.get("TTS_ENGINE", "gemini") == "gemini":
-        models = pick_tts_models()
-        print("Gemini TTS modelleri:", models[:3])
-        if models:
-            ok = True
-            gem = []
-            for i, sc in enumerate(scenes):
-                gpath = AUDIO / f"g{i + 1}.mp3"
-                if i:
-                    time.sleep(3)
-                if not gemini_tts(models, sc["narration"], gpath):
-                    ok = False
-                    break
-                if audio_duration(gpath) > max(3.0, edge[i][1] * 1.8):
-                    print(f"  sahne {i + 1}: Gemini sesi anormal uzun ({audio_duration(gpath):.1f} sn), Edge sesine donuluyor")
-                    ok = False
-                    break
-                gem.append(gpath)
-            if ok:
+        if not 24 <= edge_total <= 58:
+            print(f"Anlatim suresi uygun degil ({edge_total:.1f} sn): kota harcanmadan yeniden yazdirilacak.")
+        else:
+            models = pick_tts_models()
+            print("Gemini TTS modelleri:", models)
+            pieces = gemini_full(models, scenes, edge) if models else None
+            if pieces:
                 use_gemini = True
-                for i, gpath in enumerate(gem):
+                for i, gpath in enumerate(pieces):
                     gpath.replace(AUDIO / f"scene{i + 1}.mp3")
     print("Ses motoru:", "Gemini (dogal)" if use_gemini else "Edge (yedek)")
     for i, sc in enumerate(scenes):
@@ -242,6 +321,27 @@ def selftest():
     assert tl[0]["words"][0]["start"] == 0.1
     assert abs(tl[1]["words"][-1]["end"] - (2.12 + 3.0)) < 0.01
     assert total == 5.12, total
+    # Ses bolme: sentetik ses (ton + sessizlik) ile
+    import wave, math, tempfile
+    sr = 16000
+    segs = [("t", 1.0), ("s", 0.5), ("t", 1.4), ("s", 0.2), ("t", 0.8), ("s", 0.55), ("t", 1.2)]
+    frames = bytearray()
+    for kind, dur in segs:
+        for n in range(int(sr * dur)):
+            v = int(9000 * math.sin(2 * math.pi * 440 * n / sr)) if kind == "t" else 0
+            frames += v.to_bytes(2, "little", signed=True)
+    with tempfile.TemporaryDirectory() as td:
+        wav = pathlib.Path(td) / "t.wav"
+        with wave.open(str(wav), "wb") as w:
+            w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes(bytes(frames))
+        sil = find_silences(wav)
+        assert len(sil) == 3, sil
+        pts = split_points(sil, [1.4, 3.6])
+        assert pts and abs(pts[0] - 1.25) < 0.1 and abs(pts[1] - 4.175) < 0.1, pts
+        assert split_points(sil, [1, 2, 3, 4]) is None
+        dst = pathlib.Path(td) / "c.mp3"
+        cut_audio(wav, pts[0], pts[1], dst)
+        assert 2.2 < audio_duration(dst) < 3.2, audio_duration(dst)
     print("tts selftest: TAMAM")
 
 
