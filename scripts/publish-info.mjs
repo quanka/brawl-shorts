@@ -12,7 +12,10 @@ const TYPE_TR = {
   top3_race: 'İlk 3 yarışı',
   country_top: 'Ülke sıralaması',
   club_top: 'Kulüp sıralaması',
-  brawler_spotlight: 'Karakter tanıtımı',
+  brawler_prestige: 'Karakter prestij',
+  player_top_brawlers: 'En güçlü karakterler',
+  tr_vs_world: 'Türkiye - dünya',
+  rank_ladder: 'Kupa merdiveni',
   event_rotation: 'Etkinlik dönüşü',
   player_record: 'Oyuncu rekoru',
 };

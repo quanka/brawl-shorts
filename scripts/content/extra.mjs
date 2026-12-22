@@ -66,30 +66,125 @@ export async function collectClubTop() {
   };
 }
 
-// Rastgele bir karakterin gadget / star power tanitimi
-export async function collectBrawlerSpotlight() {
+const names = (arr) => (arr ?? []).map((g) => titleCase(g.name));
+
+// Bir karakterin dunya 1.sinin profili: prestij, kupa, guc seviyesi, takili yetenekler
+export async function collectBrawlerPrestige() {
   const brawlers = (await brawlGet('/brawlers')).items ?? [];
   const used = usedSet();
-  const month = new Date().toISOString().slice(0, 7);
-  const pool = brawlers.filter((b) => (b.gadgets?.length || 0) + (b.starPowers?.length || 0) >= 2 && !used.has(`spot:${b.id}:${month}`));
-  if (!pool.length) throw new Error('Tanitilacak karakter kalmadi');
-  const b = pool[Math.floor(Math.random() * pool.length)];
-  const name = titleCase(b.name);
-  const gad = (b.gadgets ?? []).map((g) => titleCase(g.name));
-  const sp = (b.starPowers ?? []).map((g) => titleCase(g.name));
+  const pool = brawlers.filter((b) => !used.has(`prestige:${b.id}:${isoWeek()}`)).sort(() => Math.random() - 0.5);
+  for (const b of pool.slice(0, 6)) {
+    try {
+      const ranking = await brawlGet(`/rankings/global/brawlers/${b.id}?limit=3`);
+      const top = ranking.items?.[0];
+      if (!top) continue;
+      const profile = await brawlGet(`/players/${encodeURIComponent(top.tag)}`);
+      const pb = (profile.brawlers ?? []).find((x) => x.id === b.id);
+      if (!pb) continue;
+      console.log('Profil karakter alanlari:', Object.keys(pb).join(','));
+      const bn = titleCase(b.name);
+      const pn = nm(top.name);
+      const facts = [];
+      const add = adder(facts);
+      add(`${bn} karakterinde dünya 1. sıradaki oyuncu ${pn}.`, [1]);
+      add(`${pn}, ${bn} ile ${formatTR(pb.trophies)} kupada.`, [pb.trophies]);
+      if (pb.highestTrophies) add(`${pn} oyuncusunun ${bn} ile ulaştığı en yüksek kupa ${formatTR(pb.highestTrophies)}.`, [pb.highestTrophies]);
+      const pres = pb.prestige ?? pb.prestigeLevel;
+      if (Number.isInteger(pres) && pres > 0) add(`${pn}, ${bn} karakterinde ${pres}. prestij seviyesinde.`, [pres]);
+      if (pb.power) add(`${bn} karakterinin güç seviyesi ${pb.power}.`, [pb.power]);
+      if (pb.rank) add(`${bn} karakterinin rank seviyesi ${pb.rank}.`, [pb.rank]);
+      const gad = names(pb.gadgets), sp = names(pb.starPowers), hc = names(pb.hyperCharges);
+      if (gad.length) add(`${pn} bu karakterde şu gadget'a sahip: ${gad.join(' ve ')}.`);
+      if (sp.length) add(`${pn} bu karakterde şu star power'a sahip: ${sp.join(' ve ')}.`);
+      if (hc.length) add(`${pn} bu karakterde şu hypercharge'a sahip: ${hc.join(' ve ')}.`);
+      add(`${pn} toplam ${formatTR(profile.trophies)} kupada.`, [profile.trophies]);
+      if (facts.length < 5) continue;
+      return {
+        facts,
+        data: {
+          players: [{rank: 1, name: pn, trophies: pb.trophies, iconId: profile.icon?.id}],
+          bestBrawler: {name: bn, trophies: pb.trophies, id: b.id},
+        },
+        angle: `${bn} karakterinin dünya 1.si ${pn} oyuncusunun profilini incele: karakterdeki kupası, güç/prestij seviyesi ve taktığı yetenekler. Girişte karakterin adını söyle.`,
+        usedKeys: [`prestige:${b.id}:${isoWeek()}`],
+      };
+    } catch (e) {
+      console.log(`Karakter ${b.name} atlandi:`, e.message);
+    }
+  }
+  throw new Error('Prestij icin uygun karakter bulunamadi');
+}
+
+// Siralamadaki bir oyuncunun en guclu 3 karakteri
+export async function collectPlayerTopBrawlers() {
+  const ranking = await brawlGet('/rankings/global/players?limit=10');
+  const used = usedSet();
+  const cands = (ranking.items ?? []).filter((p) => !used.has(`ptb:${p.tag}:${isoWeek()}`)).sort(() => Math.random() - 0.5);
+  const p = cands[0];
+  if (!p) throw new Error('Bu hafta tum oyuncular anlatildi');
+  const profile = await brawlGet(`/players/${encodeURIComponent(p.tag)}`);
+  const top3 = [...(profile.brawlers ?? [])].sort((x, y) => y.trophies - x.trophies).slice(0, 3);
+  if (top3.length < 3) throw new Error('Karakter verisi yetersiz');
+  const pn = nm(p.name);
   const facts = [];
   const add = adder(facts);
-  add(`${name} karakterinin ${gad.length} gadget'ı ve ${sp.length} star power'ı var.`, [gad.length, sp.length]);
-  if (gad.length) add(`${name} karakterinin gadget'ları: ${gad.join(' ve ')}.`);
-  if (sp.length) add(`${name} karakterinin star power'ları: ${sp.join(' ve ')}.`);
-  if (b.gears?.length) add(`${name} için ${b.gears.length} farklı gear seçeneği var.`, [b.gears.length]);
-  if (b.hyperCharges?.length) add(`${name} karakterinin hypercharge yeteneği: ${titleCase(b.hyperCharges[0].name)}.`);
-  if (facts.length < 3) throw new Error('Karakter icin yeterli bilgi yok');
+  add(`Dünya sıralamasında ${p.rank}. sıradaki ${pn} toplam ${formatTR(profile.trophies)} kupada.`, [p.rank, profile.trophies]);
+  top3.forEach((b, i) => add(`${pn} oyuncusunun ${i + 1}. en güçlü karakteri ${titleCase(b.name)}, ${formatTR(b.trophies)} kupa.`, [i + 1, b.trophies]));
+  add(`${pn} oyuncusunun en güçlü 1. ve 2. karakteri arasındaki fark ${formatTR(top3[0].trophies - top3[1].trophies)} kupa.`, [top3[0].trophies - top3[1].trophies]);
   return {
     facts,
-    data: {players: [], bestBrawler: {name, trophies: 0, id: b.id}},
-    angle: `${name} karakterinin gadget ve star power yetenekleri: hangisini seçmeli? Girişte karakterin adını söyle. Kupa/sıralama konusu yok.`,
-    usedKeys: [`spot:${b.id}:${month}`],
+    data: {
+      players: [{rank: p.rank, name: pn, trophies: profile.trophies, iconId: profile.icon?.id}],
+      bestBrawler: {name: titleCase(top3[0].name), trophies: top3[0].trophies, id: top3[0].id},
+    },
+    angle: `Dünya ${p.rank}. oyuncusu ${pn} en çok hangi 3 karakterle kupa basıyor? Girişte oyuncunun adını söyle.`,
+    usedKeys: [`ptb:${p.tag}:${isoWeek()}`],
+  };
+}
+
+// Turkiye 1.si dunya 1.sinin ne kadar gerisinde
+export async function collectTrVsWorld() {
+  const [w, t] = await Promise.all([brawlGet('/rankings/global/players?limit=3'), brawlGet('/rankings/TR/players?limit=3')]);
+  const w1 = w.items?.[0], t1 = t.items?.[0], t2 = t.items?.[1];
+  if (!w1 || !t1 || !t2) throw new Error('Siralama verisi eksik');
+  const key = `trworld:${t1.tag}:${isoWeek()}`;
+  if (usedSet().has(key)) throw new Error('Bu hafta zaten anlatildi');
+  const wn = nm(w1.name), tn = nm(t1.name), t2n = nm(t2.name);
+  const facts = [];
+  const add = adder(facts);
+  add(`Türkiye sıralamasında 1. sıradaki oyuncu ${tn}, ${formatTR(t1.trophies)} kupada.`, [1, t1.trophies]);
+  add(`Dünya sıralamasında 1. sıradaki ${wn} ${formatTR(w1.trophies)} kupada.`, [1, w1.trophies]);
+  add(`Türkiye 1.si ile dünya 1.si arasındaki fark ${formatTR(w1.trophies - t1.trophies)} kupa.`, [w1.trophies - t1.trophies]);
+  add(`Türkiye sıralamasında 2. sıradaki ${t2n} ${formatTR(t2.trophies)} kupada; Türkiye 1.si ile fark ${formatTR(t1.trophies - t2.trophies)} kupa.`, [2, t2.trophies, t1.trophies - t2.trophies]);
+  return {
+    facts,
+    data: {players: [{rank: 1, name: wn, trophies: w1.trophies, iconId: w1.icon?.id}, {rank: 1, name: tn, trophies: t1.trophies, iconId: t1.icon?.id}], bestBrawler: null},
+    angle: `Türkiye'nin 1 numarası ${tn}, dünya 1.si ${wn}'in ne kadar gerisinde? comparison görselinde 1. oyuncu dünya 1.si, 2. oyuncu Türkiye 1.sidir.`,
+    usedKeys: [key],
+  };
+}
+
+// Sirada yukselmek icin gereken kupa merdiveni
+export async function collectRankLadder() {
+  const ranking = await brawlGet('/rankings/global/players?limit=100');
+  const it = ranking.items ?? [];
+  if (it.length < 100) throw new Error('Siralama 100 kisiye ulasmadi');
+  const key = `ladder:${isoWeek()}`;
+  if (usedSet().has(key)) throw new Error('Bu hafta kupa merdiveni zaten anlatildi');
+  const at = (r) => it[r - 1].trophies;
+  const facts = [];
+  const add = adder(facts);
+  add(`Dünya sıralamasında ilk 100'e girmek için en az ${formatTR(at(100))} kupa gerekiyor.`, [100, at(100)]);
+  add(`Dünya sıralamasında 50. sıradaki oyuncu ${formatTR(at(50))} kupada.`, [50, at(50)]);
+  add(`Dünya sıralamasında 10. sıradaki oyuncu ${formatTR(at(10))} kupada.`, [10, at(10)]);
+  add(`Dünya 1.si ${formatTR(at(1))} kupada.`, [1, at(1)]);
+  add(`Dünya 1.si ile 100. sıradaki oyuncu arasındaki fark ${formatTR(at(1) - at(100))} kupa.`, [at(1) - at(100)]);
+  add(`Dünya 10.su ile 100.sü arasındaki fark ${formatTR(at(10) - at(100))} kupa.`, [at(10) - at(100)]);
+  return {
+    facts,
+    data: {players: [1, 10, 100].map((r) => ({rank: r, name: nm(it[r - 1].name), trophies: at(r), iconId: it[r - 1].icon?.id})), bestBrawler: null},
+    angle: 'Dünya sıralamasında 1., 10. ve 100. olmak için kaç kupa gerekiyor? Merdiven gibi anlat.',
+    usedKeys: [key],
   };
 }
 
