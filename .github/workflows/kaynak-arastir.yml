@@ -1,0 +1,25 @@
+name: KAYNAK ARASTIR
+run-name: Kaynak arastir - brawlhub
+on:
+  workflow_dispatch:
+jobs:
+  arastir:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Sayfalari incele (yalnizca okuma)
+        run: |
+          set -x
+          curl -sSL -A "Mozilla/5.0 (brawl-shorts research)" https://brawlhub.gg/robots.txt | head -30 || true
+          curl -sSL -A "Mozilla/5.0 (brawl-shorts research)" https://brawlhub.gg/resources/pins/ -o pins.html || true
+          wc -c pins.html
+          echo "--- gorsel adresleri ---"
+          grep -oE 'https?://[^"'"'"' )<>]+\.(png|webp|jpg|svg)' pins.html | sed -E 's#(https?://[^/]+/).*#\1#' | sort | uniq -c | sort -rn | head
+          grep -oE 'https?://[^"'"'"' )<>]+\.(png|webp)' pins.html | head -8
+          grep -oE '(src|data-src)="[^"]+"' pins.html | head -8
+          echo "--- baglantilar ---"
+          grep -oE 'href="[^"]*(terms|legal|api|fame|ui|download)[^"]*"' pins.html | sort -u | head -20
+      - name: Sartlar sayfasi
+        run: |
+          for u in terms legal developers; do
+            echo "=== $u ==="; curl -sSL -A "Mozilla/5.0" "https://brawlhub.gg/$u/" | sed -E 's/<[^>]+>/ /g' | tr -s ' \n' | head -c 1800; echo
+          done
