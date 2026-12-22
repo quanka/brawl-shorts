@@ -98,5 +98,10 @@
   "key": "top3:#29C8PULJ9:2026-W52",
   "type": "top3_race",
   "date": "2026-12-22"
+ },
+ {
+  "key": "trworld:#8982L9QYP:2026-W52",
+  "type": "tr_vs_world",
+  "date": "2026-12-22"
  }
 ]
