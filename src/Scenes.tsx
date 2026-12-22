@@ -162,7 +162,7 @@ const Center: React.FC<{children: React.ReactNode; gap?: number}> = ({children, 
 // ---------- Sahne sablonlari ----------
 type P = {sc: SceneData; data: ShortData; glow: number; hue: number};
 
-const BigNumber: React.FC<P> = ({sc, glow}) => {
+const BigNumber: React.FC<P> = ({sc, data, glow}) => {
   const frame = useCurrentFrame();
   const m = sc.on_screen_text.match(/\d[\d.]*/);
   const value = m ? parseInt(m[0].replace(/\./g, ''), 10) : null;
@@ -171,6 +171,7 @@ const BigNumber: React.FC<P> = ({sc, glow}) => {
   const pop = usePop(2);
   return (
     <Center gap={20}>
+      {data.icon ? <Img src={staticFile(data.icon)} style={{height: 260, width: 'auto', transform: `scale(${pop})`, filter: 'drop-shadow(0 8px 0 rgba(0,0,0,0.35))'}} /> : null}
       {value !== null ? (
         <div
           style={{

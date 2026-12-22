@@ -210,3 +210,40 @@ export async function collectEventRotation() {
     usedKeys: [key],
   };
 }
+
+// Saha sohreti (Fame) seviyeleri: sabit, dogrulanmis tablo (Supercell destek sayfasi + Brawl Stars Wiki).
+// Her seviye icin gereken kredi, tier icindeki seviye basina adim sayisidir; son sutun Seviye 3'e kadar toplam.
+const FAME = [
+  {tr: 'Dünya', step: 2000, l3: 4000},
+  {tr: 'Ay', step: 3200, l3: 12400},
+  {tr: 'Mars', step: 4500, l3: 24600},
+  {tr: 'Satürn', step: 8000, l3: 45100},
+  {tr: 'Güneş', step: 12000, l3: 77100},
+  {tr: 'Göktaşı', step: 20000, l3: 129100},
+  {tr: 'Uzaylı', step: 50000, l3: 249100},
+  {tr: 'Starr Gücü', step: 75000, l3: 449100},
+];
+
+export async function collectFameLevels() {
+  const month = new Date().toISOString().slice(0, 7);
+  const used = usedSet();
+  const pool = FAME.map((f, i) => ({...f, i})).filter((f) => !used.has(`fame:${f.i}:${month}`));
+  if (!pool.length) throw new Error('Bu ay tum sohret seviyeleri anlatildi');
+  const f = pool[Math.floor(Math.random() * pool.length)];
+  const facts = [];
+  const add = adder(facts);
+  add('Şöhret, oyundaki tüm karakterleri açtıktan sonra kazandığın kredilerle ilerleyen bir sistem.', []);
+  add(`${f.tr} Şöhreti'nin her seviyesi için ${formatTR(f.step)} kredi gerekiyor.`, [f.step]);
+  add(`${f.tr} Şöhreti 1. seviyede bir savaş kartı arka planı verir.`, [1]);
+  add(`${f.tr} Şöhreti 2. seviyede bir oyuncu ikonu verir.`, [2]);
+  add(`${f.tr} Şöhreti 3. seviyede bir pin verir.`, [3]);
+  add(`Şöhrette toplam 8 kademe var ve her kademede 3 seviye bulunuyor.`, [8, 3]);
+  if (f.i < FAME.length - 1) add(`${f.tr} Şöhreti'nden sonraki kademe ${FAME[f.i + 1].tr} Şöhreti.`);
+  else add('Starr Gücü, şöhretin en yüksek kademesi.');
+  return {
+    facts,
+    data: {players: [], bestBrawler: null, icon: 'icons/credits.png'},
+    angle: `${f.tr} Şöhreti'ni anlat: her seviye için ${f.step} kredi lazım, 1. seviyede kart arka planı, 2. seviyede ikon, 3. seviyede pin kazanılır. Son sahne: "Peki senin şöhret seviyen kaç?". Sayıyı büyük göster (big_number).`,
+    usedKeys: [`fame:${f.i}:${month}`],
+  };
+}

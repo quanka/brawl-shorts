@@ -7,7 +7,7 @@ on:
         description: 'Icerik turu'
         type: choice
         default: auto
-        options: [auto, country_top, club_top, brawler_prestige, player_top_brawlers, tr_vs_world, rank_ladder, event_rotation, balance_changes, player_record, brawler_leader, news_post, top3_race, shorts_idea, fresh_news, trend_brawler]
+        options: [auto, fame_levels, country_top, club_top, brawler_prestige, player_top_brawlers, tr_vs_world, rank_ladder, event_rotation, balance_changes, player_record, brawler_leader, news_post, top3_race, shorts_idea, fresh_news, trend_brawler]
       upload:
         description: 'YouTube a da yukle?'
         type: boolean

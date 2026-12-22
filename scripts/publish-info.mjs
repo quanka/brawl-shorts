@@ -10,6 +10,7 @@ const TYPE_TR = {
   trend_brawler: 'Gündemdeki savaşçı',
   brawler_leader: 'Karakter lideri',
   top3_race: 'İlk 3 yarışı',
+  fame_levels: 'Şöhret seviyeleri',
   country_top: 'Ülke sıralaması',
   club_top: 'Kulüp sıralaması',
   brawler_prestige: 'Karakter prestij',

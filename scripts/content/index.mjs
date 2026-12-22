@@ -3,13 +3,13 @@ import {buildPlayerRecordFacts, spokenName, titleCase} from '../lib/facts.mjs';
 import {buildBrawlerLeaderFacts, buildTop3RaceFacts} from './builders.mjs';
 import {usedSet, isoWeek} from '../lib/used.mjs';
 import {collectShortsIdea} from './ideas.mjs';
-import {collectCountryTop, collectClubTop, collectBrawlerPrestige, collectPlayerTopBrawlers, collectTrVsWorld, collectRankLadder, collectEventRotation} from './extra.mjs';
+import {collectCountryTop, collectClubTop, collectBrawlerPrestige, collectPlayerTopBrawlers, collectTrVsWorld, collectRankLadder, collectEventRotation, collectFameLevels} from './extra.mjs';
 import {readFileSync, existsSync} from 'node:fs';
 import {collectBalance, collectNews, collectFresh, collectTrendBrawler} from './news.mjs';
 
-export const TYPES = ['country_top', 'club_top', 'brawler_prestige', 'player_top_brawlers', 'tr_vs_world', 'rank_ladder', 'event_rotation', 'shorts_idea', 'fresh_news', 'trend_brawler', 'balance_changes', 'news_post', 'brawler_leader', 'top3_race', 'player_record'];
+export const TYPES = ['fame_levels', 'country_top', 'club_top', 'brawler_prestige', 'player_top_brawlers', 'tr_vs_world', 'rank_ladder', 'event_rotation', 'shorts_idea', 'fresh_news', 'trend_brawler', 'balance_changes', 'news_post', 'brawler_leader', 'top3_race', 'player_record'];
 // Otomatik donusum: her calistirmada siradaki tur (GitHub run numarasina gore), olmazsa digerlerine gec.
-const ROTATION = ['shorts_idea', 'brawler_prestige', 'fresh_news', 'tr_vs_world', 'country_top', 'player_top_brawlers', 'rank_ladder', 'event_rotation', 'trend_brawler', 'club_top', 'brawler_leader', 'player_record', 'balance_changes', 'top3_race', 'news_post']; // cesitlilik: son yuklenen turler sona atilir
+const ROTATION = ['shorts_idea', 'brawler_prestige', 'fame_levels', 'fresh_news', 'tr_vs_world', 'country_top', 'player_top_brawlers', 'rank_ladder', 'event_rotation', 'trend_brawler', 'club_top', 'brawler_leader', 'player_record', 'balance_changes', 'top3_race', 'news_post']; // cesitlilik: son yuklenen turler sona atilir
 
 function recentTypes(n = 4) {
   try {
@@ -75,7 +75,7 @@ export async function collect(requested, models) {
     try {
       const fn = {
         player_record: playerRecord, brawler_leader: brawlerLeader, top3_race: top3Race,
-        country_top: collectCountryTop, club_top: collectClubTop, brawler_prestige: collectBrawlerPrestige, player_top_brawlers: collectPlayerTopBrawlers, tr_vs_world: collectTrVsWorld, rank_ladder: collectRankLadder, event_rotation: collectEventRotation,
+        fame_levels: collectFameLevels, country_top: collectCountryTop, club_top: collectClubTop, brawler_prestige: collectBrawlerPrestige, player_top_brawlers: collectPlayerTopBrawlers, tr_vs_world: collectTrVsWorld, rank_ladder: collectRankLadder, event_rotation: collectEventRotation,
         balance_changes: () => collectBalance(models), fresh_news: () => collectFresh(models), shorts_idea: () => collectShortsIdea(models), trend_brawler: () => collectTrendBrawler(models, buildBrawlerLeaderFacts), news_post: () => collectNews(models),
       }[type];
       return {type, ...(await fn())};
