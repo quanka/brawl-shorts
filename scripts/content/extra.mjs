@@ -3,6 +3,9 @@ import {brawlGet} from '../lib/brawl.mjs';
 import {spokenName, titleCase, formatTR} from '../lib/facts.mjs';
 import {usedSet, isoWeek} from '../lib/used.mjs';
 
+// Ad icinde rakam / YT-YouTube gibi seslendirmeyi bozan parcalari at.
+const nm = (raw) => spokenName(raw).replace(/\b(yt|youtube|tv)\b/gi, ' ').replace(/\d+/g, ' ').replace(/\s+/g, ' ').trim() || 'Bilinmeyen Oyuncu';
+
 function adder(facts) {
   return (text, numbers = []) => facts.push({id: `f${facts.length + 1}`, text, numbers});
 }
@@ -24,7 +27,7 @@ export async function collectCountryTop() {
     const ranking = await brawlGet(`/rankings/${cc}/players?limit=3`);
     const items = ranking.items ?? [];
     if (items.length < 3) continue;
-    const [a, b, c] = items.map((p, i) => ({rank: i + 1, name: spokenName(p.name), trophies: p.trophies, iconId: p.icon?.id}));
+    const [a, b, c] = items.map((p, i) => ({rank: i + 1, name: nm(p.name), trophies: p.trophies, iconId: p.icon?.id}));
     const facts = [];
     const add = adder(facts);
     add(`${name} sıralamasında 1. sıradaki oyuncu ${a.name}, ${formatTR(a.trophies)} kupada.`, [1, a.trophies]);
@@ -48,7 +51,7 @@ export async function collectClubTop() {
   if (items.length < 3) throw new Error('Kulup siralamasi yetersiz');
   const key = `club:${items[0].tag}:${isoWeek()}`;
   if (usedSet().has(key)) throw new Error('Bu hafta bu kulup siralamasi zaten anlatildi');
-  const [a, b, c] = items.map((x) => ({name: spokenName(x.name), trophies: x.trophies, members: x.memberCount}));
+  const [a, b, c] = items.map((x) => ({name: nm(x.name), trophies: x.trophies, members: x.memberCount}));
   const facts = [];
   const add = adder(facts);
   add(`Dünya kulüp sıralamasında 1. sıradaki kulüp ${a.name}, toplam ${formatTR(a.trophies)} kupaya sahip.`, [1, a.trophies]);
