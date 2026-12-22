@@ -113,12 +113,20 @@ const Headline: React.FC<{text: string; glow: number; size?: number; delay?: num
   );
 };
 
-const Star: React.FC<{size: number; color?: string}> = ({size, color = '#ffd21f'}) => (
+// Oyundaki kupa simgesi (altin kupa, koyu kontur). Resmi Fan Kit gorseli eklenirse bunun yerine gelebilir.
+const Trophy: React.FC<{size: number}> = ({size}) => (
   <svg width={size} height={size} viewBox="0 0 100 100">
-    <polygon
-      points="50,5 61,38 96,38 68,59 79,92 50,72 21,92 32,59 4,38 39,38"
-      fill={color} stroke={INK} strokeWidth="6" strokeLinejoin="round"
-    />
+    <g strokeLinejoin="round" strokeLinecap="round" stroke={INK} strokeWidth="5">
+      <path d="M24 22 C8 22 8 52 30 56" fill="none" strokeWidth="9" />
+      <path d="M76 22 C92 22 92 52 70 56" fill="none" strokeWidth="9" />
+      <path d="M24 22 C8 22 8 52 30 56" fill="none" stroke="#ffb400" strokeWidth="4" />
+      <path d="M76 22 C92 22 92 52 70 56" fill="none" stroke="#ffb400" strokeWidth="4" />
+      <path d="M22 10 H78 V34 C78 56 66 64 50 64 C34 64 22 56 22 34 Z" fill="#ffd21f" />
+      <rect x="43" y="62" width="14" height="14" fill="#ffb400" />
+      <path d="M30 76 H70 L74 90 H26 Z" fill="#ffd21f" />
+    </g>
+    <path d="M30 17 V34 C30 46 36 53 43 56" fill="none" stroke="#fff6b8" strokeWidth="5" strokeLinecap="round" />
+    <rect x="30" y="80" width="40" height="4" rx="2" fill="#ffb400" />
   </svg>
 );
 
@@ -210,7 +218,7 @@ const PlayerCard: React.FC<P> = ({sc, data, glow, hue}) => {
           <Portrait label={p.name} size={380} hue={hue} src={p.image} />
           <div style={{fontFamily, fontSize: 96, color: '#fff', WebkitTextStroke: `10px ${INK}`, paintOrder: 'stroke fill'}}>{up(p.name)}</div>
           <div style={{display: 'flex', alignItems: 'center', gap: 16}}>
-            <Star size={100} />
+            <Trophy size={100} />
             <div style={{fontFamily, fontSize: 120, color: '#ffe14d', WebkitTextStroke: `10px ${INK}`, paintOrder: 'stroke fill'}}>
               {fmt(p.trophies * t)}
             </div>
@@ -247,7 +255,7 @@ const RankingList: React.FC<P> = ({sc, data, glow}) => {
             ) : null}
             <div style={{fontFamily, fontSize: 64, color: INK, flex: 1}}>{up(p.name)}</div>
             <div style={{display: 'flex', alignItems: 'center', gap: 10}}>
-              <Star size={60} />
+              <Trophy size={60} />
               <div style={{fontFamily, fontSize: 64, color: INK}}>{fmt(p.trophies)}</div>
             </div>
           </div>
@@ -318,7 +326,7 @@ const BrawlerFocus: React.FC<P> = ({sc, data, glow, hue}) => {
               {up(b.name)}
             </div>
             <div style={{display: 'flex', alignItems: 'center', gap: 14}}>
-              <Star size={90} />
+              <Trophy size={90} />
               <div style={{fontFamily, fontSize: 110, color: '#ffe14d', WebkitTextStroke: `10px ${INK}`, paintOrder: 'stroke fill'}}>{fmt(b.trophies * t)}</div>
             </div>
           </>

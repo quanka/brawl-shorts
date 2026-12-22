@@ -91,10 +91,6 @@ export async function collectBrawlerPrestige() {
       if (pb.highestTrophies) add(`${pn} oyuncusunun ${bn} ile ulaştığı en yüksek kupa ${formatTR(pb.highestTrophies)}.`, [pb.highestTrophies]);
       const pres = pb.prestige ?? pb.prestigeLevel;
       if (Number.isInteger(pres) && pres > 0) add(`${pn}, ${bn} karakterinde ${pres}. prestij seviyesinde.`, [pres]);
-      const gad = names(pb.gadgets), sp = names(pb.starPowers), hc = names(pb.hyperCharges);
-      if (gad.length) add(`${pn} bu karakterde şu gadget'a sahip: ${gad.join(' ve ')}.`);
-      if (sp.length) add(`${pn} bu karakterde şu star power'a sahip: ${sp.join(' ve ')}.`);
-      if (hc.length) add(`${pn} bu karakterde şu hypercharge'a sahip: ${hc.join(' ve ')}.`);
       add(`${pn} oyuncusunun toplam kupası ${formatTR(profile.trophies)}.`, [profile.trophies]);
       const w3 = profile['3vs3Victories'], so = profile.soloVictories, du = profile.duoVictories;
       if (w3) add(`${pn} oyuncusunun ${formatTR(w3)} adet 3v3 galibiyeti var.`, [w3]);
@@ -107,7 +103,7 @@ export async function collectBrawlerPrestige() {
           players: [{rank: 1, name: pn, trophies: pb.trophies, iconId: profile.icon?.id}],
           bestBrawler: {name: bn, trophies: pb.trophies, id: b.id},
         },
-        angle: `Bu videonun yapısı ZORUNLU: (1) hook: "Bu oyuncu ${bn} ile ${pb.trophies} kupaya ulaştı!" gibi merak uyandıran tek cümle. (2) İlk sahne şöyle başlasın: "${pn} isimli oyuncu ${bn} ile tam tamına ${pb.trophies} kupaya ulaştı" (karakterdeki kupa ve varsa prestij seviyesi). (3) Sonraki sahnelerde oyuncunun profilini anlat: toplam kupası, 3v3/solo/düo galibiyet sayıları, ${bn} karakterinde taktığı gadget/star power/hypercharge. (4) Son sahne izleyiciye sorsun: "Peki senin ${bn} ile kupan kaç?". Karakter gücü ve rank seviyesinden bahsetme.`,
+        angle: `Bu videonun yapısı ZORUNLU: (1) hook: "Bu oyuncu ${bn} ile ${pb.trophies} kupaya ulaştı!" gibi merak uyandıran tek cümle. (2) İlk sahne şöyle başlasın: "${pn} isimli oyuncu ${bn} ile tam tamına ${pb.trophies} kupaya ulaştı" (karakterdeki kupa ve varsa prestij seviyesi). (3) Sonraki sahnelerde oyuncunun profilini anlat: toplam kupası, 3v3/solo/düo galibiyet sayıları, ${bn} karakterinde ulaştığı en yüksek kupa ve prestij seviyesi. Gadget, star power ve hypercharge'dan KESİNLİKLE bahsetme. (4) Son sahne izleyiciye sorsun: "Peki senin ${bn} ile kupan kaç?". Karakter gücü ve rank seviyesinden bahsetme.`,
         usedKeys: [`prestige:${b.id}:${isoWeek()}`],
       };
     } catch (e) {
