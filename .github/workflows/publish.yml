@@ -16,8 +16,12 @@ on:
         description: 'Instagram a yukle'
         type: boolean
         default: true
+      video:
+        description: 'Kutuphanedeki video (etiket, orn: video-61)'
+        type: string
+        default: 'onizleme'
       title:
-        description: 'Baslik (bos birakirsan onizlemedeki kullanilir)'
+        description: 'Baslik (bos birakirsan videodaki kullanilir)'
         type: string
         default: ''
 
@@ -43,7 +47,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p out
-          gh release download onizleme --dir out --pattern short.mp4 --pattern yayin.json --pattern script.json
+          TAG="${{ github.event.inputs.video }}"
+          case "$TAG" in onizleme|video-[0-9]*) ;; *) echo "Gecersiz video etiketi"; exit 1;; esac
+          gh release download "$TAG" --dir out --pattern short.mp4 --pattern yayin.json --pattern script.json
+          gh release view "$TAG" --json body -q .body > out/orig_body.json
       - name: Basligi uygula
         env:
           NEW_TITLE: ${{ github.event.inputs.title }}
@@ -75,11 +82,13 @@ jobs:
           git add data/used.json data/yuklenenler.json
           git commit -m "Anlatilan icerik kaydedildi [skip ci]" || true
           git pull --rebase origin main && git push origin HEAD:main
-      - name: Onizlemeyi temizle (her sey basariliysa)
-        if: ${{ success() && (hashFiles('out/uploaded.txt') != '' || hashFiles('out/instagram.json') != '') }}
+      - name: Kutuphane durumunu guncelle
+        if: ${{ !cancelled() && (hashFiles('out/uploaded.json') != '' || hashFiles('out/instagram.json') != '') }}
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release delete onizleme --cleanup-tag -y || true
+        run: |
+          node scripts/preview-body.mjs
+          gh release edit "${{ github.event.inputs.video }}" --notes-file out/preview_body.json || true
       - name: Bildirim - yuklendi
         if: ${{ !cancelled() && (hashFiles('out/uploaded.json') != '' || hashFiles('out/instagram.json') != '') }}
         env:

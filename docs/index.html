@@ -29,6 +29,16 @@ main{max-width:680px;margin:0 auto;padding:14px}
 .idea b{display:block;font-size:14px}
 .idea small{color:var(--muted);font-size:12px;line-height:1.35;display:block;margin-top:2px}
 .gh{margin:14px 2px 2px;font-size:12px;font-weight:700;color:var(--pl);text-transform:uppercase;letter-spacing:.06em}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{position:relative;border-radius:14px;overflow:hidden;background:var(--s2);border:1px solid var(--line);cursor:pointer}
+.tile .th{width:100%;aspect-ratio:9/16;object-fit:cover;display:block;background:#000;pointer-events:none}
+.tile .cap{padding:8px 10px 10px}.tile .cap b{display:block;font-size:13px;line-height:1.25;max-height:2.5em;overflow:hidden}
+.tile .cap span{font-size:11px;color:var(--muted)}
+.tile .badge{position:absolute;top:8px;left:8px;background:#000a}
+#ov{position:fixed;inset:0;z-index:20;background:#0b0b12f2;overflow:auto;padding:16px 14px calc(30px + env(safe-area-inset-bottom))}
+#ov .box{max-width:520px;margin:0 auto}
+#ov video{max-height:58vh;width:auto;max-width:100%;display:block;margin:0 auto 10px}
+.sec{margin:6px 2px 10px;font-weight:700;color:var(--pl)}
 .card p.sub{margin:0 0 12px;color:var(--muted);font-size:13px}
 label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.6px}
 input,select,textarea{width:100%;background:var(--s2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:13px 12px;font:inherit;outline:none}
@@ -74,7 +84,7 @@ nav button span{display:block;font-size:20px;line-height:1.1}
 <div id="toast"></div>
 <nav id="nav" hidden>
   <button data-tab="uret" class="on"><span>🎬</span>Üret</button>
-  <button data-tab="gecmis"><span>📜</span>Geçmiş</button>
+  <button data-tab="gecmis"><span>🎞️</span>Videolar</button>
   <button data-tab="ayar"><span>⚙️</span>Ayarlar</button>
 </nav>
 <script src="nacl-fast.min.js"></script>
@@ -224,18 +234,16 @@ function renderUret() {
     ...IDEAS.flatMap(g => [h('div', {class: 'gh'}, g.g), ...g.items.map(i => mk(...i))]));
   const priv = h('select', {id: 'priv'}, Object.entries(PRIVACY).map(([k, v]) => h('option', {value: k}, v)));
   const title = h('input', {id: 'vtitle', maxlength: '100', placeholder: 'Başlık'});
-  const prevBox = h('div', {id: 'prevbox'}, h('p', {class: 'muted'}, 'Yükleniyor…'));
   const runsBox = h('div', {id: 'runsbox'}, h('p', {class: 'muted'}, 'Yükleniyor…'));
   const genBtn = h('button', {id: 'genbtn', onclick: generate}, '🎬 Üret: ' + TYPES[state.idea || 'auto']);
   app.replaceChildren(
     h('div', {class: 'card'},
       h('h2', {}, 'Yeni video'),
-      h('p', {class: 'sub'}, 'Video hazırlanıp önizlemeye konur, sen onaylamadan YouTube\'a gitmez. Yaklaşık 10-15 dakika sürer.'),
+      h('p', {class: 'sub'}, 'Video hazırlanınca Videolar sekmesine düşer, sen onaylamadan hiçbir yere yüklenmez. Yaklaşık 10-15 dakika sürer.'),
       h('label', {}, 'Video fikri seç'), sel, genBtn),
-    h('div', {class: 'card'}, h('h2', {}, 'Önizleme'), prevBox),
     h('div', {class: 'card'}, h('h2', {}, 'Son çalışmalar'), runsBox));
   state.previewId = null; state.wasActive = false;
-  refreshPreview(); refreshRuns();
+  refreshRuns();
 }
 function pickIdea(id) {
   state.idea = id;
@@ -244,8 +252,6 @@ function pickIdea(id) {
 }
 async function generate() {
   const type = state.idea || 'auto';
-  const hasPrev = state.previewId != null;
-  if (hasPrev && !confirm('Mevcut önizleme silinip yenisi gelecek. Devam edilsin mi?')) return;
   const btn = document.getElementById('genbtn'); btn.disabled = true;
   try {
     await gh('/actions/workflows/pipeline.yml/dispatches', {method: 'POST', body: {ref: 'main', inputs: {content_type: type, upload: 'false', preview: 'true'}}});
@@ -272,35 +278,78 @@ async function refreshRuns() {
   } catch (e) {
     box.replaceChildren(h('p', {class: 'muted'}, 'Çalışmalar alınamadı: ' + e.message));
   }
-  if (state.wasActive && !active) refreshPreview(true);
+  if (state.wasActive && !active) toast('Üretim bitti. Videolar sekmesine bak.');
   state.wasActive = active;
   clearTimeout(state.timer);
   state.timer = setTimeout(refreshRuns, active ? 10000 : 30000);
 }
-async function refreshPreview(force) {
-  const box = document.getElementById('prevbox'); if (!box) return;
-  let rel = null;
-  try { rel = await gh('/releases/tags/onizleme'); } catch (e) { if (e.status !== 404) { box.replaceChildren(h('p', {class: 'muted'}, 'Önizleme alınamadı: ' + e.message)); return; } }
-  if (!rel) { state.previewId = null; box.replaceChildren(h('p', {class: 'muted'}, 'Önizleme yok. "Video üret" ile başla.')); return; }
-  if (!force && state.previewId === rel.id) return;
-  state.previewId = rel.id;
-  let info = {};
-  try { info = JSON.parse(rel.body || '{}'); } catch (e) {}
-  const asset = (rel.assets || []).find(a => a.name === 'short.mp4');
-  const url = asset && asset.browser_download_url && asset.browser_download_url.startsWith('https://github.com/' + OWNER + '/') ? asset.browser_download_url + '?v=' + asset.id : null;
+// ---------- VİDEOLAR (kütüphane) ----------
+const safeTag = t => /^(onizleme|video-\d+)$/.test(t);
+function closeOv() { const o = document.getElementById('ov'); if (o) o.remove(); }
+function openOv(...kids) {
+  closeOv();
+  const ov = h('div', {id: 'ov'}, h('div', {class: 'box'}, h('button', {class: 'ghost', style: 'margin:0 0 12px', onclick: closeOv}, '✕ Kapat'), ...kids));
+  document.body.append(ov);
+}
+function assetUrl(rel) {
+  const a = (rel.assets || []).find(x => x.name === 'short.mp4');
+  return a && a.browser_download_url && a.browser_download_url.startsWith('https://github.com/' + OWNER + '/') ? a.browser_download_url + '?v=' + a.id : null;
+}
+function parseBody(rel) { try { return JSON.parse(rel.body || '{}'); } catch (e) { return {}; } }
+async function renderGecmis() {
+  const draftBox = h('div', {class: 'grid'}, h('p', {class: 'muted'}, 'Yükleniyor…'));
+  const pubBox = h('div', {class: 'grid'}, h('p', {class: 'muted'}, 'Yükleniyor…'));
+  app.replaceChildren(
+    h('div', {class: 'card'}, h('h2', {}, '⏳ Yayınlanmadı'), h('p', {class: 'sub'}, 'Üretilmiş ama henüz yüklenmemiş videolar. Dokun, izle, beğenirsen yayınla.'), draftBox),
+    h('div', {class: 'card'}, h('h2', {}, '✅ Yayınlandı'), h('p', {class: 'sub'}, 'YouTube ve Instagram\'a yüklenenler.'), pubBox));
+  const [rels, pubs] = await Promise.all([
+    gh('/releases?per_page=100').catch(e => ({error: e})),
+    gh('/contents/data/yuklenenler.json?ref=main').then(f => JSON.parse(new TextDecoder().decode(b64ToBytes(f.content.replace(/\n/g, ''))))).catch(e => (e.status === 404 ? [] : {error: e})),
+  ]);
+  // yayınlanmamışlar
+  if (rels.error) draftBox.replaceChildren(h('p', {class: 'muted'}, 'Alınamadı: ' + rels.error.message));
+  else {
+    const drafts = rels.filter(r => safeTag(r.tag_name) && parseBody(r).status !== 'published');
+    draftBox.replaceChildren(...(drafts.length ? drafts.map(r => draftTile(r)) : [h('p', {class: 'muted', style: 'grid-column:1/-1'}, 'Bekleyen video yok. Üret sekmesinden yeni video üret.')]));
+  }
+  // yayınlananlar
+  if (pubs.error) pubBox.replaceChildren(h('p', {class: 'muted'}, 'Alınamadı: ' + pubs.error.message));
+  else pubBox.replaceChildren(...(pubs.length ? pubs.map(v => pubTile(v)) : [h('p', {class: 'muted', style: 'grid-column:1/-1'}, 'Henüz yayınlanan video yok.')]));
+}
+function draftTile(rel) {
+  const info = parseBody(rel), url = assetUrl(rel);
+  return h('div', {class: 'tile', onclick: () => openDraft(rel)},
+    url ? h('video', {class: 'th', src: url + '#t=0.8', muted: true, playsinline: true, preload: 'metadata'}) : h('div', {class: 'th'}),
+    h('span', {class: 'badge'}, TYPE_TR[info.type] || info.type || 'Video'),
+    h('div', {class: 'cap'}, h('b', {}, (info.title || '').replace(/#\S+/g, '').trim() || 'Başlıksız'), h('span', {}, info.created ? fmtDate(info.created) : '')));
+}
+function pubTile(v) {
+  const igOk = v.ig && (v.ig.startsWith('https://www.instagram.com/') || v.ig.startsWith('https://instagram.com/'));
+  return h('div', {class: 'tile', onclick: () => openOv(
+    v.id ? h('img', {src: 'https://i.ytimg.com/vi/' + encodeURIComponent(v.id) + '/hqdefault.jpg', style: 'width:100%;border-radius:14px;margin-bottom:10px'}) : null,
+    h('h2', {style: 'color:var(--pl);font-size:16px'}, v.title),
+    h('p', {class: 'muted'}, `${fmtDate(v.date)} • ${TYPE_TR[v.type] || v.type || ''}`),
+    v.id ? h('a', {class: 'btnlink', href: 'https://youtube.com/shorts/' + encodeURIComponent(v.id), target: '_blank', rel: 'noopener'}, '▶️ YouTube\'da aç') : null,
+    igOk ? h('a', {class: 'btnlink', style: 'margin-top:10px', href: v.ig, target: '_blank', rel: 'noopener'}, '📷 Instagram\'da aç') : null)},
+    v.id ? h('img', {class: 'th', src: 'https://i.ytimg.com/vi/' + encodeURIComponent(v.id) + '/oar2.jpg', loading: 'lazy', onerror: ev => { ev.target.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(v.id) + '/hqdefault.jpg'; }}) : h('div', {class: 'th'}),
+    h('span', {class: 'badge ' + (v.privacy === 'public' ? 'ok' : '')}, v.id ? (PRIVACY[v.privacy] || v.privacy) : 'Instagram'),
+    h('div', {class: 'cap'}, h('b', {}, (v.title || '').replace(/#\S+/g, '').trim()), h('span', {}, fmtDate(v.date))));
+}
+function openDraft(rel) {
+  const info = parseBody(rel), url = assetUrl(rel);
   const title = h('input', {id: 'vtitle', maxlength: '100'}); title.value = info.title || '';
   const priv = h('select', {id: 'priv'}, Object.entries(PRIVACY).map(([k, v]) => h('option', {value: k}, v)));
   priv.value = 'public';
   gh('/actions/variables/YT_PRIVACY').then(v => { if (PRIVACY[v.value]) priv.value = v.value; }).catch(() => {});
-  box.replaceChildren(
-    url ? h('video', {src: url, controls: true, playsinline: true, preload: 'metadata'}) : h('p', {class: 'muted'}, 'Video dosyası bulunamadı.'),
+  openOv(
+    url ? h('video', {src: url, controls: true, playsinline: true, autoplay: true, preload: 'auto'}) : h('p', {class: 'muted'}, 'Video dosyası bulunamadı.'),
     h('p', {class: 'muted'}, `${TYPE_TR[info.type] || info.type || ''} • ${info.created ? fmtDate(info.created) : ''}`),
     h('label', {}, 'YouTube başlığı'), title,
     h('label', {}, 'YouTube gizliliği'), priv,
     h('label', {}, 'Nereye yüklensin?'),
     h('label', {class: 'chk'}, h('input', {type: 'checkbox', id: 'toyt', checked: true}), ' YouTube'),
     h('label', {class: 'chk'}, h('input', {type: 'checkbox', id: 'toig', checked: true}), ' Instagram Reels'),
-    h('button', {id: 'pubbtn', onclick: publish}, '🚀 Yayınla'),
+    h('button', {id: 'pubbtn', onclick: () => publish(rel.tag_name)}, '🚀 Yayınla'),
     h('label', {}, 'Instagram\'a elle yüklemek için'),
     h('div', {class: 'row'},
       url ? h('a', {href: url, target: '_blank', rel: 'noopener', class: 'btnlink'}, '⬇️ Videoyu indir') : null,
@@ -308,9 +357,10 @@ async function refreshPreview(force) {
         const cap = (String(info.title || '').replace(/#\S+/g, '').trim() + '\n\n' + (info.description || '')).slice(0, 2200);
         try { await navigator.clipboard.writeText(cap); toast('Açıklama kopyalandı.'); } catch (e) { toast('Kopyalanamadı.', true); }
       }}, '📋 Açıklamayı kopyala')),
-    h('button', {class: 'danger', onclick: () => discard(rel.id)}, 'Bu videoyu sil'));
+    h('button', {class: 'danger', onclick: () => discard(rel)}, 'Bu videoyu sil'));
 }
-async function publish() {
+async function publish(tag) {
+  if (!safeTag(tag)) return;
   const privacy = document.getElementById('priv').value;
   const title = document.getElementById('vtitle').value.trim();
   const yt = document.getElementById('toyt').checked, ig = document.getElementById('toig').checked;
@@ -319,35 +369,18 @@ async function publish() {
   if (!confirm(`Video şuraya yüklenecek: ${where}. Devam edilsin mi?`)) return;
   const btn = document.getElementById('pubbtn'); btn.disabled = true;
   try {
-    await gh('/actions/workflows/publish.yml/dispatches', {method: 'POST', body: {ref: 'main', inputs: {privacy, title, youtube: String(yt), instagram: String(ig)}}});
-    toast('Yükleme başladı. Birkaç dakika içinde Geçmiş sekmesinde görünür.');
-    setTimeout(refreshRuns, 3000);
+    await gh('/actions/workflows/publish.yml/dispatches', {method: 'POST', body: {ref: 'main', inputs: {privacy, title, youtube: String(yt), instagram: String(ig), video: tag}}});
+    toast('Yükleme başladı. Birkaç dakika sonra "Yayınlandı" bölümüne geçer.');
+    closeOv();
   } catch (e) { toast('Başlatılamadı: ' + e.message, true); btn.disabled = false; }
 }
-async function discard(id) {
-  if (!confirm('Önizlemedeki video silinsin mi?')) return;
+async function discard(rel) {
+  if (!confirm('Bu video silinsin mi? Geri alınamaz.')) return;
   try {
-    await gh('/releases/' + id, {method: 'DELETE'});
-    await gh('/git/refs/tags/onizleme', {method: 'DELETE'}).catch(() => {});
-    toast('Silindi.'); state.previewId = null; refreshPreview(true);
+    await gh('/releases/' + rel.id, {method: 'DELETE'});
+    await gh('/git/refs/tags/' + encodeURIComponent(rel.tag_name), {method: 'DELETE'}).catch(() => {});
+    toast('Silindi.'); closeOv(); renderGecmis();
   } catch (e) { toast('Silinemedi: ' + e.message, true); }
-}
-
-// ---------- GEÇMİŞ ----------
-async function renderGecmis() {
-  const box = h('div', {}, h('p', {class: 'muted'}, 'Yükleniyor…'));
-  app.replaceChildren(h('div', {class: 'card'}, h('h2', {}, 'Yüklenen videolar'), h('p', {class: 'sub'}, 'Otomatik ve panelden yüklenenler.'), box));
-  try {
-    const f = await gh('/contents/data/yuklenenler.json?ref=main');
-    const list = JSON.parse(new TextDecoder().decode(b64ToBytes(f.content.replace(/\n/g, ''))));
-    box.replaceChildren(...(list.length ? list.map(v => h('div', {class: 'item'},
-      h('div', {class: 't'}, h('b', {}, v.title), h('span', {}, `${fmtDate(v.date)} • ${TYPE_TR[v.type] || v.type || ''}`)),
-      v.id ? h('span', {class: 'badge ' + (v.privacy === 'public' ? 'ok' : '')}, PRIVACY[v.privacy] || v.privacy) : null,
-      v.id ? h('a', {href: 'https://youtube.com/shorts/' + encodeURIComponent(v.id), target: '_blank', rel: 'noopener'}, 'YouTube') : null,
-      v.ig && v.ig.startsWith('https://www.instagram.com/') || v.ig && v.ig.startsWith('https://instagram.com/') ? h('a', {href: v.ig, target: '_blank', rel: 'noopener'}, 'Instagram') : null)) : [h('p', {class: 'muted'}, 'Henüz kayıt yok.')]));
-  } catch (e) {
-    box.replaceChildren(h('p', {class: 'muted'}, e.status === 404 ? 'Henüz kayıt yok. Bir sonraki yüklemeden sonra burada görünür.' : 'Alınamadı: ' + e.message));
-  }
 }
 
 // ---------- AYARLAR ----------

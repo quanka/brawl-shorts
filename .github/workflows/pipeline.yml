@@ -83,14 +83,14 @@ jobs:
         run: npm run render:short
       - name: Yayin bilgisi ve ozet sayfasi
         run: node scripts/publish-info.mjs
-      - name: Panel onizlemesine koy
-        if: ${{ github.event.inputs.preview == 'true' }}
+      - name: Panel kutuphanesine koy
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: video-${{ github.run_number }}
         run: |
-          gh release delete onizleme --cleanup-tag -y || true
+          gh release delete "$TAG" --cleanup-tag -y || true
           node scripts/preview-body.mjs
-          gh release create onizleme out/short.mp4 out/yayin.json out/script.json --prerelease --title "Onizleme" --notes-file out/preview_body.json
+          gh release create "$TAG" out/short.mp4 out/yayin.json out/script.json --prerelease --title "Video $GITHUB_RUN_NUMBER" --notes-file out/preview_body.json
       - name: YouTube a yukle
         if: ${{ github.event_name == 'schedule' || github.event.inputs.upload == 'true' }}
         env:
@@ -113,6 +113,14 @@ jobs:
           git add data/used.json data/yuklenenler.json
           git commit -m "Anlatilan icerik kaydedildi [skip ci]" || exit 0
           git pull --rebase origin main && git push origin HEAD:main
+      - name: Kutuphane durumunu guncelle
+        if: ${{ !cancelled() && (hashFiles('out/uploaded.json') != '' || hashFiles('out/instagram.json') != '') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: video-${{ github.run_number }}
+        run: |
+          node scripts/preview-body.mjs
+          gh release edit "$TAG" --notes-file out/preview_body.json || true
       - name: Bildirim - yuklendi
         if: ${{ !cancelled() && (hashFiles('out/uploaded.json') != '' || hashFiles('out/instagram.json') != '') }}
         env:
