@@ -251,3 +251,31 @@ export async function collectFameLevels() {
     usedKeys: [`fame:${f.i}:${month}`],
   };
 }
+
+// Kayitlar (Records): kayit seviyeleri ve savas kartlari. Esikler: Brawl Stars Wiki + Supercell notlari (8. ve 9. seviye dogrulanamadigi icin kullanilmaz).
+const RECORD_LEVELS = {1: 50, 2: 300, 3: 1000, 4: 2000, 5: 7000, 6: 20000, 7: 45000, 10: 120000};
+
+export async function collectRecordLevels() {
+  const month = new Date().toISOString().slice(0, 7);
+  const used = usedSet();
+  const pool = Object.keys(RECORD_LEVELS).map(Number).filter((l) => !used.has(`records:${l}:${month}`));
+  if (!pool.length) throw new Error('Bu ay tum kayit seviyeleri anlatildi');
+  const lvl = pool[Math.floor(Math.random() * pool.length)];
+  const pts = RECORD_LEVELS[lvl];
+  const facts = [];
+  const add = adder(facts);
+  add('Kayıtlar, karakterlerle belirli hedefleri tamamladıkça kayıt puanı kazandığın bir sistem.', []);
+  add(`Kayıt seviyesi ${lvl}'e ulaşmak için ${formatTR(pts)} kayıt puanı gerekiyor.`, [lvl, pts]);
+  const img = `icons/records/level_${lvl}.mp4`;
+  add(`Kayıt seviyesi ${lvl}'e ulaşınca özel bir kayıt savaş kartı kazanırsın.`, [lvl]);
+  facts[facts.length - 1].image = img;
+  add('Her karakter için 5 kayıt hedefi var: 20, 50, 100, 200 ve 300 galibiyet.', [5, 20, 50, 100, 200, 300]);
+  add('Bu 5 hedef toplamda her karakter için 920 kayıt puanı veriyor.', [5, 920]);
+  if (lvl === 10) add('Kayıt seviyesi 10, oyundaki en yüksek açılabilir kayıt seviyesi.', [10]);
+  return {
+    facts,
+    data: {players: [], bestBrawler: null},
+    angle: `Kayıt seviyesi ${lvl}'i anlat: kaç kayıt puanı gerekiyor, hangi kartı kazanıyorsun (kart ayrı bir sahnede, o gerçeğin fact_ids'i ile anlatılsın; kart hareketli görünür). Karakter başına 5 hedef ve 920 puan bilgisini de ekle. Son sahne: "Peki senin kayıt seviyen kaç?".`,
+    usedKeys: [`records:${lvl}:${month}`],
+  };
+}

@@ -11,6 +11,7 @@ const TYPE_TR = {
   brawler_leader: 'Karakter lideri',
   top3_race: 'İlk 3 yarışı',
   fame_levels: 'Şöhret seviyeleri',
+  record_levels: 'Kayıt seviyeleri',
   country_top: 'Ülke sıralaması',
   club_top: 'Kulüp sıralaması',
   brawler_prestige: 'Karakter prestij',
