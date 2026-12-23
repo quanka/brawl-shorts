@@ -253,6 +253,7 @@ export async function collectFameLevels() {
 }
 
 // Kayitlar (Records): kayit seviyeleri ve savas kartlari. Esikler: Brawl Stars Wiki + Supercell notlari (8 ve 9. seviye kullanici bildirdi: 75 bin ve 95 bin).
+const FRAME_COUNT = {};
 const RECORD_LEVELS = {1: 50, 2: 300, 3: 1000, 4: 2000, 5: 7000, 6: 20000, 7: 45000, 8: 75000, 9: 95000, 10: 120000};
 
 export async function collectRecordLevels() {
@@ -266,7 +267,7 @@ export async function collectRecordLevels() {
   const add = adder(facts);
   add('Kayıtlar, karakterlerle belirli hedefleri tamamladıkça kayıt puanı kazandığın bir sistem.', []);
   add(`Kayıt seviyesi ${lvl}'e ulaşmak için ${formatTR(pts)} kayıt puanı gerekiyor.`, [lvl, pts]);
-  const img = `icons/records/level_${lvl}.mp4`;
+  const img = `seq:icons/records/level_${lvl}:${FRAME_COUNT[lvl] ?? 50}`;
   add(`Kayıt seviyesi ${lvl}'e ulaşınca özel bir kayıt savaş kartı kazanırsın.`, [lvl]);
   facts[facts.length - 1].image = img;
   add('Her karakter için 5 kayıt hedefi var: 20, 50, 100, 200 ve 300 galibiyet.', [5, 20, 50, 100, 200, 300]);

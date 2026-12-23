@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Easing, Img, Loop, OffthreadVideo, interpolate, random, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Easing, Img, interpolate, random, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {loadFont} from '@remotion/google-fonts/Baloo2';
 import type {Effect, SceneData, ShortData} from './types';
 
@@ -454,19 +454,20 @@ const RewardImage: React.FC<P> = ({sc, glow}) => {
   const float = Math.sin(frame / 9) * 14;
   const tilt = Math.sin(frame / 14) * 3.5;
   const sweep = interpolate((frame % 70), [0, 70], [-40, 140]);
-  const src = staticFile(sc.image as string);
-  const isVideo = /\.mp4$/i.test(sc.image as string);
+  const seq = /^seq:/.test(sc.image as string) ? (() => { const [, dir, n] = (sc.image as string).split(':'); return {dir, count: Number(n) || 1}; })() : null;
+  const src = seq ? '' : staticFile(sc.image as string);
   return (
     <Center gap={30}>
       <div style={{position: 'relative', transform: `translateY(${float}px) rotate(${tilt}deg) scale(${pop})`}}>
-        {isVideo ? (
-          <Loop durationInFrames={99}>
-            <OffthreadVideo src={src} muted style={{width: 760, height: 'auto', display: 'block', mixBlendMode: 'screen'}} />
-          </Loop>
+        {seq ? (
+          <Img
+            src={staticFile(`${seq.dir}/${String((Math.floor(frame / 2) % seq.count) + 1).padStart(3, '0')}.jpg`)}
+            style={{width: 720, height: 'auto', display: 'block', borderRadius: 44, border: `10px solid ${INK}`, boxShadow: '0 16px 0 rgba(0,0,0,0.35)'}}
+          />
         ) : (
           <Img src={src} style={{maxWidth: 760, maxHeight: 760, width: 'auto', height: 'auto', display: 'block', filter: `drop-shadow(0 14px 0 rgba(0,0,0,0.35)) drop-shadow(0 0 ${40 * glow}px rgba(255,210,31,0.8))`}} />
         )}
-        {isVideo ? null : <div
+        {seq ? null : <div
           style={{
             position: 'absolute', inset: 0,
             WebkitMaskImage: `url(${src})`, maskImage: `url(${src})`, WebkitMaskSize: 'contain', maskSize: 'contain',
