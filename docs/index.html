@@ -156,15 +156,14 @@ const TYPE_TR = Object.assign({}, TYPES);
 const PRIVACY = {public:'Herkese açık', unlisted:'Liste dışı', private:'Özel'};
 const SECRETS = {
   YT_REFRESH_TOKEN:'YouTube yenileme anahtarı',
-  IG_ACCESS_TOKEN:'Instagram erişim anahtarı',
   NTFY_TOPIC:'Bildirim konu adı (ntfy)',
   YT_CLIENT_ID:'YouTube istemci kimliği',
   YT_CLIENT_SECRET:'YouTube istemci sırrı',
   GEMINI_API_KEY:'Gemini anahtarı',
   BRAWL_API_KEY:'Brawl Stars API anahtarı',
 };
-const WARN_DAYS = {YT_REFRESH_TOKEN: 6, IG_ACCESS_TOKEN: 50};
-const EXPIRY_NOTE = {YT_REFRESH_TOKEN: 'her 7 günde bir yenilenir', IG_ACCESS_TOKEN: '60 günde süresi dolar'};
+const WARN_DAYS = {YT_REFRESH_TOKEN: 6};
+const EXPIRY_NOTE = {YT_REFRESH_TOKEN: 'her 7 günde bir yenilenir'};
 const state = {token: '', tab: 'uret', previewId: null, wasActive: false, timer: null};
 try { state.token = localStorage.getItem('gh_token') || ''; } catch (e) {}
 
@@ -340,7 +339,7 @@ async function renderGecmis() {
   const pubBox = h('div', {class: 'grid'}, h('p', {class: 'muted'}, 'Yükleniyor…'));
   app.replaceChildren(
     h('div', {class: 'card'}, h('h2', {}, '⏳ Yayınlanmadı'), h('p', {class: 'sub'}, 'Üretilmiş ama henüz yüklenmemiş videolar. Dokun, izle, beğenirsen yayınla.'), draftBox),
-    h('div', {class: 'card'}, h('h2', {}, '✅ Yayınlandı'), h('p', {class: 'sub'}, 'YouTube ve Instagram\'a yüklenenler.'), pubBox));
+    h('div', {class: 'card'}, h('h2', {}, '✅ Yayınlandı'), h('p', {class: 'sub'}, 'YouTube\'a yüklenenler.'), pubBox));
   const [rels, pubs] = await Promise.all([
     gh('/releases?per_page=100').catch(e => ({error: e})),
     gh('/contents/data/yuklenenler.json?ref=main').then(f => JSON.parse(new TextDecoder().decode(b64ToBytes(f.content.replace(/\n/g, ''))))).catch(e => (e.status === 404 ? [] : {error: e})),
@@ -363,15 +362,14 @@ function draftTile(rel) {
     h('div', {class: 'cap'}, h('b', {}, (info.title || '').replace(/#\S+/g, '').trim() || 'Başlıksız'), h('span', {}, info.created ? fmtDate(info.created) : '')));
 }
 function pubTile(v) {
-  const igOk = v.ig && (v.ig.startsWith('https://www.instagram.com/') || v.ig.startsWith('https://instagram.com/'));
   return h('div', {class: 'tile', onclick: () => openOv(
     v.id ? h('img', {src: 'https://i.ytimg.com/vi/' + encodeURIComponent(v.id) + '/hqdefault.jpg', style: 'width:100%;border-radius:14px;margin-bottom:10px'}) : null,
     h('h2', {style: 'color:var(--pl);font-size:16px'}, v.title),
     h('p', {class: 'muted'}, `${fmtDate(v.date)} • ${TYPE_TR[v.type] || v.type || ''}`),
     v.id ? h('a', {class: 'btnlink', href: 'https://youtube.com/shorts/' + encodeURIComponent(v.id), target: '_blank', rel: 'noopener'}, '▶️ YouTube\'da aç') : null,
-    igOk ? h('a', {class: 'btnlink', style: 'margin-top:10px', href: v.ig, target: '_blank', rel: 'noopener'}, '📷 Instagram\'da aç') : null)},
+    null)},
     v.id ? h('img', {class: 'th', src: 'https://i.ytimg.com/vi/' + encodeURIComponent(v.id) + '/oar2.jpg', loading: 'lazy', onerror: ev => { ev.target.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(v.id) + '/hqdefault.jpg'; }}) : h('div', {class: 'th'}),
-    h('span', {class: 'badge ' + (v.privacy === 'public' ? 'ok' : '')}, v.id ? (PRIVACY[v.privacy] || v.privacy) : 'Instagram'),
+    h('span', {class: 'badge ' + (v.privacy === 'public' ? 'ok' : '')}, (PRIVACY[v.privacy] || v.privacy || '')),
     h('div', {class: 'cap'}, h('b', {}, (v.title || '').replace(/#\S+/g, '').trim()), h('span', {}, fmtDate(v.date))));
 }
 function openDraft(rel) {
@@ -385,11 +383,8 @@ function openDraft(rel) {
     h('p', {class: 'muted'}, `${TYPE_TR[info.type] || info.type || ''} • ${info.created ? fmtDate(info.created) : ''}`),
     h('label', {}, 'YouTube başlığı'), title,
     h('label', {}, 'YouTube gizliliği'), priv,
-    h('label', {}, 'Nereye yüklensin?'),
-    h('label', {class: 'chk'}, h('input', {type: 'checkbox', id: 'toyt', checked: true}), ' YouTube'),
-    h('label', {class: 'chk'}, h('input', {type: 'checkbox', id: 'toig', checked: true}), ' Instagram Reels'),
     h('button', {id: 'pubbtn', onclick: () => publish(rel.tag_name)}, '🚀 Yayınla'),
-    h('label', {}, 'Instagram\'a elle yüklemek için'),
+    h('label', {}, 'Video dosyası'),
     h('div', {class: 'row'},
       url ? h('a', {href: url, target: '_blank', rel: 'noopener', class: 'btnlink'}, '⬇️ Videoyu indir') : null,
       h('button', {class: 'ghost', style: 'margin-top:0', onclick: async () => {
@@ -402,13 +397,10 @@ async function publish(tag) {
   if (!safeTag(tag)) return;
   const privacy = document.getElementById('priv').value;
   const title = document.getElementById('vtitle').value.trim();
-  const yt = document.getElementById('toyt').checked, ig = document.getElementById('toig').checked;
-  if (!yt && !ig) { toast('En az bir yer seç.', true); return; }
-  const where = [yt && `YouTube (${PRIVACY[privacy]})`, ig && 'Instagram'].filter(Boolean).join(' + ');
-  if (!confirm(`Video şuraya yüklenecek: ${where}. Devam edilsin mi?`)) return;
+  if (!confirm(`Video YouTube'a yüklenecek (${PRIVACY[privacy]}). Devam edilsin mi?`)) return;
   const btn = document.getElementById('pubbtn'); btn.disabled = true;
   try {
-    await gh('/actions/workflows/publish.yml/dispatches', {method: 'POST', body: {ref: 'main', inputs: {privacy, title, youtube: String(yt), instagram: String(ig), video: tag}}});
+    await gh('/actions/workflows/publish.yml/dispatches', {method: 'POST', body: {ref: 'main', inputs: {privacy, title, youtube: 'true', video: tag}}});
     toast('Yükleme başladı. Birkaç dakika sonra "Yayınlandı" bölümüne geçer.');
     closeOv();
   } catch (e) { toast('Başlatılamadı: ' + e.message, true); btn.disabled = false; }
