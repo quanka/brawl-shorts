@@ -1,0 +1,19 @@
+name: KAYNAK ARASTIR
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  r:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: dene
+        run: |
+          t() { echo "=== $1"; curl -sL -m 25 -A "Mozilla/5.0" -w "\nHTTP %{http_code}\n" "$1" | head -c ${2:-700}; echo; }
+          t "https://api.brawlapi.com/v1/brawlers/16000000" 2500
+          t "https://api.brawlapi.com/v1/brawlers/16000000?lang=tr" 300
+          t "https://api.brawlify.com/v1/brawlers" 300
+          t "https://brawlify.com/tr/brawlers/shelly" 600
+          t "https://brawlstars.fandom.com/tr/wiki/Shelly" 600
+          t "https://brawlstars.fandom.com/tr/wiki/Special:Search?query=gadget" 400
+          t "https://api.github.com/search/repositories?q=brawl+stars+texts.csv+turkish" 1500
