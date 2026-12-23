@@ -170,6 +170,18 @@ def gemini_tts(models, text, path, trim=True):
     return False
 
 
+def soften_ends(n):
+    """Her sahne sesinin basina/sonuna kisa yumusatma: kesim yerindeki cizirti/tik sesini onler."""
+    for i in range(1, n + 1):
+        path = AUDIO / f"scene{i}.mp3"
+        d = audio_duration(path)
+        tail = 0.18 if i == n else 0.06
+        tmp = AUDIO / f"scene{i}_f.mp3"
+        af = f"afade=t=in:st=0:d=0.01,afade=t=out:st={max(d - tail, 0):.3f}:d={tail}"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(path), "-af", af, "-b:a", "128k", str(tmp)], check=True)
+        tmp.replace(path)
+
+
 def find_silences(path):
     """[(orta_nokta, sure)] - konusma icindeki sessizlikler."""
     r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(path), "-af",
@@ -283,6 +295,7 @@ async def main():
                 for i, gpath in enumerate(pieces):
                     gpath.replace(AUDIO / f"scene{i + 1}.mp3")
     print("Ses motoru:", "Gemini (dogal)" if use_gemini else "Edge (yedek)")
+    soften_ends(len(scenes))
     for i, sc in enumerate(scenes):
         path = AUDIO / f"scene{i + 1}.mp3"
         d = audio_duration(path)
