@@ -21,7 +21,7 @@ const TYPE_TR = {
   event_rotation: 'Etkinlik dönüşü',
   player_record: 'Oyuncu rekoru',
 };
-const TAGS = ' #brawlstars #Shorts';
+const TAGS = ' #brawlstars #brawlstarsturkiye #Shorts';
 const title = `${String(sc.script.title).replace(/#\S+/g, '').trim().slice(0, 100 - TAGS.length)}${TAGS}`;
 const lines = [
   sc.script.scenes.map((s) => s.narration).join(' '),

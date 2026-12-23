@@ -38,6 +38,7 @@ KURALLAR:
   * news_banner: 'YENİ' damgalı haber başlığı (giriş sahnesi için)
 - Her sahnede FARKLI bir visual kullan (yalnızca change_card birden fazla sahnede olabilir) ve art arda aynı effect kullanma.
 - Her sahnede kullandığın gerçeklerin id'lerini fact_ids listesine yaz.
+- BAŞLIK (title): en fazla 60 karakter, iki parça: (1) videonun konusunu söyleyen kısa ifade, (2) izleyiciye videonun konusuna uyan kişisel bir SORU. Örnek: 'Kayıt puanı sistemi! Senin kayıt puanın kaç?', 'Mandy dünya 1.si! Senin Mandy kupan kaç?', 'Şöhret seviyeleri! Senin şöhretin kaç?'. Soru her zaman konuya entegre olsun, 'Peki sen ne düşünüyorsun' gibi genel soru yazma. Başlıkta #hashtag yazma (sistem ekler), listede olmayan sayı kullanma.
 - Supercell tarafından onaylanmış veya resmi bir içerikmiş gibi konuşma.
 
 SADECE şu JSON biçiminde yanıt ver:
