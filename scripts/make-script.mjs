@@ -9,7 +9,7 @@ import {validateScript, validateCommentary, repairVisuals} from './lib/validate.
 function buildPrompt(facts, angle, previousErrors) {
   const factLines = facts.map((f) => `${f.id}: ${f.text}`).join('\n');
   return `Sen, Brawl Stars hakkında hızlı tempolu, profesyonel YouTube Shorts videoları yazan bir Türk içerik üreticisisin.
-Görev: Aşağıdaki DOĞRULANMIŞ GERÇEKLER listesinden yaklaşık 30 saniyelik bir Shorts senaryosu yaz.
+Görev: Aşağıdaki DOĞRULANMIŞ GERÇEKLER listesinden yaklaşık 25 saniyelik (KISA ve vurucu) bir Shorts senaryosu yaz.
 Videonun açısı: ${angle}
 
 DOĞRULANMIŞ GERÇEKLER (tek bilgi kaynağın bu liste):
@@ -22,8 +22,8 @@ KURALLAR:
 - COMMENTARY (benim yorumum): 8-16 kelimelik, 'Bence' ya da 'Bana göre' ile başlayan TEK cümle. Verilen gerçeklerin oyuncular için ne anlama geldiğini, sana göre neden önemli olduğunu söyle (örn. 'Bence bu değişiklik ...'). Kesin hüküm verme, rakam kullanma, listede olmayan isim ya da bilgi ekleme, gelecek hakkında kesin tahmin yapma. fact_ids'e yorumladığın gerçeklerin id'lerini yaz.
 - Sayıları rakamla yaz ve gerçekte geçtiği biçimde kullan (örn. 339.112 veya 339 bin). Başka sayı uydurma, hesaplama yapma.
 - İlk cümle 2 saniye içinde izleyiciyi yakalayan çarpıcı bir giriş olsun.
-- Kısa, enerjik, konuşma diliyle Türkçe cümleler. Sahne sayısı 5 ile 7 arası (hook hariç). Sahneler arası geçişte konuyu değiştirirken yeni sahneyi doğal bir bağlaçla başlat. Son sahne izleyiciye yorum sorusu sorsun.
-- scenes anlatımının toplamı 30-42 kelime olsun (hook ve commentary hariç). Ses yavaş ve anlaşılır okunacak, sesli okununca 18-26 saniye sürmeli; sayılar sesli okunurken çok uzun sürer, bu yüzden en fazla 6 farklı sayı kullan ve büyük sayıları kısalt (339.102 yerine 339 bin gibi).
+- Kısa, enerjik, konuşma diliyle Türkçe cümleler. Sahne sayısı 3 ile 5 arası (hook hariç). Sahneler arası geçişte konuyu değiştirirken yeni sahneyi doğal bir bağlaçla başlat. Son sahne izleyiciye yorum sorusu sorsun.
+- scenes anlatımının toplamı 26-38 kelime olsun (hook ve commentary hariç). Ses yavaş ve anlaşılır okunacak, sesli okununca 14-20 saniye sürmeli; sayılar sesli okunurken çok uzun sürer, bu yüzden en fazla 6 farklı sayı kullan ve büyük sayıları kısalt (339.102 yerine 339 bin gibi).
 - on_screen_text: ekrana basılacak en fazla 4 kelimelik büyük harfli vurgu.
 - visual değerleri: big_number, player_card, ranking_list, brawler_focus, comparison, zoom_punch, change_card, news_banner.
 - effect değerleri: shake, glow, zoom, flash, none. Her videoda sahneler arası farklı efektler kullan.
@@ -38,7 +38,7 @@ KURALLAR:
   * news_banner: 'YENİ' damgalı haber başlığı (giriş sahnesi için)
 - Her sahnede FARKLI bir visual kullan (yalnızca change_card birden fazla sahnede olabilir) ve art arda aynı effect kullanma.
 - Her sahnede kullandığın gerçeklerin id'lerini fact_ids listesine yaz.
-- BAŞLIK (title): en fazla 60 karakter, iki parça: (1) videonun konusunu söyleyen kısa ifade, (2) izleyiciye videonun konusuna uyan kişisel bir SORU. Örnek: 'Kayıt puanı sistemi! Senin kayıt puanın kaç?', 'Mandy dünya 1.si! Senin Mandy kupan kaç?', 'Şöhret seviyeleri! Senin şöhretin kaç?'. Soru her zaman konuya entegre olsun, 'Peki sen ne düşünüyorsun' gibi genel soru yazma. Başlıkta #hashtag yazma (sistem ekler), listede olmayan sayı kullanma.
+- BAŞLIK (title): en fazla 60 karakter, iki parça: (1) videonun konusunu söyleyen kısa ifade, (2) izleyiciye videonun konusuna uyan kişisel bir SORU. Örnek: 'Kayıt puanı sistemi! Senin kayıt puanın kaç?', 'Mandy dünya 1.si! Senin Mandy kupan kaç?', 'Şöhret seviyeleri! Senin şöhretin kaç?'. Soru her zaman konuya entegre olsun, 'Peki sen ne düşünüyorsun' gibi genel soru yazma. Başlıkta videonun ana karakterinin veya oyuncusunun ADI mutlaka geçsin (gerçeklerdeki yazımıyla). Başlıkta #hashtag yazma (sistem ekler), listede olmayan sayı kullanma.
 - Supercell tarafından onaylanmış veya resmi bir içerikmiş gibi konuşma.
 
 SADECE şu JSON biçiminde yanıt ver:
@@ -62,6 +62,7 @@ if (existsSync('out/tts_feedback.json') && existsSync(cachePath)) {
   await writeFile(cachePath, JSON.stringify(content));
 }
 const {facts, data, angle} = content;
+const titleNames = (content.titleNames ?? [data?.bestBrawler?.name, ...(content.type === 'club_top' ? [] : (data?.players ?? []).slice(0, 1).map((p) => p.name))]).filter(Boolean);
 console.log('Icerik turu:', content.type);
 if (content.source) console.log('Kaynak:', content.source.title, content.source.url);
 console.log('Gercekler:\n' + facts.map((f) => `  ${f.id}: ${f.text}`).join('\n'));
@@ -96,6 +97,10 @@ for (let attempt = 1; attempt <= 3; attempt++) {
       if (sc.visual === 'change_card' && content.type !== 'balance_changes') errors.push('change_card yalnizca dengeleme haberlerinde kullanilabilir');
       if (sc.visual === 'news_banner' && !isNews) errors.push('news_banner yalnizca haber turlerinde kullanilabilir');
     }
+  }
+  if (!errors.length && titleNames.length) {
+    const t = String(candidate.title ?? '').toLocaleLowerCase('tr');
+    if (!titleNames.some((n) => t.includes(String(n).toLocaleLowerCase('tr').split(' ')[0]))) errors.push(`title icinde su isimlerden biri gecmeli: ${titleNames.join(', ')}`);
   }
   if (!errors.length && content.check) errors.push(...content.check(candidate, facts));
   console.log(`\nDeneme ${attempt}: ${errors.length ? 'GECERSIZ' : 'GECERLI'}`);

@@ -13,8 +13,8 @@ export function validateScript(script, facts) {
   if (!script || typeof script !== 'object') return ['Cikti bir JSON nesnesi degil'];
   if (!script.title || typeof script.title !== 'string') errors.push('title eksik');
   const scenes = script.scenes;
-  if (!Array.isArray(scenes) || scenes.length < 5 || scenes.length > 7) {
-    errors.push('scenes 5 ile 7 arasi olmali');
+  if (!Array.isArray(scenes) || scenes.length < 3 || scenes.length > 5) {
+    errors.push('scenes 3 ile 5 arasi olmali');
     return errors;
   }
   const ids = new Set(facts.map((f) => f.id));
@@ -53,7 +53,7 @@ export function validateScript(script, facts) {
   });
   const vis = scenes.map((x) => x.visual).filter((v) => v !== 'change_card');
   // Tekrarlanan visual hata degil: make-script bunlari otomatik onarir (repairVisuals).
-  if (words < 30 || words > 72) errors.push(`toplam anlatim ${words} kelime; 30-72 arasi olmali (hedef 40-56)`);
+  if (words < 20 || words > 46) errors.push(`toplam anlatim ${words} kelime; 20-46 arasi olmali (hedef 26-38)`);
   return errors;
 }
 

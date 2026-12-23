@@ -284,7 +284,7 @@ async def main():
     use_gemini = False
     edge_total = sum(d for _, d in edge)
     if os.environ.get("GEMINI_API_KEY") and os.environ.get("TTS_ENGINE", "gemini") == "gemini":
-        if not 24 <= edge_total <= 58:
+        if not 14 <= edge_total <= 58:
             print(f"Anlatim suresi uygun degil ({edge_total:.1f} sn): kota harcanmadan yeniden yazdirilacak.")
         else:
             models = pick_tts_models()

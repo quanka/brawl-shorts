@@ -280,3 +280,48 @@ export async function collectRecordLevels() {
     usedKeys: [`records:${lvl}:${month}`],
   };
 }
+
+// Karakter tanitimi: sinif/nadirlik (Brawlify) + dunya ve Turkiye siralamasi (resmi API)
+const CLASS_TR = {'Damage Dealer': 'Hasar Verici', Tank: 'Tank', Support: 'Destek', Controller: 'Kontrolcü', Assassin: 'Suikastçı', Marksman: 'Nişancı', Artillery: 'Topçu'};
+const RARITY_TR = {'Trophy Road': 'Başlangıç', Starting: 'Başlangıç', Rare: 'Nadir', 'Super Rare': 'Süper Nadir', Epic: 'Destansı', Mythic: 'Mitik', Legendary: 'Efsanevi'};
+export async function collectBrawlerIntro() {
+  const brawlers = (await brawlGet('/brawlers')).items ?? [];
+  const used = usedSet();
+  const pool = brawlers.filter((b) => !used.has(`intro:${b.id}`)).sort(() => Math.random() - 0.5);
+  let meta = [];
+  try {
+    const r = await fetch('https://api.brawlify.com/v1/brawlers');
+    meta = r.ok ? (await r.json()).list ?? [] : [];
+  } catch (e) { console.log('Brawlify siniflari alinamadi:', e.message); }
+  for (const b of pool.slice(0, 6)) {
+    try {
+      const world = (await brawlGet(`/rankings/global/brawlers/${b.id}?limit=3`)).items ?? [];
+      if (world.length < 3) continue;
+      const bn = titleCase(b.name);
+      const m = meta.find((x) => x.id === b.id);
+      const cls = CLASS_TR[m?.class?.name], rar = RARITY_TR[m?.rarity?.name];
+      const facts = [];
+      const add = adder(facts);
+      if (cls && rar) add(`${bn}, ${rar} nadirlikte bir ${cls} karakteri.`);
+      else if (cls) add(`${bn}, bir ${cls} karakteri.`);
+      const [a, c2, c3] = world.map((p) => ({name: nm(p.name), trophies: p.trophies, iconId: p.icon?.id}));
+      add(`${bn} karakterinde dünya 1. sıradaki oyuncu ${a.name}, ${formatTR(a.trophies)} kupada.`, [1, a.trophies]);
+      add(`${bn} karakterinde dünya 2. sıradaki ${c2.name} ${formatTR(c2.trophies)} kupada, 3. sıradaki ${c3.name} ${formatTR(c3.trophies)} kupada.`, [2, c2.trophies, 3, c3.trophies]);
+      try {
+        const tr = (await brawlGet(`/rankings/TR/brawlers/${b.id}?limit=1`)).items?.[0];
+        if (tr) add(`Türkiye'de ${bn} karakterinin 1. oyuncusu ${nm(tr.name)}, ${formatTR(tr.trophies)} kupada.`, [1, tr.trophies]);
+      } catch {}
+      if (facts.length < 3) continue;
+      return {
+        facts,
+        data: {players: [{rank: 1, ...a}, {rank: 2, ...c2}, {rank: 3, ...c3}], bestBrawler: {name: bn, trophies: a.trophies, id: b.id}},
+        titleNames: [bn],
+        angle: `${bn} karakter tanıtımı. İlk sahnede karakterin sınıfını/nadirliğini (varsa) söyle, sonra dünya ve Türkiye sıralamasında bu karakteri en iyi kullananları anlat. Gadget, star power ve hypercharge'dan bahsetme. Son sahne: "Sen ${bn} ile kaç kupadasın?"`,
+        usedKeys: [`intro:${b.id}`],
+      };
+    } catch (e) {
+      console.log(`Karakter ${b.name} atlandi:`, e.message);
+    }
+  }
+  throw new Error('Tanitim icin uygun karakter bulunamadi');
+}
