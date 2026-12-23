@@ -103,5 +103,10 @@
   "key": "trworld:#8982L9QYP:2026-W52",
   "type": "tr_vs_world",
   "date": "2026-12-22"
+ },
+ {
+  "key": "fame:1:2026-12",
+  "type": "fame_levels",
+  "date": "2026-12-23"
  }
 ]
