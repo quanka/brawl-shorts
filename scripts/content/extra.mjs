@@ -252,8 +252,8 @@ export async function collectFameLevels() {
   };
 }
 
-// Kayitlar (Records): kayit seviyeleri ve savas kartlari. Esikler: Brawl Stars Wiki + Supercell notlari (8. ve 9. seviye dogrulanamadigi icin kullanilmaz).
-const RECORD_LEVELS = {1: 50, 2: 300, 3: 1000, 4: 2000, 5: 7000, 6: 20000, 7: 45000, 10: 120000};
+// Kayitlar (Records): kayit seviyeleri ve savas kartlari. Esikler: Brawl Stars Wiki + Supercell notlari (8 ve 9. seviye kullanici bildirdi: 75 bin ve 95 bin).
+const RECORD_LEVELS = {1: 50, 2: 300, 3: 1000, 4: 2000, 5: 7000, 6: 20000, 7: 45000, 8: 75000, 9: 95000, 10: 120000};
 
 export async function collectRecordLevels() {
   const month = new Date().toISOString().slice(0, 7);
