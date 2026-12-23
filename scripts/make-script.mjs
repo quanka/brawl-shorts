@@ -82,6 +82,7 @@ for (let attempt = 1; attempt <= 3; attempt++) {
   for (const sc of candidate.scenes ?? []) {
     if (sc.visual === 'news_banner' && !newsType) sc.visual = 'zoom_punch';
     if (sc.visual === 'change_card' && content.type !== 'balance_changes') sc.visual = 'zoom_punch';
+    if (content.type === 'club_top' && ['player_card', 'comparison'].includes(sc.visual)) sc.visual = 'zoom_punch';
     if (noPlayers && ['player_card', 'ranking_list', 'comparison'].includes(sc.visual)) sc.visual = 'zoom_punch';
     if (!data?.bestBrawler && sc.visual === 'brawler_focus') sc.visual = 'zoom_punch';
     if (typeof sc.on_screen_text === 'string') sc.on_screen_text = sc.on_screen_text.split(/\s+/).slice(0, 4).join(' ');

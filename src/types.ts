@@ -20,7 +20,7 @@ export type SceneData = {
 };
 
 export type ShortData = {
-  players?: {rank: number; name: string; trophies: number; iconId?: number; image?: string}[];
+  players?: {rank: number; name: string; trophies: number; iconId?: number; image?: string; badge?: boolean; badgeId?: number}[];
   icon?: string; // public/ altindaki simge (ornek: icons/credits.png), buyuk sayi sahnesinde gosterilir
   brawlerImages?: Record<string, string>;
   bestBrawler?: {name: string; trophies: number; id?: number; image?: string} | null;

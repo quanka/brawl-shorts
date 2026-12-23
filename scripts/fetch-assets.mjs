@@ -58,7 +58,21 @@ for (const [name, id] of Object.entries(data.brawlerIds ?? {}).slice(0, 6)) {
     got++;
   }
 }
+import {existsSync, copyFileSync} from 'node:fs';
 for (const p of data.players ?? []) {
+  if (p.badge && p.badgeId) {
+    want++;
+    console.log(`Kulup rozeti: ${p.name} (${p.badgeId})`);
+    let img = await download([`${CDN}/club-badges/regular/${p.badgeId}.png`], `img/club-${p.badgeId}.png`);
+    if (!img) {
+      // yedek: projedeki hazir rozetlerden biri (rozet numarasina gore sabit secim)
+      const n = String((Number(p.badgeId) % 60) + 1).padStart(3, '0');
+      const src = `public/icons/clubs/badge-${n}.png`;
+      if (existsSync(src)) { copyFileSync(src, `public/img/club-${p.badgeId}.png`); img = `img/club-${p.badgeId}.png`; console.log('  yedek rozet kullanildi'); }
+    }
+    if (img) { p.image = img; got++; }
+    continue;
+  }
   if (!p.iconId) continue;
   want++;
   console.log(`Oyuncu ikonu: ${p.name} (${p.iconId})`);

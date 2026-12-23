@@ -240,7 +240,9 @@ const RankingList: React.FC<P> = ({sc, data, glow}) => {
           >
             <div style={{fontFamily, fontSize: 90, color: INK, width: 110}}>{p.rank}</div>
             {p.image ? (
-              <Img src={staticFile(p.image)} style={{width: 100, height: 100, borderRadius: 20, border: `6px solid ${INK}`, marginRight: 24}} />
+              p.badge
+                ? <Img src={staticFile(p.image)} style={{height: 110, width: 'auto', marginRight: 24}} />
+                : <Img src={staticFile(p.image)} style={{width: 100, height: 100, borderRadius: 20, border: `6px solid ${INK}`, marginRight: 24}} />
             ) : null}
             <div style={{fontFamily, fontSize: 64, color: INK, flex: 1}}>{up(p.name)}</div>
             <div style={{display: 'flex', alignItems: 'center', gap: 10}}>

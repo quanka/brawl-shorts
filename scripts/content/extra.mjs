@@ -52,7 +52,7 @@ export async function collectClubTop() {
   if (items.length < 3) throw new Error('Kulup siralamasi yetersiz');
   const key = `club:${items[0].tag}:${isoWeek()}`;
   if (usedSet().has(key)) throw new Error('Bu hafta bu kulup siralamasi zaten anlatildi');
-  const [a, b, c] = items.map((x) => ({name: nm(x.name), trophies: x.trophies, members: x.memberCount}));
+  const [a, b, c] = items.map((x, i) => ({rank: i + 1, name: nm(x.name), trophies: x.trophies, members: x.memberCount, badgeId: x.badgeId, badge: true}));
   const facts = [];
   const add = adder(facts);
   add(`Dünya kulüp sıralamasında 1. sıradaki kulüp ${a.name}, toplam ${formatTR(a.trophies)} kupaya sahip.`, [1, a.trophies]);
@@ -61,8 +61,8 @@ export async function collectClubTop() {
   add(`3. sıradaki ${c.name} kulübü ${formatTR(c.trophies)} kupada.`, [3, c.trophies]);
   return {
     facts,
-    data: {players: [], bestBrawler: null},
-    angle: 'Dünyanın en güçlü 3 kulübü ve toplam kupa farkları.',
+    data: {players: [a, b, c], bestBrawler: null},
+    angle: 'Dünyanın en güçlü 3 kulübü (ranking_list sahnesi kulüp rozetlerini gösterir; player_card ve comparison kullanma) ve toplam kupa farkları.',
     usedKeys: [key],
   };
 }
