@@ -316,10 +316,12 @@ const BrawlerFocus: React.FC<P> = ({sc, data, glow, hue}) => {
             <div style={{fontFamily, fontSize: 150, color: '#fff', WebkitTextStroke: `16px ${INK}`, paintOrder: 'stroke fill', textShadow: `0 0 ${40 * glow}px rgba(255,210,31,0.9)`}}>
               {up(b.name)}
             </div>
-            <div style={{display: 'flex', alignItems: 'center', gap: 14}}>
-              <Trophy size={90} />
-              <div style={{fontFamily, fontSize: 110, color: '#ffe14d', WebkitTextStroke: `10px ${INK}`, paintOrder: 'stroke fill'}}>{fmt(b.trophies * t)}</div>
-            </div>
+            {b.trophies > 0 ? (
+              <div style={{display: 'flex', alignItems: 'center', gap: 14}}>
+                <Trophy size={90} />
+                <div style={{fontFamily, fontSize: 110, color: '#ffe14d', WebkitTextStroke: `10px ${INK}`, paintOrder: 'stroke fill'}}>{fmt(b.trophies * t)}</div>
+              </div>
+            ) : null}
           </>
         ) : null}
       </Center>

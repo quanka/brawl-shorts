@@ -282,55 +282,77 @@ export async function collectRecordLevels() {
   };
 }
 
-// Karakter tanitimi: sinif/nadirlik + gadget, yildiz gucu, hipersarj (Brawlify'dan aciklamalariyla)
+// Karakter tanitimi: sinif/nadirlik + gadget, yildiz gucu, hypercharge (Brawlify aciklamalari + resmi API adlari)
 const CLASS_TR = {'Damage Dealer': 'Hasar Verici', Tank: 'Tank', Support: 'Destek', Controller: 'Kontrolcü', Assassin: 'Suikastçı', Marksman: 'Nişancı', Artillery: 'Topçu'};
 const RARITY_TR = {'Trophy Road': 'Başlangıç', Starting: 'Başlangıç', Rare: 'Nadir', 'Super Rare': 'Süper Nadir', Epic: 'Destansı', Mythic: 'Mitik', Legendary: 'Efsanevi'};
-const clean = (t) => String(t ?? '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim().slice(0, 220);
-async function saveImage(url, dest) {
-  if (!url) return null;
-  try {
-    const r = await fetch(url);
-    if (!r.ok) return null;
-    const buf = Buffer.from(await r.arrayBuffer());
-    if (buf.length < 500 || buf[0] !== 0x89 || buf[1] !== 0x50) return null;
-    await mkdir('public/img', {recursive: true});
-    await writeFile(`public/${dest}`, buf);
-    return dest;
-  } catch { return null; }
+const CDN = 'https://cdn.brawlify.com';
+const strip = (t) => String(t ?? '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+const PNG_SIG = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
+async function grabImage(urls, dest) {
+  const {mkdir, writeFile} = await import('node:fs/promises');
+  await mkdir('public/img', {recursive: true});
+  for (const u of urls.filter(Boolean)) {
+    try {
+      const r = await fetch(u);
+      if (!r.ok) continue;
+      const buf = Buffer.from(await r.arrayBuffer());
+      if (buf.length < 400 || !buf.subarray(0, 4).equals(PNG_SIG)) continue;
+      await writeFile(`public/${dest}`, buf);
+      return dest;
+    } catch {}
+  }
+  return null;
 }
 export async function collectBrawlerIntro() {
+  const brawlers = (await brawlGet('/brawlers')).items ?? [];
+  const used = usedSet();
+  const pool = brawlers.filter((b) => !used.has(`intro:${b.id}`)).sort(() => Math.random() - 0.5);
   let meta = [];
   try {
     const r = await fetch('https://api.brawlify.com/v1/brawlers');
     meta = r.ok ? (await r.json()).list ?? [] : [];
-  } catch (e) { console.log('Brawlify alinamadi:', e.message); }
-  if (!meta.length) throw new Error('Brawlify karakter verisi alinamadi');
-  const used = usedSet();
-  const pool = meta.filter((m) => m.gadgets?.length && m.starPowers?.length && !used.has(`intro:${m.id}`)).sort(() => Math.random() - 0.5);
-  for (const m of pool.slice(0, 4)) {
-    const bn = titleCase(m.name);
-    const cls = CLASS_TR[m.class?.name], rar = RARITY_TR[m.rarity?.name];
-    const facts = [];
-    const add = adder(facts);
-    if (cls && rar) add(`${bn}, ${rar} nadirlikte bir ${cls} karakteri.`);
-    else if (cls) add(`${bn}, bir ${cls} karakteri.`);
-    const ability = async (kind, label, a) => {
-      const d = clean(a.description);
-      const img = await saveImage(a.imageUrl, `img/ability-${m.id}-${a.id}.png`);
-      add(`${bn} karakterinin ${label} "${titleCase(a.name)}"${d ? `. Ne yapar (İngilizce açıklama, Türkçeye kendi cümlenle çevir, rakam kullanma): ${d}` : ''}`, []);
-      if (img) facts[facts.length - 1].image = img;
-    };
-    for (const g of m.gadgets.slice(0, 2)) await ability('gadget', 'gadget yeteneği', g);
-    for (const sp of m.starPowers.slice(0, 2)) await ability('sp', 'yıldız gücü', sp);
-    for (const h of (m.hyperCharges ?? []).slice(0, 1)) await ability('hc', 'hipersarj yeteneği', h);
-    if (facts.length < 4) continue;
-    return {
-      facts,
-      data: {bestBrawler: {name: bn, trophies: 0, id: m.id}, players: []},
-      titleNames: [bn],
-      angle: `${bn} karakter tanıtımı. Karakterin ana özelliği yetenekleri: sırayla sınıfını, gadget'larını, yıldız güçlerini ve (varsa) hipersarjını anlat; her yeteneğin adını söyle ve ne yaptığını TEK kısa cümleyle (kendi Türkçe cümlenle) açıkla. Kupa sıralaması veya oyuncu anlatma. Yetenek adlarını olduğu gibi (İngilizce) oku. Son sahne: "Sence ${bn}'in en iyi yeteneği hangisi?"`,
-      usedKeys: [`intro:${m.id}`],
-    };
+  } catch (e) { console.log('Brawlify verisi alinamadi:', e.message); }
+  for (const b of pool.slice(0, 8)) {
+    try {
+      const bn = titleCase(b.name);
+      const m = meta.find((x) => x.id === b.id) ?? {};
+      console.log(`${bn}: Brawlify alanlari:`, Object.keys(m).join(','));
+      const cls = CLASS_TR[m.class?.name], rar = RARITY_TR[m.rarity?.name];
+      const facts = [];
+      const add = adder(facts);
+      if (cls && rar) add(`${bn}, ${rar} nadirlikte bir ${cls} karakteri.`);
+      else if (cls) add(`${bn}, bir ${cls} karakteri.`);
+      const abilities = [
+        ['gadget', 'gadget', (b.gadgets ?? []), m.gadgets ?? [], 'gadgets', 2],
+        ['star', 'yıldız gücü', (b.starPowers ?? []), m.starPowers ?? [], 'star-powers', 2],
+        ['hyper', 'hypercharge', (b.hyperCharges ?? []), m.hyperCharges ?? m.hypercharges ?? [], 'hypercharges', 1],
+      ];
+      for (const [key, label, official, extra, folder, max] of abilities) {
+        for (const a of official.slice(0, max)) {
+          const e = extra.find((x) => x.id === a.id) ?? extra.find((x) => String(x.name).toLowerCase() === String(a.name).toLowerCase()) ?? {};
+          const desc = strip(e.description).slice(0, 300);
+          const name = titleCase(a.name);
+          const f = {
+            id: `f${facts.length + 1}`,
+            text: `${bn} karakterinin ${label}: ${name}.${desc ? ` (İngilizce açıklaması: ${desc}) Bunu kısa ve sade Türkçeyle anlat; açıklamadaki sayıları söyleme.` : ''}`,
+            numbers: [],
+          };
+          const img = await grabImage([e.imageUrl, `${CDN}/${folder}/${a.id}.png`], `img/ab-${a.id}.png`);
+          if (img) f.image = img;
+          facts.push(f);
+        }
+      }
+      if (facts.length < 4) { console.log(`${bn}: yetenek verisi yetersiz (${facts.length})`); continue; }
+      return {
+        facts,
+        data: {players: [], bestBrawler: {name: bn, trophies: 0, id: b.id}},
+        titleNames: [bn],
+        angle: `${bn} karakter tanıtımı. Karakterin sınıfını (varsa), gadget'larını, yıldız güçlerini ve hypercharge'ını tanıt; her sahnede bir yeteneği ne işe yaradığıyla kısaca anlat. Sıralama, kupa veya oyuncu bilgisi VERME. Sayı kullanma. Yetenek adlarını gerçeklerde yazdığı gibi söyle. Son sahne: "Sence ${bn}'in en iyi yeteneği hangisi?"`,
+        usedKeys: [`intro:${b.id}`],
+      };
+    } catch (e) {
+      console.log(`Karakter ${b.name} atlandi:`, e.message);
+    }
   }
   throw new Error('Tanitim icin uygun karakter bulunamadi');
 }
