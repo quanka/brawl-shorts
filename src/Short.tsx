@@ -149,7 +149,7 @@ export const Short: React.FC<Timeline> = (tl) => {
       })}
 
       <Audio
-        src={staticFile('music/bgm.wav')}
+        src={staticFile('music/bgm_long.mp3')}
         loop
         volume={(f) => 0.6 * interpolate(f, [durationInFrames - 20, durationInFrames], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})}
       />

@@ -53,7 +53,7 @@ export function validateScript(script, facts) {
   });
   const vis = scenes.map((x) => x.visual).filter((v) => v !== 'change_card');
   // Tekrarlanan visual hata degil: make-script bunlari otomatik onarir (repairVisuals).
-  if (words < 20 || words > 46) errors.push(`toplam anlatim ${words} kelime; 20-46 arasi olmali (hedef 26-38)`);
+  if (words < 20 || words > 52) errors.push(`toplam anlatim ${words} kelime; 20-52 arasi olmali (hedef 26-38)`);
   return errors;
 }
 
