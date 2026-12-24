@@ -337,6 +337,7 @@ export async function collectBrawlerIntro() {
             id: `f${facts.length + 1}`,
             text: `${bn} karakterinin ${label}: ${name}. İngilizce açıklaması: "${desc}". KURAL: Bu yeteneği Türkçe oyun terimleriyle (aksesuar, yıldız gücü, hiper şarj) ve yetenek adını doğal Türkçeye çevirerek anlat; ne işe yaradığını açıkça söyle. Açıklamadaki 'x' ve sayısal değerleri söyleme.`,
             numbers: [],
+            caption: key === 'gadget' ? 'AKSESUAR' : key === 'star' ? 'YILDIZ GÜCÜ' : 'HİPER ŞARJ',
           };
           const img = await grabImage([e.imageUrl, `${CDN}/${folder}/borderless/${a.id}.png`, `${CDN}/${folder}/${a.id}.png`], `img/ab-${a.id}.png`);
           if (img) f.image = img;
@@ -348,7 +349,7 @@ export async function collectBrawlerIntro() {
         facts,
         data: {players: [], bestBrawler: {name: bn, trophies: 0, id: b.id}},
         titleNames: [bn],
-        angle: `${bn} karakter tanıtımı. Karakterin sınıfını (varsa), aksesuarlarını (gadget), yıldız güçlerini ve varsa hiper şarjını tanıt. Her sahnede TEK bir yeteneği anlat: adı (Türkçeleştirilmiş) ve NE İŞE YARADIĞI. Sadece isim söylemek YASAK, mutlaka işlevini açıkla. 'Gadget' yerine 'aksesuar' de. Sıralama, kupa veya oyuncu bilgisi VERME. Sayı kullanma. Yetenek adlarını gerçeklerde yazdığı gibi söyle. Son sahne: "Sence ${bn}'in en iyi yeteneği hangisi?"`,
+        angle: `${bn} karakter tanıtımı. Karakterin aksesuarlarını (gadget), yıldız güçlerini ve varsa hiper şarjını tanıt. Her yetenek için ayrı sahne: yeteneğin adı (Türkçeleştirilmiş) ve NE İŞE YARADIĞI, izleyiciye hitap eden canlı bir dille ("... ile düşmanları şaşırtırsın", "... ile takımını gizlersin" gibi nasıl kullanılacağını göster). Sadece isim söylemek YASAK. 'Gadget' yerine 'aksesuar' de. Sayı kullanma, sıralama/kupa/oyuncu bilgisi verme. Sonlara doğru bir sahnede yetenekleri bir cümlede birleştirerek kombo gibi özetle ("... ile ..., ... ile ..."). Son sahne izleyiciye soru: "Sen hangi aksesuarı kullanıyorsun?" ya da "Sen hangi yıldız gücünü seçiyorsun?".`,
         usedKeys: [`intro:${b.id}`],
       };
     } catch (e) {

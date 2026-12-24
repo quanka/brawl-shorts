@@ -460,6 +460,9 @@ const RewardImage: React.FC<P> = ({sc, glow}) => {
   const src = seq ? '' : staticFile(sc.image as string);
   return (
     <Center gap={30}>
+      {sc.caption ? (
+        <div style={{fontFamily, fontSize: 64, color: INK, background: '#ffd21f', padding: '6px 44px', borderRadius: 40, border: `8px solid ${INK}`, transform: `scale(${pop}) rotate(-3deg)`, boxShadow: '0 8px 0 rgba(0,0,0,0.35)'}}>{sc.caption}</div>
+      ) : null}
       <div style={{position: 'relative', transform: `translateY(${float}px) rotate(${tilt}deg) scale(${pop})`}}>
         {seq ? (
           <Img
