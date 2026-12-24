@@ -1,5 +1,5 @@
 name: VIDEO URET
-run-name: Video uret - no ${{ github.run_number }}
+run-name: Video uret - no ${{ github.run_number }} - ${{ inputs.content_type }}
 on:
   workflow_dispatch:
     inputs:

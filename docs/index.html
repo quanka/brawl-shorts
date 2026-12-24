@@ -98,6 +98,31 @@ nav button.on{color:var(--y);box-shadow:inset 0 3px 0 var(--y);background:#ffce1
 .tile{border-radius:16px;border-width:2px}
 .badge.run{color:var(--y);border-color:#a35a00;background:#ffce1f1a}
 input:focus,select:focus{border-color:var(--y);box-shadow:0 0 0 3px #ffce1f33}
+
+/* --- animasyonlar --- */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 0 0 #ffce1f55}50%{box-shadow:0 0 0 8px #ffce1f00}}
+@keyframes popIn{0%{transform:scale(.92);opacity:0}100%{transform:none;opacity:1}}
+main>*{animation:fadeUp .35s ease both}
+main>*:nth-child(2){animation-delay:.06s}main>*:nth-child(3){animation-delay:.12s}
+.tile,.idea,.item{animation:popIn .3s ease both}
+.tile:nth-child(2),.idea:nth-child(2){animation-delay:.04s}.tile:nth-child(3){animation-delay:.08s}.tile:nth-child(4){animation-delay:.12s}
+.tile:nth-child(5){animation-delay:.16s}.tile:nth-child(6){animation-delay:.2s}.tile:hover,.idea:hover{transform:translateY(-3px)}
+.tile,.idea{transition:transform .15s,box-shadow .15s}
+#ov{animation:fadeIn .2s ease}#ov .box{animation:fadeUp .3s ease}
+.tile.making{border-color:var(--y);animation:popIn .3s ease both,pulseGlow 2s infinite}
+.tile.making .th{aspect-ratio:9/16;display:grid;place-items:center;background:linear-gradient(160deg,#2b1259,#14101f)}
+.spin{width:54px;height:54px;border-radius:50%;border:6px solid #ffffff22;border-top-color:var(--y);animation:spin .9s linear infinite}
+.pbar{height:12px;border-radius:8px;background:#ffffff18;overflow:hidden;margin:8px 0}
+.pbar i{display:block;height:100%;border-radius:8px;width:0;transition:width .8s ease;background:linear-gradient(90deg,#ffce1f,#ff9f1c,#ffce1f);background-size:200% 100%;animation:shimmer 2.2s linear infinite}
+.mk-pct{font-size:44px;font-weight:900;color:var(--y);text-align:center;line-height:1}
+.mk-step{display:flex;gap:10px;align-items:center;padding:7px 4px;font-size:14px;border-bottom:1px solid var(--line)}
+.mk-step.done{color:var(--muted)}.mk-step.cur{color:#fff;font-weight:900}
+.mk-step .d{width:22px;text-align:center}.mk-step.cur .d{display:inline-block;animation:spin 1.2s linear infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (min-width:700px){
   html,body{font-size:17px}
   main{max-width:1100px;padding:20px}
@@ -322,6 +347,78 @@ async function refreshRuns() {
   clearTimeout(state.timer);
   state.timer = setTimeout(refreshRuns, active ? 10000 : 30000);
 }
+
+// ---------- ÜRETİLEN VİDEO İLERLEMESİ ----------
+const STEPS = [
+  [/^Set up job|^Run actions\//, 2, 'Hazırlık'],
+  [/ffmpeg ve edge-tts/, 30, 'Araçlar kuruluyor'],
+  [/Mantik testleri/, 2, 'Kontroller'],
+  [/Senaryo \+ seslendirme/, 150, 'Senaryo yazılıyor ve seslendiriliyor'],
+  [/Oyun gorsellerini/, 10, 'Oyun görselleri indiriliyor'],
+  [/Node paketlerini/, 20, 'Paketler kuruluyor'],
+  [/Tip kontrolu|Ses efektleri|Sesleri video/, 3, 'Video hazırlanıyor'],
+  [/Videoyu render/, 130, 'Video çiziliyor'],
+  [/Yayin bilgisi|Panel kutuphanesine|YouTube a yukle|Anlatilan icerigi|Kutuphane durumunu/, 4, 'Panele ekleniyor'],
+];
+function stepInfo(n) { const f = STEPS.find(s => s[0].test(n)); return f ? [f[1], f[2]] : [1, n]; }
+function calcProgress(run, steps) {
+  const main = steps.filter(s => !/^(Post |Complete job|Bildirim|Run actions\/upload)/.test(s.name));
+  let total = 0, done = 0, cur = null; const list = [];
+  main.forEach(s => {
+    const [w, label] = stepInfo(s.name); total += w;
+    if (s.status === 'completed') { done += w; list.push({label, st: 'done'}); }
+    else if (s.status === 'in_progress') { const el = (Date.now() - new Date(s.started_at)) / 1000; done += w * Math.min(.95, el / w); cur = {label, w, el}; list.push({label, st: 'cur'}); }
+    else list.push({label, st: 'wait'});
+  });
+  // ayni etiketli adimlari birlestir
+  const merged = []; list.forEach(x => { const l = merged[merged.length - 1]; if (l && l.label === x.label) { if (x.st === 'cur' || (x.st === 'wait' && l.st === 'done')) l.st = x.st === 'cur' ? 'cur' : l.st; } else merged.push({...x}); });
+  const pct = !total ? 0 : Math.min(99, Math.round(100 * done / total));
+  const left = total ? Math.max(1, Math.round((total - done) / 60 * 10) / 10) : null;
+  const parts = (run.display_title || '').split(' - ');
+  const type = parts.length >= 3 ? parts[2].trim() : '';
+  return {run, pct, cur, merged, left, queued: run.status === 'queued', type, label: cur ? cur.label : (run.status === 'queued' ? 'Sırada bekliyor' : 'Başlıyor')};
+}
+async function fetchMaking() {
+  const r = await gh('/actions/workflows/pipeline.yml/runs?per_page=8');
+  const act = r.workflow_runs.filter(x => x.status !== 'completed');
+  return Promise.all(act.map(async run => {
+    let steps = []; try { steps = ((await gh('/actions/runs/' + run.id + '/jobs')).jobs[0] || {}).steps || []; } catch (e) {}
+    return calcProgress(run, steps);
+  }));
+}
+function makingTitle(m) { return m.type && m.type !== 'auto' ? (TYPE_TR[m.type] || m.type) : 'Video'; }
+function makingTile(m) {
+  return h('div', {class: 'tile making', onclick: () => openMaking(m.run.id)},
+    h('div', {class: 'th'}, h('div', {style: 'text-align:center'}, h('div', {class: 'spin', style: 'margin:0 auto 14px'}), h('div', {class: 'mk-pct'}, m.pct + '%'))),
+    h('span', {class: 'badge run'}, 'Üretiliyor'),
+    h('div', {class: 'cap'}, h('b', {}, makingTitle(m)), h('span', {}, m.label)));
+}
+function makingBody(m) {
+  return [
+    h('h2', {style: 'color:var(--y);font-size:18px'}, '🎬 ' + makingTitle(m) + ' üretiliyor'),
+    h('div', {class: 'mk-pct'}, m.pct + '%'),
+    h('div', {class: 'pbar'}, h('i', {style: 'width:' + m.pct + '%'})),
+    h('p', {class: 'muted', style: 'text-align:center'}, m.label + (m.left ? ' • yaklaşık ' + m.left + ' dk kaldı' : '')),
+    h('div', {style: 'margin-top:8px'}, ...m.merged.map(s => h('div', {class: 'mk-step ' + s.st}, h('span', {class: 'd'}, s.st === 'done' ? '✅' : s.st === 'cur' ? '⏳' : '▫️'), s.label))),
+    h('a', {class: 'btnlink', style: 'margin-top:12px', href: m.run.html_url, target: '_blank', rel: 'noopener'}, 'GitHub\'da aç'),
+  ];
+}
+function openMaking(id) { state.makingId = id; const m = (state.making || []).find(x => x.run.id === id); if (!m) return; openOv(h('div', {id: 'mkbody'}, ...makingBody(m))); }
+async function pollMaking() {
+  if (state.tab !== 'gecmis') return;
+  let list = [];
+  try { list = await fetchMaking(); } catch (e) { list = state.making || []; }
+  const was = (state.making || []).length;
+  state.making = list;
+  const box = document.getElementById('makebox');
+  if (!box) return;
+  box.replaceChildren(...list.map(makingTile));
+  const body = document.getElementById('mkbody');
+  if (body) { const m = list.find(x => x.run.id === state.makingId); if (m) body.replaceChildren(...makingBody(m)); else { closeOv(); } }
+  if (was && !list.length) { toast('Video hazır! Listeye ekleniyor…'); renderGecmis(); return; }
+  clearTimeout(state.timer);
+  state.timer = setTimeout(pollMaking, list.length ? 7000 : 20000);
+}
 // ---------- VİDEOLAR (kütüphane) ----------
 const safeTag = t => /^(onizleme|video-\d+)$/.test(t);
 function closeOv() { const o = document.getElementById('ov'); if (o) o.remove(); }
@@ -336,6 +433,7 @@ function assetUrl(rel) {
 }
 function parseBody(rel) { try { return JSON.parse(rel.body || '{}'); } catch (e) { return {}; } }
 async function renderGecmis() {
+  const makeBox = h('div', {id: 'makebox', style: 'display:contents'});
   const draftBox = h('div', {class: 'grid'}, h('p', {class: 'muted'}, 'Yükleniyor…'));
   const pubBox = h('div', {class: 'grid'}, h('p', {class: 'muted'}, 'Yükleniyor…'));
   app.replaceChildren(
@@ -349,8 +447,10 @@ async function renderGecmis() {
   if (rels.error) draftBox.replaceChildren(h('p', {class: 'muted'}, 'Alınamadı: ' + rels.error.message));
   else {
     const drafts = rels.filter(r => safeTag(r.tag_name) && parseBody(r).status !== 'published');
-    draftBox.replaceChildren(...(drafts.length ? drafts.map(r => draftTile(r)) : [h('p', {class: 'muted', style: 'grid-column:1/-1'}, 'Bekleyen video yok. Üret sekmesinden yeni video üret.')]));
+    draftBox.replaceChildren(makeBox, ...(drafts.length ? drafts.map(r => draftTile(r)) : [h('p', {class: 'muted', style: 'grid-column:1/-1'}, 'Bekleyen video yok. Üret sekmesinden yeni video üret.')]));
   }
+  if (rels.error) draftBox.prepend(makeBox);
+  state.making = []; pollMaking();
   // yayınlananlar
   if (pubs.error) pubBox.replaceChildren(h('p', {class: 'muted'}, 'Alınamadı: ' + pubs.error.message));
   else pubBox.replaceChildren(...(pubs.length ? pubs.map(v => pubTile(v)) : [h('p', {class: 'muted', style: 'grid-column:1/-1'}, 'Henüz yayınlanan video yok.')]));
