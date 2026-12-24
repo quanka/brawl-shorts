@@ -57,6 +57,7 @@ def build_timeline(scenes, durations, words_per_scene, gap=GAP):
             **({"brawler": sc["brawler"]} if sc.get("brawler") else {}),
             **({"image": sc["image"]} if sc.get("image") else {}),
             **({"caption": sc["caption"]} if sc.get("caption") else {}),
+            **({"icon": sc["icon"]} if sc.get("icon") else {}),
         })
         t += d + gap
     return out, round(t - gap, 3)

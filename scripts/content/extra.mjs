@@ -2,7 +2,7 @@
 import {brawlGet} from '../lib/brawl.mjs';
 import {spokenName, titleCase, formatTR} from '../lib/facts.mjs';
 import {usedSet, isoWeek} from '../lib/used.mjs';
-import {existsSync} from 'node:fs';
+import {existsSync, readdirSync} from 'node:fs';
 import {mkdir, writeFile} from 'node:fs/promises';
 
 // Ad icinde rakam / YT-YouTube gibi seslendirmeyi bozan parcalari at.
@@ -306,7 +306,8 @@ async function grabImage(urls, dest) {
 export async function collectBrawlerIntro() {
   const brawlers = (await brawlGet('/brawlers')).items ?? [];
   const used = usedSet();
-  const pool = brawlers.filter((b) => !used.has(`intro:${b.id}`)).sort(() => Math.random() - 0.5);
+  const hasClip = (b) => existsSync('public/clips') && readdirSync('public/clips').some((d) => d.startsWith(`${titleCase(b.name).toLowerCase().replace(/[^a-z0-9]+/g, '-')}-`));
+  const pool = brawlers.filter((b) => !used.has(`intro:${b.id}`)).sort(() => Math.random() - 0.5).sort((x, y) => Number(hasClip(y)) - Number(hasClip(x)));
   let meta = [];
   try {
     const r = await fetch('https://api.brawlapi.com/v1/brawlers');
@@ -341,6 +342,13 @@ export async function collectBrawlerIntro() {
           };
           const img = await grabImage([e.imageUrl, `${CDN}/${folder}/borderless/${a.id}.png`, `${CDN}/${folder}/${a.id}.png`], `img/ab-${a.id}.png`);
           if (img) f.image = img;
+          // Kullanicinin oyun ici klibi varsa ikonun yerine klip oynatilir (ikon kosede rozet)
+          const slug = (t) => String(t).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+          const clipDir = `clips/${slug(bn)}-${slug(a.name)}`;
+          if (existsSync(`public/${clipDir}`)) {
+            const n = readdirSync(`public/${clipDir}`).filter((x) => x.endsWith('.jpg')).length;
+            if (n > 10) { f.icon = img ?? undefined; f.image = `seq:${clipDir}:${n}`; console.log(`Klip bulundu: ${clipDir} (${n} kare)`); }
+          }
           facts.push(f);
         }
       }

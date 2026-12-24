@@ -16,6 +16,7 @@ export type SceneData = {
   words: Word[];
   brawler?: string;
   caption?: string;
+  icon?: string;
   image?: string; // public/ altindaki odul gorseli (sohret karti/ikon/pin)
   change?: {brawler: string; label: string; from: string | null; to: string | null; value: string | null; direction: 'up' | 'down'; section: 'buff' | 'nerf' | 'change' | null};
 };

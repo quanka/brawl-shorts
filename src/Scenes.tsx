@@ -469,6 +469,12 @@ const RewardImage: React.FC<P> = ({sc, glow}) => {
             src={staticFile(`${seq.dir}/${String((Math.floor(frame / 2) % seq.count) + 1).padStart(3, '0')}.jpg`)}
             style={{width: 720, height: 'auto', display: 'block', borderRadius: 44, border: `10px solid ${INK}`, boxShadow: '0 16px 0 rgba(0,0,0,0.35)'}}
           />
+        ) : null}
+        {seq && sc.icon ? (
+          <Img src={staticFile(sc.icon)} style={{position: 'absolute', left: -50, top: -70, width: 230, height: 230, objectFit: 'contain', filter: 'drop-shadow(0 8px 0 rgba(0,0,0,0.4))', transform: `scale(${1 + 0.06 * Math.sin(frame / 6)})`}} />
+        ) : null}
+        {seq ? (
+          <div />
         ) : (
           <Img src={src} style={{maxWidth: 760, maxHeight: 760, width: 'auto', height: 'auto', display: 'block', filter: `drop-shadow(0 14px 0 rgba(0,0,0,0.35)) drop-shadow(0 0 ${40 * glow}px rgba(255,210,31,0.8))`}} />
         )}
