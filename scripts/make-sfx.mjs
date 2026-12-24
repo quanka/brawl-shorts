@@ -1,5 +1,6 @@
 // Ses efektleri ve yer tutucu muzik: kodla uretilir (telif sorunu yok).
 import {mkdir, writeFile} from 'node:fs/promises';
+import {execFileSync} from 'node:child_process';
 
 const SR = 44100;
 let seed = 12345;
@@ -140,4 +141,8 @@ await writeFile('public/sfx/whoosh.wav', wav(whoosh()));
 await writeFile('public/sfx/impact.wav', wav(impact()));
 await writeFile('public/sfx/tick.wav', wav(tick()));
 await writeFile('public/music/bgm.wav', wav(bgm()));
+// Dongu noktasinda tik sesi olmasin: 3 kopyayi yumusak gecisle birlestir (~68 sn)
+const b = 'public/music/bgm.wav';
+execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', b, '-i', b, '-i', b, '-filter_complex',
+  '[0][1]acrossfade=d=2:c1=tri:c2=tri[a];[a][2]acrossfade=d=2:c1=tri:c2=tri', '-b:a', '160k', 'public/music/bgm_long.mp3']);
 console.log('SFX ve muzik uretildi.');
