@@ -123,5 +123,10 @@
   "key": "records:4:2026-12",
   "type": "record_levels",
   "date": "2026-12-24"
+ },
+ {
+  "key": "prestige:16000046:2026-W52",
+  "type": "brawler_prestige",
+  "date": "2026-12-24"
  }
 ]
