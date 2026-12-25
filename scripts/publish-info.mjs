@@ -24,7 +24,11 @@ const TYPE_TR = {
 };
 const TAGS = ' #brawlstars #brawlstarsturkiye #Shorts';
 const title = `${String(sc.script.title).replace(/#\S+/g, '').trim().slice(0, 100 - TAGS.length)}${TAGS}`;
+const cleanTitle = String(sc.script.title).replace(/#\S+/g, '').trim();
+const typeLabel = TYPE_TR[sc.content_type] ?? '';
 const lines = [
+  `${cleanTitle} | Brawl Stars ${typeLabel}`.trim(),
+  '',
   sc.script.scenes.map((s) => s.narration).join(' '),
   '',
   sc.content_type === 'shorts_idea' ? `Not: Bu video resmi bir haber değil, topluluğun YouTube Shorts'ta konuştuğu bir gündem konusudur. ${sc.source.title}` : sc.source ? `Kaynak: ${sc.source.title} - ${sc.source.url}` : 'Kaynak: Resmi Brawl Stars API',
@@ -33,9 +37,12 @@ const lines = [
   '',
   '#BrawlStars #BrawlStarsTürkiye #Shorts #BrawlStarsHaber',
 ];
+const names = (cleanTitle.match(/[A-ZÇĞİÖŞÜ][\wçğıöşüÇĞİÖŞÜ'’]{2,}/g) ?? []).slice(0, 3).map((n) => `brawl stars ${n.replace(/['’].*$/, '')}`);
+let tags = [...new Set([cleanTitle.slice(0, 60), ...(typeLabel ? [`brawl stars ${typeLabel.toLowerCase()}`] : []), ...names, 'brawl stars', 'brawlstars', 'brawl stars türkçe', 'brawl stars shorts', 'brawl stars güncel', 'shorts'])];
+while (tags.join(',').length > 450) tags.pop();
 const info = `BAŞLIK:\n${title}\n\nAÇIKLAMA:\n${lines.join('\n')}\n`;
 await writeFile('out/yayin_bilgisi.txt', info);
-await writeFile('out/yayin.json', JSON.stringify({title, description: lines.join('\n'), tags: ['brawl stars', 'brawlstars', 'brawl stars türkçe', 'brawl stars haber', 'shorts']}, null, 1));
+await writeFile('out/yayin.json', JSON.stringify({title, description: lines.join('\n'), tags}, null, 1));
 
 const md = [
   '# Video hazır',
