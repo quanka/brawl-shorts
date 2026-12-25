@@ -133,5 +133,10 @@
   "key": "leader:16000060:2026-W52",
   "type": "brawler_leader",
   "date": "2026-12-25"
+ },
+ {
+  "key": "ptb:#8LQCUYPYL:2026-W52",
+  "type": "player_top_brawlers",
+  "date": "2026-12-25"
  }
 ]
