@@ -128,5 +128,10 @@
   "key": "prestige:16000046:2026-W52",
   "type": "brawler_prestige",
   "date": "2026-12-24"
+ },
+ {
+  "key": "leader:16000060:2026-W52",
+  "type": "brawler_leader",
+  "date": "2026-12-25"
  }
 ]
