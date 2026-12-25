@@ -1,0 +1,43 @@
+name: KANAL ANALIZ
+run-name: Kanal analizi
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  a:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Istatistikler
+        env:
+          CID: ${{ secrets.YT_CLIENT_ID }}
+          CS: ${{ secrets.YT_CLIENT_SECRET }}
+          RT: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.parse
+          def post(url, data):
+              r = urllib.request.urlopen(urllib.request.Request(url, urllib.parse.urlencode(data).encode()))
+              return json.load(r)
+          def get(url, tok):
+              try:
+                  r = urllib.request.urlopen(urllib.request.Request(url, headers={'Authorization': 'Bearer ' + tok}))
+                  return json.load(r)
+              except Exception as e:
+                  return {'hata': str(e), 'govde': getattr(e, 'read', lambda: b'')().decode()[:300]}
+          t = post('https://oauth2.googleapis.com/token', {'client_id': os.environ['CID'], 'client_secret': os.environ['CS'], 'refresh_token': os.environ['RT'], 'grant_type': 'refresh_token'})
+          tok = t['access_token']; print('kapsam:', t.get('scope'))
+          ids = [v['id'] for v in json.load(open('data/yuklenenler.json')) if v.get('id')]
+          r = get('https://www.googleapis.com/youtube/v3/videos?part=statistics,snippet,status,contentDetails&id=' + ','.join(ids), tok)
+          if 'hata' in r: print(r)
+          for it in r.get('items', []):
+              s = it['statistics']
+              print(it['id'], '| izlenme', s.get('viewCount'), '| begeni', s.get('likeCount'), '| yorum', s.get('commentCount'), '|', it['snippet']['title'][:50], '| kategori', it['snippet'].get('categoryId'), '| sure', it['contentDetails']['duration'], '| cocuk', it['status'].get('madeForKids'), '| gizlilik', it['status']['privacyStatus'])
+          c = get('https://www.googleapis.com/youtube/v3/channels?part=statistics,snippet,brandingSettings&mine=true', tok)
+          print(json.dumps(c, ensure_ascii=False)[:1500])
+          a = get('https://youtubeanalytics.googleapis.com/v2/reports?ids=channel==MINE&startDate=2026-12-18&endDate=2026-12-25&metrics=views,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,subscribersGained&dimensions=video&sort=-views&maxResults=15', tok)
+          print(json.dumps(a, ensure_ascii=False)[:2500])
+          a2 = get('https://youtubeanalytics.googleapis.com/v2/reports?ids=channel==MINE&startDate=2026-12-18&endDate=2026-12-25&metrics=views&dimensions=insightTrafficSourceType&sort=-views', tok)
+          print(json.dumps(a2, ensure_ascii=False)[:1500])
+          PY
