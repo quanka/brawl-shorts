@@ -17,19 +17,21 @@ jobs:
           def page(u):
               try: return urllib.request.urlopen(urllib.request.Request(u, headers=H), timeout=25).read().decode('utf8', 'ignore')
               except Exception as e: return 'HATA ' + str(e)
-          ch = None
+          import time
+          ch = 'UCvDYTPFB_tOZh6_a79BXUOw'
+          s = page('https://www.youtube.com/channel/' + ch + '/shorts')
+          print('SHORTS-HAM-UZUNLUK', len(s))
+          for m in re.finditer(r'shortsLockupViewModel.{0,1500}?"videoId":"([\w-]{11})"', s, re.S):
+              seg = m.group(0)
+              acc = re.search(r'"accessibilityText":"([^"]+)"', seg)
+              print('SHORT', m.group(1), '|', acc.group(1)[:140] if acc else '')
           for v in json.load(open('data/yuklenenler.json')):
               if not v.get('id') or v.get('privacy') != 'public': continue
-              t = page('https://www.youtube.com/watch?v=' + v['id'])
+              for k in range(3):
+                  t = page('https://www.youtube.com/watch?v=' + v['id'])
+                  if '"viewCount"' in t: break
+                  time.sleep(4)
               g = lambda p: (re.search(p, t) or [None, None])[1]
-              ch = ch or g(r'"channelId":"(UC[\w-]+)"')
-              print(v['id'], v.get('type'), '| izlenme', g(r'"viewCount":"(\d+)"'), '| yayin', g(r'"publishDate":"([^"]+)"'), '| yorum-sayisi', g(r'"commentCount":"?(\d+)'), '| uzunluk-sn', g(r'"lengthSeconds":"(\d+)"'), '| etiket-sayisi', len(re.findall(r'"keywords":\[([^\]]*)\]', t) and re.findall(r'"keywords":\[([^\]]*)\]', t)[0].split(',')) if 'keywords' in t else '', '| kids', g(r'"isFamilySafe":(\w+)'), t[:40].replace('\n', ' ') if t.startswith('HATA') else '')
-          print('kanal', ch)
-          if ch:
-              c = page('https://www.youtube.com/channel/' + ch)
-              print('abone:', re.findall(r'([\d.,]+\s*(?:B|M|bin|milyon)?\s*abone)', c)[:3], '| videolar:', re.findall(r'(\d+\s*video)', c)[:3])
-              print('kanal-aciklama:', (re.search(r'"description":"([^"]{0,300})', c) or [None, None])[1])
-              s = page('https://www.youtube.com/channel/' + ch + '/shorts')
-              print('shorts sekmesi video sayisi:', len(set(re.findall(r'"videoId":"([\w-]{11})"', s))))
-              print('shorts izlenme metinleri:', re.findall(r'"accessibilityText":"([^"]{0,120}izlenme[^"]{0,20})"', s)[:20])
+              print('VIDEO', v['id'], v.get('type'), '| izlenme', g(r'"viewCount":"(\d+)"'), '| yayin', g(r'"publishDate":"([^"]+)"'), '| sn', g(r'"lengthSeconds":"(\d+)"'), '| kategori', g(r'"category":"([^"]+)"'), '| baslik-ham', g(r'"title":"([^"]{0,90})'))
+              time.sleep(2)
           PY
