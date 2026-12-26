@@ -148,5 +148,10 @@
   "key": "fame:2:2026-12",
   "type": "fame_levels",
   "date": "2026-12-26"
+ },
+ {
+  "key": "custom:brawl-pass-assemble-2026-12-26",
+  "type": "custom",
+  "date": "2026-12-26"
  }
 ]
