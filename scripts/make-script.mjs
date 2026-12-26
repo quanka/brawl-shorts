@@ -16,7 +16,7 @@ DOĞRULANMIŞ GERÇEKLER (tek bilgi kaynağın bu liste):
 ${factLines}
 
 KURALLAR:
-- HOOK (kanca): videonun en başında söylenecek, en fazla 12 kelimelik, merak uyandıran TEK cümle. En çarpıcı gerçeğe dayansın (örn. 'Bu adam Shelly ile 5000 kupa kastı!' gibi, ama yalnızca gerçeklerde varsa). on_screen_text en fazla 4 kelime. Hook'tan sonra otomatik olarak 'abone ol ve beğen' cümlesi eklenecek; sen yazma. scenes bölümü hook'u tekrar ETMESİN, konuyu açıp anlatsın.
+- HOOK (kanca): videonun en başında söylenecek, en fazla 12 kelimelik, merak uyandıran TEK cümle. En çarpıcı gerçeğe dayansın (örn. 'Bu adam Shelly ile 5000 kupa kastı!' gibi, ama yalnızca gerçeklerde varsa). on_screen_text en fazla 4 kelime. Videonun sonuna otomatik olarak 'abone ol' cümlesi eklenecek; sen yazma. scenes bölümü hook'u tekrar ETMESİN, konuyu açıp anlatsın.
 - Gerçekler listesindeki HER bilgiyi söylemek zorunda değilsin: videonun ana konusuna hizmet etmeyen ayrıntıları (yan bilgiler, teknik detaylar) atla, yalnızca ana konuyu net anlat.
 - Sadece yukarıdaki gerçekleri kullan. Listede olmayan hiçbir bilgi, sayı, isim veya tahmin ekleme. Yorum yalnızca aşağıdaki commentary alanında olabilir.
 - COMMENTARY (benim yorumum): 8-16 kelimelik, 'Bence' ya da 'Bana göre' ile başlayan TEK cümle. Verilen gerçeklerin oyuncular için ne anlama geldiğini, sana göre neden önemli olduğunu söyle (örn. 'Bence bu değişiklik ...'). Kesin hüküm verme, rakam kullanma, listede olmayan isim ya da bilgi ekleme, gelecek hakkında kesin tahmin yapma. fact_ids'e yorumladığın gerçeklerin id'lerini yaz.
@@ -140,7 +140,7 @@ script.scenes.splice(script.scenes.length - 1, 0, {
   commentary: true,
 });
 
-// Acilis: once merak uyandiran kanca (hook), sonra abone ol/begen cagrisi, sonra asil haber.
+// Acilis: merak uyandiran kanca (hook), hemen ardindan asil icerik; abone ol cagrisi en sonda.
 const hookText = `${script.hook.narration} ${script.hook.on_screen_text}`;
 const hookBrawler = Object.keys(data?.brawlerIds ?? {}).find((n) => new RegExp(n, 'i').test(hookText));
 script.scenes.unshift(
@@ -152,14 +152,16 @@ script.scenes.unshift(
     fact_ids: script.hook.fact_ids,
     ...(hookBrawler ? {brawler: hookBrawler} : {}),
   },
-  {
-    narration: 'Sen kanala abone ol ve videoyu beğen, ben de hemen anlatayım!',
-    on_screen_text: 'ABONE OL',
-    visual: 'subscribe_cta',
-    effect: 'zoom',
-    fact_ids: [],
-  },
 );
+
+// Izleyici tutma verisi: 'abone ol' sahnesi basta olunca %30 izleyici kaciyordu -> en sona alindi
+script.scenes.push({
+  narration: 'Beğendiysen abone ol, yeni videoda görüşürüz!',
+  on_screen_text: 'ABONE OL',
+  visual: 'subscribe_cta',
+  effect: 'zoom',
+  fact_ids: [],
+});
 
 await mkdir('out', {recursive: true});
 await writeFile(
