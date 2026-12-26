@@ -64,7 +64,12 @@ const Scene: React.FC<{sc: SceneData; dur: number; data: Timeline['data']}> = ({
     <AbsoluteFill>
       <AbsoluteFill style={{transform: cam.transform}}>
         <Background hue={hue} />
-        <SceneContent sc={sc} data={data} glow={cam.glow} hue={hue} />
+        {sc.index === 0 ? (
+          // Ilk kare bos olmasin: giris animasyonlari 0. karede zaten bitmek uzere olsun
+          <Sequence from={-14} layout="none"><SceneContent sc={sc} data={data} glow={cam.glow} hue={hue} /></Sequence>
+        ) : (
+          <SceneContent sc={sc} data={data} glow={cam.glow} hue={hue} />
+        )}
       </AbsoluteFill>
       {cam.flash > 0 ? <AbsoluteFill style={{background: '#fff', opacity: cam.flash}} /> : null}
     </AbsoluteFill>
