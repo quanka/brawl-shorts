@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, Easing, Img, interpolate, random, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
-import {loadFont} from '@remotion/google-fonts/LilitaOne';
+import {loadFont} from '@remotion/google-fonts/PaytoneOne';
 import type {Effect, SceneData, ShortData} from './types';
 
 const loaded = loadFont('normal', {weights: ['400'], subsets: ['latin', 'latin-ext']});
