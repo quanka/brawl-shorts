@@ -32,7 +32,7 @@ const IconImg: React.FC<{src: string | null; height: number; style?: React.CSSPr
 export type Beat = {from: number; to: number; main: boolean; words: string[]; i: number};
 
 // Hizli stil kapali: kullanici eski tarzi tercih etti. Tekrar denemek icin true yap.
-export const FAST_MODE = false;
+export const FAST_MODE = true;
 
 export function makeBeats(sc: SceneData, fps: number, dur: number): Beat[] {
   if (!FAST_MODE) return [{from: 0, to: dur, main: true, words: (sc.words ?? []).map((w) => w.text), i: 0}];
@@ -138,10 +138,16 @@ export const BeatCard: React.FC<{sc: SceneData; data: ShortData; beat: Beat; seq
   const {text, num, unit} = pickText(beat.words);
   const img = (sc.brawler ? data.brawlerImages?.[sc.brawler] : undefined) ?? data.bestBrawler?.image;
   const icon = pickIcon(beat.words);
-  let kind = seq % 5;
+  // Kart, SOYLENEN ile eslesmeli: gorsel yalnizca konusulan sey o ise gosterilir.
+  const joined = beat.words.join(' ');
+  const bn = (sc.brawler ?? data.bestBrawler?.name ?? '').toLocaleLowerCase('tr').split(' ')[0];
+  const namesBrawler = !!bn && joined.toLocaleLowerCase('tr').includes(bn.slice(0, Math.max(3, bn.length - 1)));
+  let kind = 5;
   if (num) kind = 3;
-  if (kind === 0 && !img) kind = 1;
-  if (kind === 1 && !icon && img) kind = 0;
+  else if (namesBrawler && img) kind = 0;
+  else if (icon) kind = 1;
+  else if (/(kilit|a[çc][ıi]l|k[ıi]l[ıi]tl)/i.test(joined)) kind = 4;
+  else if (/(ula[şs]|ba[şs]ar|tamam|bitir)/i.test(joined)) kind = 2;
   if (!text) return null;
   const rays = (
     <AbsoluteFill style={{opacity: 0.3, background: `repeating-conic-gradient(from ${frame * 2}deg at 50% 42%, hsla(${hue},100%,70%,0.9) 0deg 12deg, transparent 12deg 30deg)`}} />
@@ -170,7 +176,6 @@ export const BeatCard: React.FC<{sc: SceneData; data: ShortData; beat: Beat; seq
       </>
     );
   } else if (kind === 2) {
-    const slide2 = interpolate(frame, [6, 14], [1100, 0], {...CL, easing: Easing.out(Easing.cubic)});
     const slide1 = interpolate(frame, [0, 8], [-1100, 0], {...CL, easing: Easing.out(Easing.cubic)});
     const panel = (label: string, t: string, dx: number) => (
       <div style={{transform: `translateX(${dx}px)`, width: 900, background: 'linear-gradient(180deg,#43e06b,#1fa84a)', border: `9px solid ${INK}`, borderRadius: 26, padding: '12px 36px 18px', boxShadow: '0 12px 0 rgba(0,0,0,0.4)'}}>
@@ -184,8 +189,6 @@ export const BeatCard: React.FC<{sc: SceneData; data: ShortData; beat: Beat; seq
     body = (
       <Col gap={30}>
         {panel('GÖREV TAMAM', text, slide1)}
-        {panel('SIRADAKİ', up(sc.on_screen_text || text), slide2)}
-        <IconImg src={icon} height={330} style={{transform: `scale(${pop}) translateY(${bob}px)`}} />
       </Col>
     );
   } else if (kind === 3) {
@@ -206,7 +209,19 @@ export const BeatCard: React.FC<{sc: SceneData; data: ShortData; beat: Beat; seq
               <Txt text={rest} size={fit(rest, 120, 800)} />
             </div>
           ) : null}
-          <IconImg src={icon} height={300} style={{transform: `translateY(${bob}px)`}} />
+          {icon ? <IconImg src={icon} height={300} style={{transform: `translateY(${bob}px)`}} /> : null}
+        </Col>
+      </>
+    );
+  } else if (kind === 5) {
+    const s5 = interpolate(frame, [0, 7], [2.6, 1], {...CL, easing: Easing.out(Easing.back(1.5))});
+    body = (
+      <>
+        {rays}
+        <Col gap={30}>
+          <div style={{transform: `scale(${s5}) rotate(${seq % 2 ? -3 : 3}deg)`, background: seq % 2 ? '#e8202a' : 'transparent', border: seq % 2 ? `9px solid ${INK}` : 'none', borderRadius: 14, padding: '8px 46px', boxShadow: seq % 2 ? '0 12px 0 rgba(0,0,0,0.4)' : 'none'}}>
+            <Txt text={text} size={fit(text, 190, 880)} color={seq % 2 ? '#fff' : '#ffe14d'} glow="rgba(255,190,0,0.9)" />
+          </div>
         </Col>
       </>
     );
