@@ -1,6 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {ActionBadge, Background, Mascot, SceneContent, fontFamily, useCamera} from './Scenes';
+import {BeatCard, makeBeats} from './Beats';
 import type {SceneData, Timeline, Word} from './types';
 
 const HUES = [265, 200, 335, 28, 150, 0];
@@ -57,9 +58,8 @@ const Subtitles: React.FC<{chunks: Chunk[]}> = ({chunks}) => {
 };
 
 // ---------- Sahne ----------
-const Scene: React.FC<{sc: SceneData; dur: number; data: Timeline['data']}> = ({sc, dur, data}) => {
+const MainPart: React.FC<{sc: SceneData; dur: number; data: Timeline['data']; hue: number}> = ({sc, dur, data, hue}) => {
   const cam = useCamera(sc.effect, dur);
-  const hue = HUES[sc.index % HUES.length];
   return (
     <AbsoluteFill>
       <AbsoluteFill style={{transform: cam.transform}}>
@@ -73,6 +73,30 @@ const Scene: React.FC<{sc: SceneData; dur: number; data: Timeline['data']}> = ({
       </AbsoluteFill>
       {data.bestBrawler?.image && !sc.image && sc.index > 0 && !['ranking_list', 'brawler_focus', 'player_card', 'comparison'].includes(sc.visual) ? <Mascot src={data.bestBrawler.image} /> : null}
       {cam.flash > 0 ? <AbsoluteFill style={{background: '#fff', opacity: cam.flash}} /> : null}
+    </AbsoluteFill>
+  );
+};
+
+const Scene: React.FC<{sc: SceneData; dur: number; data: Timeline['data']}> = ({sc, dur, data}) => {
+  const {fps} = useVideoConfig();
+  const beats = makeBeats(sc, fps, dur);
+  return (
+    <AbsoluteFill>
+      {beats.map((b, k) => {
+        const hue = HUES[(sc.index * 2 + k) % HUES.length];
+        return (
+          <Sequence key={k} from={b.from} durationInFrames={Math.max(1, b.to - b.from)}>
+            {b.main ? (
+              <MainPart sc={sc} dur={Math.max(1, b.to - b.from)} data={data} hue={hue} />
+            ) : (
+              <AbsoluteFill>
+                <Background hue={hue} />
+                <BeatCard sc={sc} data={data} beat={b} seq={sc.index * 3 + k} hue={hue} off={sc.index === 0 && k === 0 ? 10 : 0} />
+              </AbsoluteFill>
+            )}
+          </Sequence>
+        );
+      })}
     </AbsoluteFill>
   );
 };
@@ -138,6 +162,9 @@ export const Short: React.FC<Timeline> = (tl) => {
           <Sequence key={`a${i}`} from={from}>
             {sc.audio ? <Audio src={staticFile(sc.audio)} volume={1} /> : null}
             <Audio src={staticFile('sfx/whoosh.wav')} volume={0.2} />
+            {makeBeats(sc, fps, Math.max(1, Math.round((tl.scenes[i + 1] ? tl.scenes[i + 1].start * fps : durationInFrames) - from))).slice(1).map((b, k) => (
+              <Sequence key={`b${k}`} from={b.from}><Audio src={staticFile('sfx/tick.wav')} volume={0.25} /></Sequence>
+            ))}
             {impactVisuals.includes(sc.visual) ? (
               <Sequence from={5}>
                 <Audio src={staticFile('sfx/impact.wav')} volume={0.3} />
