@@ -143,5 +143,10 @@
   "key": "fame:7:2026-12",
   "type": "fame_levels",
   "date": "2026-12-25"
+ },
+ {
+  "key": "fame:2:2026-12",
+  "type": "fame_levels",
+  "date": "2026-12-26"
  }
 ]
