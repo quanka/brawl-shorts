@@ -31,7 +31,7 @@ def spread_words(text, duration):
     return res
 
 
-def build_timeline(scenes, durations, words_per_scene, gap=GAP):
+def build_timeline(scenes, durations, words_per_scene, gap=GAP, pauses=None):
     """Sahne sureleri + sahne ici kelime zamanlarindan global zaman cizelgesi."""
     t = 0.0
     out = []
@@ -53,6 +53,7 @@ def build_timeline(scenes, durations, words_per_scene, gap=GAP):
             "effect": sc["effect"],
             "fact_ids": sc["fact_ids"],
             "words": words,
+            "pauses": (pauses[i] if pauses else []),
             **({"change": sc["change"]} if sc.get("change") else {}),
             **({"brawler": sc["brawler"]} if sc.get("brawler") else {}),
             **({"image": sc["image"]} if sc.get("image") else {}),
@@ -308,7 +309,20 @@ async def main():
         words_all.append(words)
         src = "kelime zamani" if words else "YEDEK (harf orani)"
         print(f"sahne {i + 1}: {d:.2f} sn, {len(words)} kelime olcumu, {src}")
-    timeline, total = build_timeline(scenes, durations, words_all)
+    pauses = []
+    for i in range(len(scenes)):
+        try:
+            r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(AUDIO / f"scene{i + 1}.mp3"), "-af",
+                                "silencedetect=noise=-32dB:d=0.06", "-f", "null", "-"], capture_output=True, text=True)
+            ps = []
+            for end, dur in re.findall(r"silence_end: ([\d.]+) \| silence_duration: ([\d.]+)", r.stderr):
+                end, dur = float(end), float(dur)
+                if end - dur > 0.25 and end < durations[i] - 0.25:
+                    ps.append(round(end - dur / 2, 3))
+            pauses.append(ps)
+        except Exception:
+            pauses.append([])
+    timeline, total = build_timeline(scenes, durations, words_all, pauses=pauses)
     (OUT / "timeline.json").write_text(
         json.dumps({"voice": VOICE, "rate": RATE, "total_duration": total, "title": data["script"]["title"], "data": data.get("data", {}),
                     "scenes": timeline}, ensure_ascii=False, indent=2),

@@ -14,6 +14,7 @@ export type SceneData = {
   effect: Effect;
   fact_ids: string[];
   words: Word[];
+  pauses?: number[]; // sahne sesindeki konusma arasi duraklamalar (sahne basindan sn)
   brawler?: string;
   caption?: string;
   icon?: string;

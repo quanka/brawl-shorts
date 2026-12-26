@@ -3,7 +3,7 @@ import {AbsoluteFill, Easing, Img, interpolate, spring, staticFile, useCurrentFr
 import {fmt, fontFamily} from './Scenes';
 import type {SceneData, ShortData, Word} from './types';
 
-// "Hizli mod": anlatim her ~4 kelimede bir yeni gorsele kesilir (1.5 sn'lik hizli sahneler).
+// "Hizli mod": anlatim her ~6 kelimede bir yeni gorsele kesilir (1.5 sn'lik hizli sahneler).
 const INK = '#1a0d3a';
 const CL = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const up = (s: string) => s.toLocaleUpperCase('tr-TR');
@@ -17,7 +17,7 @@ export function makeBeats(sc: SceneData, fps: number, dur: number): Beat[] {
   const whole = !!sc.image || sc.visual === 'subscribe_cta' || ws.length < 3;
   if (whole) return [{from: 0, to: dur, main: !(ws.length < 3 && !sc.image && sc.visual !== 'subscribe_cta' && !DATA_VISUALS.includes(sc.visual)), words: ws.map((w) => w.text), i: 0}];
   const n = ws.length;
-  const nb = Math.max(1, Math.min(6, Math.round(n / 4)));
+  const nb = Math.max(1, Math.min(6, Math.round(n / 6)));
   const per = n / nb;
   const groups: Word[][] = [];
   for (let k = 0; k < nb; k++) {
@@ -27,8 +27,12 @@ export function makeBeats(sc: SceneData, fps: number, dur: number): Beat[] {
   const froms: number[] = [];
   const kept: Word[][] = [];
   groups.forEach((g, k) => {
-    const f = k === 0 ? 0 : Math.max(1, Math.round((g[0].start - sc.start - 0.04) * fps));
-    if (k === 0 || f >= froms[froms.length - 1] + 12) {
+    let t = g[0].start - sc.start;
+    // Tahmini siniri, sesteki en yakin gercek duraklamaya yapistir (ses-goruntu senkronu)
+    const near = (sc.pauses ?? []).filter((x) => Math.abs(x - t) < 0.7).sort((a, b) => Math.abs(a - t) - Math.abs(b - t))[0];
+    if (near !== undefined) t = near;
+    const f = k === 0 ? 0 : Math.max(1, Math.round(t * fps));
+    if (k === 0 || f >= froms[froms.length - 1] + 26) {
       froms.push(f);
       kept.push(g);
     } else {
