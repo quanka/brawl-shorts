@@ -8,7 +8,26 @@ const INK = '#1a0d3a';
 const CL = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const up = (s: string) => s.toLocaleUpperCase('tr-TR');
 const DATA_VISUALS = ['player_card', 'ranking_list', 'comparison', 'change_card', 'brawler_focus'];
-const ICONS = ['icons/trophy.png', 'icons/coins.png', 'icons/gem.png', 'icons/powerpoints.png'];
+// Konuya uygun simge: kelimeye gore (kupa->kupa, altin->altin ...). Eslesme yoksa yildiz.
+const ICON_RULES: [RegExp, string][] = [
+  [/(kupa|trophy)/i, 'icons/trophy.png'],
+  [/(alt[ıi]n|coin|jeton)/i, 'icons/coins.png'],
+  [/(elmas|gem)/i, 'icons/gem.png'],
+  [/(g[üu]ç puan|g[üu]ç|powerpoint)/i, 'icons/powerpoints.png'],
+  [/(kredi)/i, 'icons/credits.png'],
+];
+const pickIcon = (words: string[]): string | null => {
+  const t = words.join(' ');
+  for (const [re, src] of ICON_RULES) if (re.test(t)) return src;
+  return null;
+};
+const Star: React.FC<{height: number}> = ({height}) => (
+  <svg height={height} width={height} viewBox="0 0 24 24" style={{filter: 'drop-shadow(0 10px 0 rgba(0,0,0,0.35)) drop-shadow(0 0 50px rgba(255,210,31,0.85))'}}>
+    <path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" fill="#ffd21f" stroke={INK} strokeWidth="1.4" strokeLinejoin="round" />
+  </svg>
+);
+const IconImg: React.FC<{src: string | null; height: number; style?: React.CSSProperties}> = ({src, height, style}) =>
+  src ? <Img src={staticFile(src)} style={{height, width: 'auto', objectFit: 'contain', filter: 'drop-shadow(0 12px 0 rgba(0,0,0,0.35)) drop-shadow(0 0 50px rgba(255,210,31,0.85))', ...style}} /> : <div style={style}><Star height={height} /></div>;
 
 export type Beat = {from: number; to: number; main: boolean; words: string[]; i: number};
 
@@ -114,10 +133,11 @@ export const BeatCard: React.FC<{sc: SceneData; data: ShortData; beat: Beat; seq
   const bob = Math.sin(frame / 7) * 12;
   const {text, num, unit} = pickText(beat.words);
   const img = (sc.brawler ? data.brawlerImages?.[sc.brawler] : undefined) ?? data.bestBrawler?.image;
-  const icon = ICONS[seq % ICONS.length];
+  const icon = pickIcon(beat.words);
   let kind = seq % 5;
   if (num) kind = 3;
   if (kind === 0 && !img) kind = 1;
+  if (kind === 1 && !icon && img) kind = 0;
   if (!text) return null;
   const rays = (
     <AbsoluteFill style={{opacity: 0.3, background: `repeating-conic-gradient(from ${frame * 2}deg at 50% 42%, hsla(${hue},100%,70%,0.9) 0deg 12deg, transparent 12deg 30deg)`}} />
@@ -140,7 +160,7 @@ export const BeatCard: React.FC<{sc: SceneData; data: ShortData; beat: Beat; seq
       <>
         {rays}
         <Col gap={30}>
-          <Img src={staticFile(icon)} style={{height: 520, width: 'auto', objectFit: 'contain', transform: `scale(${pop}) translateY(${bob}px) rotate(${Math.sin(frame / 9) * 8}deg)`, filter: 'drop-shadow(0 14px 0 rgba(0,0,0,0.35)) drop-shadow(0 0 50px rgba(255,210,31,0.85))'}} />
+          <IconImg src={icon} height={520} style={{transform: `scale(${pop}) translateY(${bob}px) rotate(${Math.sin(frame / 9) * 8}deg)`}} />
           <div style={{transform: `scale(${s})`}}><Txt text={text} size={fit(text, 170)} glow="rgba(255,210,31,0.9)" /></div>
         </Col>
       </>
@@ -161,7 +181,7 @@ export const BeatCard: React.FC<{sc: SceneData; data: ShortData; beat: Beat; seq
       <Col gap={30}>
         {panel('GÖREV TAMAM', text, slide1)}
         {panel('SIRADAKİ', up(sc.on_screen_text || text), slide2)}
-        <Img src={staticFile(icon)} style={{height: 330, width: 'auto', objectFit: 'contain', transform: `scale(${pop}) translateY(${bob}px)`, filter: 'drop-shadow(0 10px 0 rgba(0,0,0,0.35))'}} />
+        <IconImg src={icon} height={330} style={{transform: `scale(${pop}) translateY(${bob}px)`}} />
       </Col>
     );
   } else if (kind === 3) {
@@ -182,7 +202,7 @@ export const BeatCard: React.FC<{sc: SceneData; data: ShortData; beat: Beat; seq
               <Txt text={rest} size={fit(rest, 120, 800)} />
             </div>
           ) : null}
-          <Img src={staticFile(icon)} style={{height: 300, width: 'auto', objectFit: 'contain', transform: `translateY(${bob}px)`, filter: 'drop-shadow(0 10px 0 rgba(0,0,0,0.35))'}} />
+          <IconImg src={icon} height={300} style={{transform: `translateY(${bob}px)`}} />
         </Col>
       </>
     );
