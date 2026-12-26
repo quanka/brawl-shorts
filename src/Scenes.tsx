@@ -61,7 +61,7 @@ export const Background: React.FC<{hue: number}> = ({hue}) => {
       />
       <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: 26, background: '#ffd21f', borderBottom: '8px solid #1a0d3a'}} />
       <div style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: 26, background: '#ffd21f', borderTop: '8px solid #1a0d3a'}} />
-      {['icons/trophy.png', 'icons/trophy.png', 'icons/trophy.png', 'icons/trophy.png', 'icons/trophy.png', 'icons/trophy.png', 'icons/trophy.png'].map((src, i) => {
+      {['icons/trophy.png', 'icons/coins.png', 'icons/gem.png', 'icons/powerpoints.png', 'icons/trophy.png', 'icons/gem.png', 'icons/coins.png'].map((src, i) => {
         const x = 40 + random(`gx${i}`) * 900;
         const size = 90 + random(`gz${i}`) * 70;
         const speed = 1.4 + random(`gs${i}`) * 1.8;
