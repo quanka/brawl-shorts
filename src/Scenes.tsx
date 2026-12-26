@@ -1,9 +1,9 @@
 import React from 'react';
 import {AbsoluteFill, Easing, Img, interpolate, random, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
-import {loadFont} from '@remotion/google-fonts/Baloo2';
+import {loadFont} from '@remotion/google-fonts/LilitaOne';
 import type {Effect, SceneData, ShortData} from './types';
 
-const loaded = loadFont('normal', {weights: ['800'], subsets: ['latin', 'latin-ext']});
+const loaded = loadFont('normal', {weights: ['400'], subsets: ['latin', 'latin-ext']});
 export const fontFamily = `${loaded.fontFamily}, 'DejaVu Sans', sans-serif`;
 
 const CL = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
@@ -17,6 +17,20 @@ function usePop(delay = 0) {
   const {fps} = useVideoConfig();
   return spring({frame: frame - delay, fps, config: {damping: 9, stiffness: 150, mass: 0.7}});
 }
+
+// ---------- Maskot: karakterin kendi 3D gorseli, kosede ziplar ----------
+export const Mascot: React.FC<{src: string}> = ({src}) => {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const pop = spring({frame: frame - 5, fps, config: {damping: 10, stiffness: 120}});
+  const bob = Math.sin(frame / 7) * 10;
+  return (
+    <Img
+      src={staticFile(src)}
+      style={{position: 'absolute', right: -40, bottom: 120, height: 560, width: 'auto', objectFit: 'contain', transform: `translateY(${(1 - pop) * 500 + bob}px) rotate(${Math.sin(frame / 12) * 3}deg)`, transformOrigin: '50% 100%', filter: 'drop-shadow(0 14px 0 rgba(0,0,0,0.35))', pointerEvents: 'none'}}
+    />
+  );
+};
 
 // ---------- Arka plan: kodla uretilen, orijinal ----------
 export const Background: React.FC<{hue: number}> = ({hue}) => {
@@ -47,7 +61,16 @@ export const Background: React.FC<{hue: number}> = ({hue}) => {
       />
       <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: 26, background: '#ffd21f', borderBottom: '8px solid #1a0d3a'}} />
       <div style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: 26, background: '#ffd21f', borderTop: '8px solid #1a0d3a'}} />
-      {Array.from({length: 16}).map((_, i) => {
+      {['icons/trophy.png', 'icons/coins.png', 'icons/gem.png', 'icons/powerpoints.png', 'icons/trophy.png', 'icons/gem.png', 'icons/coins.png'].map((src, i) => {
+        const x = 40 + random(`gx${i}`) * 900;
+        const size = 90 + random(`gz${i}`) * 70;
+        const speed = 1.4 + random(`gs${i}`) * 1.8;
+        const y = 2100 - ((frame * speed * 3 + random(`gy${i}`) * 2300) % 2300);
+        return (
+          <Img key={`g${i}`} src={staticFile(src)} style={{position: 'absolute', left: x, top: y, width: size, height: size, objectFit: 'contain', opacity: 0.55, transform: `rotate(${Math.sin(frame / 25 + i) * 18}deg)`, filter: 'drop-shadow(0 6px 0 rgba(0,0,0,0.35))'}} />
+        );
+      })}
+      {Array.from({length: 10}).map((_, i) => {
         const x = random(`px${i}`) * 1080;
         const speed = 2 + random(`ps${i}`) * 4;
         const size = 14 + random(`pz${i}`) * 30;

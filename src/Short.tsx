@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
-import {ActionBadge, Background, SceneContent, fontFamily, useCamera} from './Scenes';
+import {ActionBadge, Background, Mascot, SceneContent, fontFamily, useCamera} from './Scenes';
 import type {SceneData, Timeline, Word} from './types';
 
 const HUES = [265, 200, 335, 28, 150, 0];
@@ -71,6 +71,7 @@ const Scene: React.FC<{sc: SceneData; dur: number; data: Timeline['data']}> = ({
           <SceneContent sc={sc} data={data} glow={cam.glow} hue={hue} />
         )}
       </AbsoluteFill>
+      {data.bestBrawler?.image && !sc.image && sc.index > 0 && !['ranking_list', 'brawler_focus', 'player_card', 'comparison'].includes(sc.visual) ? <Mascot src={data.bestBrawler.image} /> : null}
       {cam.flash > 0 ? <AbsoluteFill style={{background: '#fff', opacity: cam.flash}} /> : null}
     </AbsoluteFill>
   );
@@ -118,8 +119,8 @@ export const Short: React.FC<Timeline> = (tl) => {
       <AbsoluteFill style={{alignItems: 'center', paddingTop: 90, pointerEvents: 'none'}}>
         <div
           style={{
-            fontFamily, fontSize: 52, color: '#fff', background: 'rgba(0,0,0,0.45)', padding: '8px 36px',
-            borderRadius: 40, letterSpacing: 4, border: '4px solid rgba(255,255,255,0.35)',
+            fontFamily, fontSize: 50, color: '#1a0d3a', background: 'linear-gradient(180deg,#ffe14d,#ffb800)', padding: '6px 38px',
+            borderRadius: 18, letterSpacing: 3, border: '7px solid #1a0d3a', boxShadow: '0 8px 0 rgba(0,0,0,0.4)', transform: 'rotate(-2deg)',
           }}
         >
           BRAWL STARS GÜNDEM
