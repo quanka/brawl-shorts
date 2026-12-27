@@ -1,40 +1,55 @@
 {
- "key": "kaos-drop-cekilis-2026-12-27",
+ "key": "brawl-pass-claim-2026-12-27",
  "source": {
-  "title": "Çekiliş kanalımızın kendi etkinliğidir; Supercell ile bağlantılı değildir. Kazanan 7 Ocak'ta açıklanır.",
-  "url": ""
+  "title": "Brawl Stars - Brawl Pass Assemble: ödül alma rehberi (hedef tuttu)",
+  "url": "https://brawlnetwork.com/guides/free-brawl-pass-plus/"
  },
  "titleNames": [
-  "Kaos Drop"
+  "Brawl Pass"
  ],
- "angle": "ÇEKİLİŞ VİDEOSU: Kanalda Kaos Drop (Chaos Drop) linkleri dağıtılacak. Heyecanlı, samimi ve net anlat. Yapısı: hook '10 kişiye Kaos Drop çekilişi!' gibi; sonra katılma şartlarını SIRAYLA söyle: videoyu beğen, kanala abone ol, yorumlara oyun ID'ni ve neden Kaos Drop istediğini yaz; sonra sonucun 7 Ocak'ta açıklanacağını söyle. Kaç kişiye verileceği: 10 kişi (hook'ta ya da ilk sahnede söyle). Son sahne soru: 'Kaos Drop'tan hangi ödülü bekliyorsun?'. 'Bence' yorumunda çekilişin herkese açık olduğunu söyleyebilirsin. Resmi Supercell çekilişi gibi konuşma. Başlıkta 'Kaos Drop' geçsin ve çekiliş vurgulansın.",
+ "angle": "SICAK HABER: Brawl Pass Assemble hedefi tuttu, herkes ücretsiz Brawl Pass Plus alabilir. Videonun asıl amacı ödülün NASIL ALINACAĞINI anlatmak. Hook: 'Bedava Brawl Pass Plus'ı hemen al!' gibi. Başlıkta 'Brawl Pass' geçsin ve 'bedava' vurgulansın. Adımlar: oyunu aç, lobideki etkinliğe dokun, Ödülü al. Sahip olduğun pass'e göre ödülü anlat. Sonda izleyiciye 'Sen hangi pass'e sahiptin?' diye sor. Ödülü 'topluluk hedefi tuttu' diye anlat, abartma.",
  "facts": [
   {
-   "text": "Kanalda 10 kişiye Kaos Drop linki verilecek. Kaos Drop, oyunda ücretsiz ödül kazandıran bir Brawl Stars hediyesidir.",
+   "text": "Brawl Pass Assemble etkinliğinde topluluk hedefi tuttu; herkes ücretsiz Brawlidays Brawl Pass Plus alabiliyor.",
+   "numbers": []
+  },
+  {
+   "text": "Ödülü almak için oyunu aç, lobideki Brawl Pass Assemble etkinliğine dokun ve 'Ödülü al' düğmesine bas. Kod ya da link gerekmiyor.",
+   "numbers": []
+  },
+  {
+   "text": "Ödülü 27 Aralık'tan 7 Ocak'a kadar alabilirsin; 26 Aralık'ı kaçırsan bile alabilirsin.",
    "numbers": [
-    10
+    27,
+    7,
+    26
    ]
   },
   {
-   "text": "Çekilişe katılmak için ilk şart: bu videoyu beğenmek.",
+   "text": "Hiç pass'in yoksa ücretsiz Brawl Pass Plus alıyorsun.",
    "numbers": []
   },
   {
-   "text": "İkinci şart: kanala abone olmak.",
-   "numbers": []
+   "text": "Brawl Pass'in varsa Plus'a yükseltiliyorsun ve 200 elmas alıyorsun.",
+   "numbers": [
+    200
+   ]
   },
   {
-   "text": "Üçüncü şart: yorumlara oyun ID'ni ve neden Kaos Drop istediğini yazmak.",
-   "numbers": []
+   "text": "Brawl Pass Plus'ın varsa 500 elmas, 3.000 jeton ve 3.000 güç puanı alıyorsun.",
+   "numbers": [
+    500,
+    3000
+   ]
   },
   {
-   "text": "Çekiliş sonucu 7 Ocak'ta açıklanacak.",
+   "text": "Ücretsiz pass yalnızca Brawlidays sezonu boyunca geçerli; sezon 7 Ocak'ta bitiyor.",
    "numbers": [
     7
    ]
   },
   {
-   "text": "Bu çekiliş kanalımızın kendi etkinliğidir; Supercell ile bağlantılı ya da onun tarafından onaylanmış değildir.",
+   "text": "Supercell ID kodunu isteyen sitelere sakın girme; ödül yalnızca oyunun içinden alınıyor.",
    "numbers": []
   }
  ]
