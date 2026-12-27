@@ -6,7 +6,7 @@ import {existsSync, readdirSync} from 'node:fs';
 import {mkdir, writeFile} from 'node:fs/promises';
 
 // Ad icinde rakam / YT-YouTube gibi seslendirmeyi bozan parcalari at.
-const nm = (raw) => spokenName(raw).replace(/\b(yt|youtube|tv)\b/gi, ' ').replace(/\d+/g, ' ').replace(/\s+/g, ' ').trim() || 'Bilinmeyen Oyuncu';
+const nm = (raw) => spokenName(raw).replace(/\b(yt|youtube|tv)\b/gi, ' ').replace(/\d+/g, ' ').replace(/\s+/g, ' ').trim() || 'Gizemli Oyuncu';
 
 function adder(facts) {
   return (text, numbers = []) => facts.push({id: `f${facts.length + 1}`, text, numbers});

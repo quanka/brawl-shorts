@@ -11,8 +11,20 @@ const SMALL_CAPS = {
 export function spokenName(raw) {
   let s = [...String(raw)].map((c) => SMALL_CAPS[c] ?? c).join('');
   s = s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+  const raw0 = String(raw);
+  // Kiril -> Latin (Rusca/Ukraynaca isimler okunabilsin)
+  const CYR = {а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'yo',ж:'j',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'ts',ч:'ç',ш:'ş',щ:'ş',ы:'ı',э:'e',ю:'yu',я:'ya',ь:'',ъ:'',і:'i',ї:'yi',є:'ye',ґ:'g'};
+  s = [...s.normalize('NFC')].map((c) => (CYR[c.toLowerCase()] !== undefined ? (c === c.toLowerCase() ? CYR[c] : CYR[c.toLowerCase()].toUpperCase()) : c)).join('');
+  s = s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
   s = s.replace(/[^A-Za-z0-9çğıöşüÇĞİÖŞÜ ]/g, ' ').replace(/\s+/g, ' ').trim();
-  return s || 'Bilinmeyen Oyuncu';
+  if (s && /[A-Za-zçğıöşüÇĞİÖŞÜ]/.test(s)) return s;
+  // Latin harf yok: isim yazi sistemine gore adlandirilir (seslendirmede okunabilsin)
+  if (/[\uAC00-\uD7AF\u1100-\u11FF]/.test(raw0)) return 'Korece İsimli Oyuncu';
+  if (/[\u3040-\u30FF]/.test(raw0)) return 'Japonca İsimli Oyuncu';
+  if (/[\u4E00-\u9FFF]/.test(raw0)) return 'Çince İsimli Oyuncu';
+  if (/[\u0600-\u06FF]/.test(raw0)) return 'Arapça İsimli Oyuncu';
+  if (/[\u0E00-\u0E7F]/.test(raw0)) return 'Taylandca İsimli Oyuncu';
+  return 'Gizemli Oyuncu';
 }
 
 export function titleCase(s) {
