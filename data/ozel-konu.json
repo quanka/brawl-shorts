@@ -7,11 +7,13 @@
  "titleNames": [
   "Kaos Drop"
  ],
- "angle": "ÇEKİLİŞ VİDEOSU: Kanalda Kaos Drop (Chaos Drop) linkleri dağıtılacak. Heyecanlı, samimi ve net anlat. Yapısı: hook 'Kaos Drop çekilişi başladı!' gibi; sonra katılma şartlarını SIRAYLA söyle: videoyu beğen, kanala abone ol, yorumlara oyun ID'ni ve neden Kaos Drop istediğini yaz; sonra sonucun 7 Ocak'ta açıklanacağını söyle. Sayı ya da adet uydurma (kaç link olduğunu söyleme). Son sahne soru: 'Kaos Drop'tan hangi ödülü bekliyorsun?'. 'Bence' yorumunda çekilişin herkese açık olduğunu söyleyebilirsin. Resmi Supercell çekilişi gibi konuşma. Başlıkta 'Kaos Drop' geçsin ve çekiliş vurgulansın.",
+ "angle": "ÇEKİLİŞ VİDEOSU: Kanalda Kaos Drop (Chaos Drop) linkleri dağıtılacak. Heyecanlı, samimi ve net anlat. Yapısı: hook '10 kişiye Kaos Drop çekilişi!' gibi; sonra katılma şartlarını SIRAYLA söyle: videoyu beğen, kanala abone ol, yorumlara oyun ID'ni ve neden Kaos Drop istediğini yaz; sonra sonucun 7 Ocak'ta açıklanacağını söyle. Kaç kişiye verileceği: 10 kişi (hook'ta ya da ilk sahnede söyle). Son sahne soru: 'Kaos Drop'tan hangi ödülü bekliyorsun?'. 'Bence' yorumunda çekilişin herkese açık olduğunu söyleyebilirsin. Resmi Supercell çekilişi gibi konuşma. Başlıkta 'Kaos Drop' geçsin ve çekiliş vurgulansın.",
  "facts": [
   {
-   "text": "Kanalda Kaos Drop linkleri çekilişle dağıtılıyor. Kaos Drop, oyunda ücretsiz ödül kazandıran bir Brawl Stars hediyesidir.",
-   "numbers": []
+   "text": "Kanalda 10 kişiye Kaos Drop linki verilecek. Kaos Drop, oyunda ücretsiz ödül kazandıran bir Brawl Stars hediyesidir.",
+   "numbers": [
+    10
+   ]
   },
   {
    "text": "Çekilişe katılmak için ilk şart: bu videoyu beğenmek.",
