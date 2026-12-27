@@ -1,70 +1,56 @@
 {
-  "key": "brawl-pass-assemble-2026-12-26",
-  "source": {
-    "title": "Brawl Stars - Brawl Pass Assemble etkinliği (Supercell duyurusu ve rehber)",
-    "url": "https://timesaver.gg/blog/brawl-stars-free-brawl-pass"
+ "key": "brawl-pass-claim-2026-12-27",
+ "source": {
+  "title": "Brawl Stars - Brawl Pass Assemble: ödül alma rehberi (hedef tuttu)",
+  "url": "https://brawlnetwork.com/guides/free-brawl-pass-plus/"
+ },
+ "titleNames": [
+  "Brawl Pass"
+ ],
+ "angle": "SICAK HABER: Brawl Pass Assemble hedefi tuttu, herkes ücretsiz Brawl Pass Plus alabilir. Videonun asıl amacı ödülün NASIL ALINACAĞINI anlatmak. Hook: 'Bedava Brawl Pass Plus'ı hemen al!' gibi. Başlıkta 'Brawl Pass' geçsin ve 'bedava' vurgulansın. Adımlar: oyunu aç, lobideki etkinliğe dokun, Ödülü al. Sahip olduğun pass'e göre ödülü anlat. Sonda izleyiciye 'Sen hangi pass'e sahiptin?' diye sor. Ödülü 'topluluk hedefi tuttu' diye anlat, abartma.",
+ "facts": [
+  {
+   "text": "Brawl Pass Assemble etkinliğinde topluluk hedefi tuttu; herkes ücretsiz Brawlidays Brawl Pass Plus alabiliyor.",
+   "numbers": []
   },
-  "titleNames": [
-    "Brawl Pass"
-  ],
-  "angle": "ACİL HABER: Brawl Stars'ta herkese ücretsiz Brawl Pass Plus verilebilecek 'Brawl Pass Assemble' etkinliği var ve süre kısıtlı. Heyecanlı ama ÖLÇÜLÜ anlat: ödül ancak topluluk hedefi tutarsa verilir, kesin değildir. Etkinliğin ne olduğunu, hedefi, ödülü, zamanını ve nasıl katılınacağını anlat. Başlıkta 'Brawl Pass' geçsin ve bedava olduğunu vurgula. Hook: 'Herkese bedava Brawl Pass Plus geliyor!' gibi. Sonda izleyiciye: 'Sen hangi modda kazanıyorsun?' diye sor. Kaynak: Supercell'in duyurusu; 'Supercell'e göre' diye belirt.",
-  "facts": [
-    {
-      "text": "Brawl Pass Assemble etkinliği 26 Aralık'ta Türkiye saatiyle 11:00'de başladı ve 27 Aralık sabahı 11:00'e kadar, yani 24 saat sürüyor.",
-      "numbers": [
-        26,
-        11,
-        27,
-        24
-      ]
-    },
-    {
-      "text": "Hedef: topluluk ortak olarak 8 modun her birinde 2.000.000 galibiyet (2 milyon) kazanmalı. Her mod ayrı sayılıyor, toplam 16 milyon galibiyet ediyor.",
-      "numbers": [
-        8,
-        2000000,
-        2,
-        16
-      ]
-    },
-    {
-      "text": "Etkinlik modu 3 saatte bir değişiyor: Hayatta Kalma, Brawl Ball, Elmas Kapmaca, Nakavt, Soygun, Brawl Hokey, Ödül Avı ve Wipeout sırasıyla öne çıkıyor. Katılmak için o modda maç kazanmak yeterli, her galibiyet ortak sayaca ekleniyor.",
-      "numbers": [
-        3
-      ]
-    },
-    {
-      "text": "Hedef tutarsa herkes ücretsiz bir Brawlidays Brawl Pass Plus alıyor. Supercell bunu 'şimdiye kadarki en büyük ücretsiz ödülümüz' diye duyurdu.",
-      "numbers": []
-    },
-    {
-      "text": "Brawl Pass Plus'ın sezon boyunca toplam içeriği: 12.500 jeton, 4.000 güç puanı, 2.500 kredi ve 150 elmas, ayrıca anahtarlar.",
-      "numbers": [
-        12500,
-        4000,
-        2500,
-        150
-      ]
-    },
-    {
-      "text": "Zaten Brawl Pass'i olanlar Plus'a yükseltiliyor ve 200 elmas alıyor. Zaten Brawl Pass Plus'ı olanlar ise 500 elmas, 3.000 jeton ve 3.000 güç puanı alıyor.",
-      "numbers": [
-        200,
-        500,
-        3000
-      ]
-    },
-    {
-      "text": "Ödül 27 Aralık'tan itibaren oyundaki etkinlik sayfasında 'Ödülü al' düğmesiyle alınıyor. Kod ya da link gerekmiyor; Supercell ID kodunu isteyen sitelere sakın girme.",
-      "numbers": [
-        27
-      ]
-    },
-    {
-      "text": "Eğer hedef tutmazsa Supercell ek süre ya da daha küçük bir ödül sözü vermedi. Ücretsiz pass Brawlidays sezonuna özel ve 7 Ocak'ta bitiyor.",
-      "numbers": [
-        7
-      ]
-    }
-  ]
+  {
+   "text": "Ödülü almak için oyunu aç, lobideki Brawl Pass Assemble etkinliğine dokun ve 'Ödülü al' düğmesine bas. Kod ya da link gerekmiyor.",
+   "numbers": []
+  },
+  {
+   "text": "Ödülü 27 Aralık'tan 7 Ocak'a kadar alabilirsin; 26 Aralık'ı kaçırsan bile alabilirsin.",
+   "numbers": [
+    27,
+    7,
+    26
+   ]
+  },
+  {
+   "text": "Hiç pass'in yoksa ücretsiz Brawl Pass Plus alıyorsun.",
+   "numbers": []
+  },
+  {
+   "text": "Brawl Pass'in varsa Plus'a yükseltiliyorsun ve 200 elmas alıyorsun.",
+   "numbers": [
+    200
+   ]
+  },
+  {
+   "text": "Brawl Pass Plus'ın varsa 500 elmas, 3.000 jeton ve 3.000 güç puanı alıyorsun.",
+   "numbers": [
+    500,
+    3000
+   ]
+  },
+  {
+   "text": "Ücretsiz pass yalnızca Brawlidays sezonu boyunca geçerli; sezon 7 Ocak'ta bitiyor.",
+   "numbers": [
+    7
+   ]
+  },
+  {
+   "text": "Supercell ID kodunu isteyen sitelere sakın girme; ödül yalnızca oyunun içinden alınıyor.",
+   "numbers": []
+  }
+ ]
 }

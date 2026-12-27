@@ -32,7 +32,7 @@ const IconImg: React.FC<{src: string | null; height: number; style?: React.CSSPr
 export type Beat = {from: number; to: number; main: boolean; words: string[]; i: number};
 
 // Hizli stil kapali: kullanici eski tarzi tercih etti. Tekrar denemek icin true yap.
-export const FAST_MODE = true;
+export const FAST_MODE = false;
 
 export function makeBeats(sc: SceneData, fps: number, dur: number): Beat[] {
   if (!FAST_MODE) return [{from: 0, to: dur, main: true, words: (sc.words ?? []).map((w) => w.text), i: 0}];
