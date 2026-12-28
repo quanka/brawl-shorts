@@ -1,0 +1,47 @@
+name: HABER IZLE
+run-name: Haber izle
+on:
+  schedule:
+    - cron: '20 */3 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: haber-izle
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  izle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Yeni haber var mi?
+        id: izle
+        run: node scripts/watch-news.mjs
+      - name: Kaydet
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/haber-gorulen.json
+          git commit -m "Haber izleme kaydi [skip ci]" || exit 0
+          git pull --rebase origin main && git push origin HEAD:main
+      - name: Video taslagi uret
+        if: steps.izle.outputs.yeni == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pipeline.yml -f content_type=fresh_news -f upload=false -f preview=true
+      - name: Bildirim
+        if: steps.izle.outputs.yeni == 'true'
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          BASLIK: ${{ steps.izle.outputs.baslik }}
+        run: |
+          [ -z "$NTFY_TOPIC" ] && { echo "NTFY_TOPIC yok, bildirim atlandi"; exit 0; }
+          curl -s -H "Title: Yeni Brawl Stars haberi" -H "Click: https://quanka.github.io/brawl-shorts/" -d "$BASLIK - taslak video uretiliyor" "https://ntfy.sh/$NTFY_TOPIC" >/dev/null || true
