@@ -2,7 +2,7 @@
 import {brawlGet} from '../lib/brawl.mjs';
 import {spokenName, titleCase, formatTR} from '../lib/facts.mjs';
 import {usedSet, isoWeek} from '../lib/used.mjs';
-import {existsSync, readdirSync} from 'node:fs';
+import {existsSync, readdirSync, readFileSync} from 'node:fs';
 import {mkdir, writeFile} from 'node:fs/promises';
 
 // Ad icinde rakam / YT-YouTube gibi seslendirmeyi bozan parcalari at.
@@ -231,7 +231,11 @@ export async function collectFameLevels() {
   const used = usedSet();
   const pool = FAME.map((f, i) => ({...f, i})).filter((f) => !used.has(`fame:${f.i}:${month}`));
   if (!pool.length) throw new Error('Bu ay tum sohret seviyeleri anlatildi');
-  const f = pool[Math.floor(Math.random() * pool.length)];
+  // data/sohret-secim.json: {"key":"solar"} yazilirsa o kademe yapilir
+  let want = null;
+  try { want = JSON.parse(readFileSync('data/sohret-secim.json', 'utf-8')).key; } catch {}
+  const picked = want ? FAME.map((x, i) => ({...x, i})).find((x) => x.key === want) : null;
+  const f = picked ?? pool[Math.floor(Math.random() * pool.length)];
   const facts = [];
   const add = adder(facts);
   add('Şöhret, oyundaki tüm karakterleri açtıktan sonra kazandığın kredilerle ilerleyen bir sistem.', []);
