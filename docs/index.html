@@ -188,8 +188,8 @@ const SECRETS = {
   GEMINI_API_KEY:'Gemini anahtarı',
   BRAWL_API_KEY:'Brawl Stars API anahtarı',
 };
-const WARN_DAYS = {YT_REFRESH_TOKEN: 6};
-const EXPIRY_NOTE = {YT_REFRESH_TOKEN: 'her 7 günde bir yenilenir'};
+const WARN_DAYS = {};
+const EXPIRY_NOTE = {};
 const state = {token: '', tab: 'uret', previewId: null, wasActive: false, timer: null};
 try { state.token = localStorage.getItem('gh_token') || ''; } catch (e) {}
 
