@@ -9,7 +9,7 @@ import {validateScript, validateCommentary, repairVisuals} from './lib/validate.
 function buildPrompt(facts, angle, previousErrors) {
   const factLines = facts.map((f) => `${f.id}: ${f.text}`).join('\n');
   return `Sen, Brawl Stars hakkında hızlı tempolu, profesyonel YouTube Shorts videoları yazan bir Türk içerik üreticisisin.
-Görev: Aşağıdaki DOĞRULANMIŞ GERÇEKLER listesinden yaklaşık 25 saniyelik (KISA ve vurucu) bir Shorts senaryosu yaz.
+Görev: Aşağıdaki DOĞRULANMIŞ GERÇEKLER listesinden yaklaşık 20 saniyelik (ÇOK KISA ve vurucu) bir Shorts senaryosu yaz.
 Videonun açısı: ${angle}
 
 DOĞRULANMIŞ GERÇEKLER (tek bilgi kaynağın bu liste):
@@ -22,8 +22,8 @@ KURALLAR:
 - COMMENTARY (benim yorumum): 8-16 kelimelik, 'Bence' ya da 'Bana göre' ile başlayan TEK cümle. Verilen gerçeklerin oyuncular için ne anlama geldiğini, sana göre neden önemli olduğunu söyle (örn. 'Bence bu değişiklik ...'). Kesin hüküm verme, rakam kullanma, listede olmayan isim ya da bilgi ekleme, gelecek hakkında kesin tahmin yapma. fact_ids'e yorumladığın gerçeklerin id'lerini yaz.
 - Sayıları rakamla yaz ve gerçekte geçtiği biçimde kullan (örn. 339.112 veya 339 bin). Başka sayı uydurma, hesaplama yapma.
 - İlk cümle 2 saniye içinde izleyiciyi yakalayan çarpıcı bir giriş olsun.
-- Kısa, enerjik, konuşma diliyle Türkçe cümleler. Sahne sayısı 3 ile 5 arası (hook hariç). Sahneler arası geçişte konuyu değiştirirken yeni sahneyi doğal bir bağlaçla başlat. Son sahne izleyiciye yorum sorusu sorsun.
-- scenes anlatımının toplamı 26-38 kelime olsun (hook ve commentary hariç). Ses yavaş ve anlaşılır okunacak, sesli okununca 14-20 saniye sürmeli; sayılar sesli okunurken çok uzun sürer, bu yüzden en fazla 6 farklı sayı kullan ve büyük sayıları kısalt (339.102 yerine 339 bin gibi).
+- Kısa, enerjik, konuşma diliyle Türkçe cümleler. Sahne sayısı 3 ile 4 arası (hook hariç). Sahneler arası geçişte konuyu değiştirirken yeni sahneyi doğal bir bağlaçla başlat. Son sahne izleyiciye yorum sorusu sorsun.
+- scenes anlatımının toplamı 20-30 kelime olsun (hook ve commentary hariç). Ses yavaş ve anlaşılır okunacak, sesli okununca 10-15 saniye sürmeli; sayılar sesli okunurken çok uzun sürer, bu yüzden en fazla 6 farklı sayı kullan ve büyük sayıları kısalt (339.102 yerine 339 bin gibi).
 - on_screen_text: ekrana basılacak en fazla 4 kelimelik büyük harfli vurgu.
 - visual değerleri: big_number, player_card, ranking_list, brawler_focus, comparison, zoom_punch, change_card, news_banner.
 - effect değerleri: shake, glow, zoom, flash, none. Her videoda sahneler arası farklı efektler kullan.
@@ -156,7 +156,7 @@ script.scenes.unshift(
 
 // Izleyici tutma verisi: 'abone ol' sahnesi basta olunca %30 izleyici kaciyordu -> en sona alindi
 script.scenes.push({
-  narration: 'Beğendiysen abone ol, yeni videoda görüşürüz!',
+  narration: 'Abone ol, yeni videoda görüşürüz!',
   on_screen_text: 'ABONE OL',
   visual: 'subscribe_cta',
   effect: 'zoom',

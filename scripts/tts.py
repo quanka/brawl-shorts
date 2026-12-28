@@ -287,7 +287,7 @@ async def main():
     use_gemini = False
     edge_total = sum(d for _, d in edge)
     if os.environ.get("GEMINI_API_KEY") and os.environ.get("TTS_ENGINE", "gemini") == "gemini":
-        if not 14 <= edge_total <= 58:
+        if not 14 <= edge_total <= 50:
             print(f"Anlatim suresi uygun degil ({edge_total:.1f} sn): kota harcanmadan yeniden yazdirilacak.")
         else:
             models = pick_tts_models()
@@ -330,14 +330,14 @@ async def main():
     )
     print(f"\nToplam sure: {total:.2f} sn")
     fb = OUT / "tts_feedback.json"
-    if total > 52 or total < 28:
+    if total > 40 or total < 18:
         words = sum(len(sc["narration"].split()) for sc in scenes)
-        if total > 52:
-            msg = (f"Bu anlatim seslendirilince {total:.1f} saniye surdu; hedef 32-38 saniye (hook ve abone ol cagrisi dahil). "
-                   f"Anlatimi yaklasik %{int((1 - 35.0 / total) * 100)} kisalt (su an {words} kelime), "
+        if total > 40:
+            msg = (f"Bu anlatim seslendirilince {total:.1f} saniye surdu; hedef 22-30 saniye (hook ve abone ol cagrisi dahil). "
+                   f"Anlatimi yaklasik %{int((1 - 28.0 / total) * 100)} kisalt (su an {words} kelime), "
                    "sayilari kisalt, gereksiz cumleleri at.")
         else:
-            msg = (f"Bu anlatim seslendirilince sadece {total:.1f} saniye surdu; hedef 32-38 saniye (hook ve abone ol cagrisi dahil). "
+            msg = (f"Bu anlatim seslendirilince sadece {total:.1f} saniye surdu; hedef 22-30 saniye (hook ve abone ol cagrisi dahil). "
                    "Biraz daha uzat, ama yeni bilgi uydurma.")
         fb.write_text(json.dumps({"total": total, "message": msg}, ensure_ascii=False), encoding="utf-8")
         print(f"SONUC: Sure uygun degil ({total:.1f} sn) -> yeniden yazdirilacak.")
