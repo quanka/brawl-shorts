@@ -43,7 +43,7 @@ function whoosh() {
     const env = Math.sin(Math.PI * Math.min(1, t / 0.55)) ** 2;
     const a = 0.02 + 0.6 * (t / 0.55);
     y += a * (rnd() * 2 - 1 - y);
-    return y * env * 2.4;
+    return Math.tanh(y * env * 2.4) * 0.55;
   });
 }
 
@@ -51,7 +51,7 @@ function impact() {
   let phase = 0;
   return gen(0.7, (t) => {
     phase += (2 * Math.PI * (45 + 80 * Math.exp(-t * 18))) / SR;
-    return Math.sin(phase) * Math.exp(-t * 6) * 0.9 + (rnd() * 2 - 1) * Math.exp(-t * 40) * 0.5;
+    return Math.tanh(Math.sin(phase) * Math.exp(-t * 6) * 0.9 + (rnd() * 2 - 1) * Math.exp(-t * 40) * 0.5) * 0.6;
   });
 }
 
