@@ -30,6 +30,19 @@
    "file": "hesap/ornek1/profil.jpg",
    "ar": 1.0703,
    "focus": [
+    0.0,
+    0.27,
+    0.4,
+    0.15
+   ],
+   "caption": "HESAP",
+   "text": "Bu, {ad} oyuncusunun hesap profili.",
+   "numbers": []
+  },
+  {
+   "file": "hesap/ornek1/profil.jpg",
+   "ar": 1.0703,
+   "focus": [
     0.43,
     0.135,
     0.29,

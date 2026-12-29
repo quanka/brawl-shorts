@@ -155,6 +155,23 @@ script.scenes.unshift(
 );
 
 // Izleyici tutma verisi: 'abone ol' sahnesi basta olunca %30 izleyici kaciyordu -> en sona alindi
+// Hesap inceleme: butun sahneler ekran goruntusu uzerinden (konuya gore yakinlasma, puan sahneleri tam gorunum)
+if (content.type === 'account_review') {
+  const shots = facts.filter((f) => String(f.image ?? '').startsWith('shot:'));
+  if (shots.length) {
+    const [file, , , , , ar] = shots[0].image.slice(5).split('|');
+    const full = `shot:${file}|0|0|1|1|${ar}`;
+    let k = 0;
+    for (const sc of script.scenes) {
+      if (sc.image) continue;
+      if (/puan/i.test(sc.narration)) { sc.image = full; sc.caption = 'PUAN'; continue; }
+      const f = shots[k++ % shots.length];
+      sc.image = f.image;
+      if (f.caption) sc.caption = f.caption;
+    }
+  }
+}
+
 script.scenes.push({
   narration: content.endCta ?? 'Abone ol, yeni videoda görüşürüz!',
   on_screen_text: 'ABONE OL',
