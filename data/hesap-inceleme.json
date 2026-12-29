@@ -118,5 +118,19 @@
     38
    ]
   }
+ ],
+ "extras": [
+  {
+   "text": "{ad} oyuncusunun Hesaplaşma kupası 4.603.",
+   "numbers": [
+    4603
+   ]
+  },
+  {
+   "text": "{ad} oyuncusunun toplam prestij puanı 78.",
+   "numbers": [
+    78
+   ]
+  }
  ]
 }

@@ -234,6 +234,22 @@ def cut_audio(src, start, end, dst):
                     "-af", TRIM, "-b:a", "128k", str(dst)], check=True)
 
 
+def gemini_each(models, scenes, edge):
+    """Her sahneyi AYRI seslendirir (kesim hatasi olmaz). Herhangi biri basarisizsa None."""
+    out = []
+    for i, sc in enumerate(scenes):
+        path = AUDIO / f"g{i + 1}.mp3"
+        if not gemini_tts(models, sc["narration"], path):
+            return None
+        d, de = audio_duration(path), edge[i][1]
+        if d < 0.3 * de or d > 3.0 * de:
+            print(f"  sahne {i + 1}: Gemini parcasi uygunsuz ({d:.1f} sn, Edge {de:.1f} sn)")
+            return None
+        out.append(path)
+        time.sleep(2)
+    return out
+
+
 def gemini_full(models, scenes, edge):
     """Tum anlatimi TEK istekle seslendirir (kota icin), sessizliklerden sahnelere boler. Basarisizsa None."""
     full = AUDIO / "gfull.wav"
@@ -292,7 +308,10 @@ async def main():
         else:
             models = pick_tts_models()
             print("Gemini TTS modelleri:", models)
-            pieces = gemini_full(models, scenes, edge) if models else None
+            pieces = gemini_each(models, scenes, edge) if models else None
+            if not pieces and models:
+                print('Sahne sahne seslendirme olmadi: tek istek deneniyor')
+                pieces = gemini_full(models, scenes, edge)
             if pieces:
                 use_gemini = True
                 for i, gpath in enumerate(pieces):
