@@ -480,7 +480,33 @@ const RewardImage: React.FC<P> = ({sc, glow}) => {
   const tilt = Math.sin(frame / 14) * 3.5;
   const sweep = interpolate((frame % 70), [0, 70], [-40, 140]);
   const seq = /^seq:/.test(sc.image as string) ? (() => { const [, dir, n] = (sc.image as string).split(':'); return {dir, count: Number(n) || 1}; })() : null;
-  const src = seq ? '' : staticFile(sc.image as string);
+  const shot = /^shot:/.test(sc.image as string) ? (() => {
+    const [file, x, y, w, h, ar] = (sc.image as string).slice(5).split('|');
+    return {file, x: Number(x), y: Number(y), w: Number(w), h: Number(h), ar: Number(ar) || 0.5};
+  })() : null;
+  const src = seq || shot ? '' : staticFile(sc.image as string);
+  if (shot) {
+    // Ekran goruntusu: once tamami, sonra konusulan bolgeye yaklasir
+    const cw = 900;
+    const ch = Math.min(1100, Math.round(cw / shot.ar));
+    const cx = shot.x + shot.w / 2, cy = shot.y + shot.h / 2;
+    const zoom = Math.min(3.4, 0.9 / Math.max(shot.w, 0.01), 0.9 / Math.max(shot.h * (cw / shot.ar) / ch, 0.01));
+    const k = interpolate(frame, [14, 40], [0, 1], {...CL, easing: Easing.inOut(Easing.cubic)});
+    const s = 1 + (Math.max(1, zoom) - 1) * k;
+    const tx = (0.5 - cx) * 100 * k, ty = (0.5 - cy) * 100 * k;
+    return (
+      <Center gap={26}>
+        {sc.caption ? (
+          <div style={{fontFamily, fontSize: 64, color: INK, background: '#ffd21f', padding: '6px 44px', borderRadius: 40, border: `8px solid ${INK}`, transform: `scale(${pop}) rotate(-3deg)`, boxShadow: '0 8px 0 rgba(0,0,0,0.35)'}}>{sc.caption}</div>
+        ) : null}
+        <div style={{width: cw, height: ch, overflow: 'hidden', borderRadius: 40, border: `10px solid ${INK}`, boxShadow: '0 16px 0 rgba(0,0,0,0.35)', transform: `scale(${pop})`, position: 'relative', background: '#000'}}>
+          <Img src={staticFile(shot.file)} style={{position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', objectFit: 'fill', transformOrigin: '50% 50%', transform: `scale(${s}) translate(${tx}%, ${ty}%)`}} />
+          <div style={{position: 'absolute', left: `${shot.x * 100}%`, top: `${shot.y * 100}%`, width: `${shot.w * 100}%`, height: `${shot.h * 100}%`, border: '6px solid #ffd21f', borderRadius: 16, opacity: 0, transform: `scale(${s}) translate(${tx}%, ${ty}%)`}} />
+        </div>
+        <Headline text={sc.on_screen_text} glow={glow} size={88} delay={6} />
+      </Center>
+    );
+  }
   return (
     <Center gap={30}>
       {sc.caption ? (

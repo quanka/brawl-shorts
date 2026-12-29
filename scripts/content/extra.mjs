@@ -395,10 +395,16 @@ export async function collectAccountReview() {
   for (const s of o.scores ?? []) add(`Kanal sahibinin ${s.label} puanı 10 üzerinden ${s.score}.`, [s.score, 10]);
   if (o.overall != null) add(`Kanal sahibinin genel puanı 10 üzerinden ${o.overall}.`, [o.overall, 10]);
   if (o.comment) add(`Kanal sahibinin yorumu: ${o.comment}`, []);
+  // Ekran goruntuleri: {file, focus:[x,y,w,h] (0-1), ar (genislik/yukseklik), text, numbers, caption}
+  for (const sh of o.shots ?? []) {
+    if (!existsSync(`public/${sh.file}`)) { console.log('Ekran goruntusu yok:', sh.file); continue; }
+    const [x, y, w, h] = sh.focus ?? [0, 0, 1, 1];
+    facts.push({id: `f${facts.length + 1}`, text: sh.text, numbers: sh.numbers ?? [], image: `shot:${sh.file}|${x}|${y}|${w}|${h}|${sh.ar ?? 0.46}`, ...(sh.caption ? {caption: sh.caption} : {})});
+  }
   return {
     facts,
     data: {players: [{rank: 0, name: pn, trophies: p.trophies, iconId: p.icon?.id}], bestBrawler: best ? {name: titleCase(best.name), trophies: best.trophies, id: best.id} : null},
-    angle: `HESAP İNCELEME serisi: izleyicinin hesabını puanlıyorsun. Girişte oyuncunun adını söyle ve "hesabını inceliyoruz" de. Sonra öne çıkan sayıları, sonra kanal sahibinin puanlarını anlat; puanlar kanal sahibinindir, "puanım" diye anlat. Hesabı küçümseme, yapıcı ve eğlenceli ol. Başlık: "<oyuncu adı> hesap incelemesi! Senin hesabın kaç puan?" tarzı. Son sahnede soru sorma, kapanış ayrı eklenecek.`,
+    angle: `HESAP İNCELEME serisi: izleyicinin hesabını puanlıyorsun. Girişte oyuncunun adını söyle ve "hesabını inceliyoruz" de. Sonra öne çıkan sayıları, sonra kanal sahibinin puanlarını anlat; puanlar kanal sahibinindir, "puanım" diye anlat. Ekran görüntüsü olan bilgiler için o bilginin geçtiği sahneyi kullan (görsel otomatik yakınlaşır). Hesabı küçümseme, yapıcı ve eğlenceli ol. Başlık: "<oyuncu adı> hesap incelemesi! Senin hesabın kaç puan?" tarzı. Son sahnede soru sorma, kapanış ayrı eklenecek.`,
     endCta: 'Sıradaki incelemede sen olmak istersen: videoyu beğen, abone ol ve yoruma ID ni yaz!',
     titleNames: [pn],
     usedKeys: [key],
