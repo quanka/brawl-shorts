@@ -399,7 +399,7 @@ export async function collectAccountReview() {
   for (const sh of o.shots ?? []) {
     if (!existsSync(`public/${sh.file}`)) { console.log('Ekran goruntusu yok:', sh.file); continue; }
     const [x, y, w, h] = sh.focus ?? [0, 0, 1, 1];
-    facts.push({id: `f${facts.length + 1}`, text: sh.text, numbers: sh.numbers ?? [], image: `shot:${sh.file}|${x}|${y}|${w}|${h}|${sh.ar ?? 0.46}`, ...(sh.caption ? {caption: sh.caption} : {})});
+    facts.push({id: `f${facts.length + 1}`, text: String(sh.text).replaceAll('{ad}', pn), numbers: sh.numbers ?? [], image: `shot:${sh.file}|${x}|${y}|${w}|${h}|${sh.ar ?? 0.46}`, ...(sh.caption ? {caption: sh.caption} : {})});
   }
   return {
     facts,

@@ -1,0 +1,109 @@
+{
+ "key": "ornek-1",
+ "tag": "#PVPC9RJJL",
+ "scores": [
+  {
+   "label": "kupa",
+   "score": 10
+  },
+  {
+   "label": "aşamalı",
+   "score": 10
+  },
+  {
+   "label": "karakter",
+   "score": 10
+  },
+  {
+   "label": "prestij",
+   "score": 10
+  },
+  {
+   "label": "profil görünümü",
+   "score": 10
+  }
+ ],
+ "overall": 10,
+ "comment": "gerçekten çok iyi bir hesap",
+ "shots": [
+  {
+   "file": "hesap/ornek1/profil.jpg",
+   "ar": 1.0703,
+   "focus": [
+    0.43,
+    0.135,
+    0.29,
+    0.15
+   ],
+   "caption": "KUPA YOLU",
+   "text": "{ad} oyuncusunun Kupa Yolu'nda 109.296 kupası var.",
+   "numbers": [
+    109296
+   ]
+  },
+  {
+   "file": "hesap/ornek1/profil.jpg",
+   "ar": 1.0703,
+   "focus": [
+    0.7,
+    0.135,
+    0.26,
+    0.15
+   ],
+   "caption": "AŞAMALI",
+   "text": "{ad} oyuncusunun aşamalıdaki şu anki puanı 6.118, en yüksek puanı 8.264.",
+   "numbers": [
+    6118,
+    8264
+   ]
+  },
+  {
+   "file": "hesap/ornek1/profil.jpg",
+   "ar": 1.0703,
+   "focus": [
+    0.43,
+    0.28,
+    0.55,
+    0.32
+   ],
+   "caption": "PRESTİJ",
+   "text": "{ad} oyuncusu 111 savaşçının hepsini toplamış ve toplam prestiji 78.",
+   "numbers": [
+    111,
+    78
+   ]
+  },
+  {
+   "file": "hesap/ornek1/profil.jpg",
+   "ar": 1.0703,
+   "focus": [
+    0.42,
+    0.67,
+    0.54,
+    0.09
+   ],
+   "caption": "ZAFERLER",
+   "text": "{ad} oyuncusunun 3'e 3 zaferi 13.753, hesaplaşma zaferi 4.603.",
+   "numbers": [
+    3,
+    13753,
+    4603
+   ]
+  },
+  {
+   "file": "hesap/ornek1/profil.jpg",
+   "ar": 1.0703,
+   "focus": [
+    0.42,
+    0.84,
+    0.16,
+    0.12
+   ],
+   "caption": "SERİ",
+   "text": "{ad} oyuncusunun en uzun kazanma serisi 38 maç.",
+   "numbers": [
+    38
+   ]
+  }
+ ]
+}
