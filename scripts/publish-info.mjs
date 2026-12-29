@@ -8,7 +8,7 @@ const TYPE_TR = {
   shorts_idea: 'YouTube Shorts gündem fikri',
   fresh_news: 'Güncel haber (web aramasıyla bulundu)',
   trend_brawler: 'Gündemdeki savaşçı',
-  custom: 'Özel haber',
+  custom: 'Özel haber', account_review: 'Hesap inceleme',
   brawler_intro: 'Karakter tanıtımı',
   brawler_leader: 'Karakter lideri',
   top3_race: 'İlk 3 yarışı',

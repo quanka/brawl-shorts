@@ -370,3 +370,37 @@ export async function collectBrawlerIntro() {
   }
   throw new Error('Tanitim icin uygun karakter bulunamadi');
 }
+
+// Hesap inceleme serisi: izleyicinin hesabi resmi API'den okunur, puanlar kanal sahibinin verdigi puanlardir.
+// data/hesap-inceleme.json: {key, tag, scores:[{label, score}], overall, comment?}
+export async function collectAccountReview() {
+  const o = JSON.parse(readFileSync('data/hesap-inceleme.json', 'utf-8'));
+  const key = `acc:${String(o.tag).toUpperCase()}:${o.key}`;
+  if (usedSet().has(key)) throw new Error('Bu hesap incelemesi zaten yayinlandi');
+  const tag = String(o.tag).startsWith('#') ? o.tag : `#${o.tag}`;
+  const [p, all] = await Promise.all([brawlGet(`/players/${encodeURIComponent(tag)}`), brawlGet('/brawlers')]);
+  const total = (all.items ?? []).length;
+  const pn = nm(p.name);
+  const mine = p.brawlers ?? [];
+  const best = [...mine].sort((a, b) => b.trophies - a.trophies)[0];
+  const maxed = mine.filter((b) => b.power === 11).length;
+  const facts = [];
+  const add = adder(facts);
+  add(`${pn} oyuncusu şu anda ${formatTR(p.trophies)} kupada.`, [p.trophies]);
+  add(`${pn} oyuncusunun ulaştığı en yüksek kupa ${formatTR(p.highestTrophies)}.`, [p.highestTrophies]);
+  if (total) add(`${pn} oyundaki ${total} savaşçıdan ${mine.length} tanesini açmış.`, [total, mine.length]);
+  if (maxed) add(`${pn} oyuncusunun ${maxed} savaşçısı en yüksek güç seviyesinde.`, [maxed]);
+  if (best) add(`${pn} oyuncusunun en güçlü savaşçısı ${titleCase(best.name)}, ${formatTR(best.trophies)} kupada.`, [best.trophies]);
+  if (p['3vs3Victories']) add(`${pn} oyuncusunun 3'e 3 galibiyeti ${formatTR(p['3vs3Victories'])}.`, [3, p['3vs3Victories']]);
+  for (const s of o.scores ?? []) add(`Kanal sahibinin ${s.label} puanı 10 üzerinden ${s.score}.`, [s.score, 10]);
+  if (o.overall != null) add(`Kanal sahibinin genel puanı 10 üzerinden ${o.overall}.`, [o.overall, 10]);
+  if (o.comment) add(`Kanal sahibinin yorumu: ${o.comment}`, []);
+  return {
+    facts,
+    data: {players: [{rank: 0, name: pn, trophies: p.trophies, iconId: p.icon?.id}], bestBrawler: best ? {name: titleCase(best.name), trophies: best.trophies, id: best.id} : null},
+    angle: `HESAP İNCELEME serisi: izleyicinin hesabını puanlıyorsun. Girişte oyuncunun adını söyle ve "hesabını inceliyoruz" de. Sonra öne çıkan sayıları, sonra kanal sahibinin puanlarını anlat; puanlar kanal sahibinindir, "puanım" diye anlat. Hesabı küçümseme, yapıcı ve eğlenceli ol. Başlık: "<oyuncu adı> hesap incelemesi! Senin hesabın kaç puan?" tarzı. Son sahnede soru sorma, kapanış ayrı eklenecek.`,
+    endCta: 'Sıradaki incelemede sen olmak istersen: videoyu beğen, abone ol ve yoruma ID ni yaz!',
+    titleNames: [pn],
+    usedKeys: [key],
+  };
+}

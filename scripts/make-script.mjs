@@ -156,7 +156,7 @@ script.scenes.unshift(
 
 // Izleyici tutma verisi: 'abone ol' sahnesi basta olunca %30 izleyici kaciyordu -> en sona alindi
 script.scenes.push({
-  narration: 'Abone ol, yeni videoda görüşürüz!',
+  narration: content.endCta ?? 'Abone ol, yeni videoda görüşürüz!',
   on_screen_text: 'ABONE OL',
   visual: 'subscribe_cta',
   effect: 'zoom',
