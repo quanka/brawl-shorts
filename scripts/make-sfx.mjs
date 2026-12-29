@@ -89,13 +89,13 @@ function bgm(bars = 16, bpm = 140) {
     if (full || bar % 2 === 1) {
       const sb = (t - beat) % (beat * 2);
       const n = rnd() * 2 - 1;
-      snare = n * Math.exp(-sb * 22) * 0.45;
+      snare = n * Math.exp(-sb * 22) * 0.25;
     }
     // Hi-hat: 16'lik, ofbeat'lerde acik
     const sixteenth = beat / 4;
     const inS = t % sixteenth;
     const n2 = rnd() * 2 - 1;
-    const hh = (n2 - prevN) * Math.exp(-inS * (Math.floor(beatPos * 4) % 4 === 2 ? 38 : 120)) * (full ? 0.5 : 0.28);
+    const hh = (n2 - prevN) * Math.exp(-inS * (Math.floor(beatPos * 4) % 4 === 2 ? 38 : 120)) * (full ? 0.18 : 0.1);
     prevN = n2;
     // Bas: 8'lik offbeat testere
     const inE = t % (beat / 2);
@@ -125,7 +125,7 @@ function bgm(bars = 16, bpm = 140) {
   });
   let peak = 0;
   for (const v of out) peak = Math.max(peak, Math.abs(v));
-  for (let i = 0; i < out.length; i++) out[i] = Math.tanh((out[i] / peak) * 1.3) * 0.75;
+  for (let i = 0; i < out.length; i++) out[i] = Math.tanh((out[i] / peak) * 0.9) * 0.75;
   // Dongu birlesiminde patlama olmasin diye cok kisa fade
   const fade = Math.floor(0.01 * SR);
   for (let i = 0; i < fade; i++) {
@@ -144,5 +144,5 @@ await writeFile('public/music/bgm.wav', wav(bgm()));
 // Dongu noktasinda tik sesi olmasin: 3 kopyayi yumusak gecisle birlestir (~68 sn)
 const b = 'public/music/bgm.wav';
 execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', b, '-i', b, '-i', b, '-filter_complex',
-  '[0][1]acrossfade=d=2:c1=tri:c2=tri[a];[a][2]acrossfade=d=2:c1=tri:c2=tri', '-b:a', '160k', 'public/music/bgm_long.mp3']);
+  '[0][1]acrossfade=d=2:c1=tri:c2=tri[a];[a][2]acrossfade=d=2:c1=tri:c2=tri,lowpass=f=5500,highpass=f=40', '-b:a', '192k', 'public/music/bgm_long.mp3']);
 console.log('SFX ve muzik uretildi.');
