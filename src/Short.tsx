@@ -161,7 +161,6 @@ export const Short: React.FC<Timeline> = (tl) => {
         return (
           <Sequence key={`a${i}`} from={from}>
             {sc.audio ? <Audio src={staticFile(sc.audio)} volume={1} /> : null}
-            <Audio src={staticFile('sfx/whoosh.wav')} volume={0.2} />
             {makeBeats(sc, fps, Math.max(1, Math.round((tl.scenes[i + 1] ? tl.scenes[i + 1].start * fps : durationInFrames) - from))).slice(1).map((b, k) => (
               <Sequence key={`b${k}`} from={b.from}><Audio src={staticFile('sfx/tick.wav')} volume={0.25} /></Sequence>
             ))}
