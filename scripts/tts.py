@@ -178,10 +178,12 @@ def soften_ends(n):
     for i in range(1, n + 1):
         path = AUDIO / f"scene{i}.mp3"
         d = audio_duration(path)
-        tail = 0.18 if i == n else 0.06
+        tail = 0.2 if i == n else 0.09
         tmp = AUDIO / f"scene{i}_f.mp3"
-        af = f"afade=t=in:st=0:d=0.01,afade=t=out:st={max(d - tail, 0):.3f}:d={tail}"
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(path), "-af", af, "-b:a", "128k", str(tmp)], check=True)
+        # basa/sona kisa sessizlik + yumusak fade: kesim yerinde cirt sesi olmaz; limiter kirpilmayi onler
+        af = (f"volume=0.85,alimiter=limit=0.9,adelay=35,apad=pad_dur=0.06,"
+              f"afade=t=in:st=0.03:d=0.03,afade=t=out:st={max(d + 0.04 - tail, 0):.3f}:d={tail}")
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(path), "-af", af, "-ar", "44100", "-b:a", "192k", str(tmp)], check=True)
         tmp.replace(path)
 
 
