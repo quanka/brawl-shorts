@@ -178,5 +178,10 @@
   "key": "prestige:16000058:2026-W53",
   "type": "brawler_prestige",
   "date": "2026-12-31"
+ },
+ {
+  "key": "ptb:#9CCLU0UJC:2026-W53",
+  "type": "player_top_brawlers",
+  "date": "2027-01-01"
  }
 ]
