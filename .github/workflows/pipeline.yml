@@ -8,6 +8,11 @@ on:
         type: choice
         default: auto
         options: [auto, custom, account_review, brawler_intro, fame_levels, record_levels, country_top, club_top, brawler_prestige, player_top_brawlers, tr_vs_world, rank_ladder, event_rotation, balance_changes, player_record, brawler_leader, news_post, top3_race, shorts_idea, fresh_news, trend_brawler]
+      tts:
+        description: 'Ses motoru'
+        type: choice
+        default: gemini
+        options: [gemini, edge]
       upload:
         description: 'YouTube a da yukle?'
         type: boolean
@@ -51,6 +56,7 @@ jobs:
         env:
           BRAWL_API_KEY: ${{ secrets.BRAWL_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TTS_ENGINE: ${{ inputs.tts || 'gemini' }}
           CONTENT_TYPE: ${{ github.event.inputs.content_type || 'auto' }}
           RUN_NUMBER: ${{ github.run_number }}
         run: |
