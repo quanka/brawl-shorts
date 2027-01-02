@@ -1,48 +1,36 @@
 {
- "key": "bt27-tuff",
+ "key": "bt27-buffie-madenci",
  "source": {
   "title": "Brawl Talk, 2 Ocak 2027 (Supercell resmi yayını)",
   "url": ""
  },
  "titleNames": [
-  "Tuff"
+  "Buffie"
  ],
- "angle": "YENİ SAVAŞÇI: Tuff. Başlık 'Tuff' ile başlasın. Hook: pelüş tank küçüldükçe hızlanıyor. Eşsiz özelliği öne çıkar, sonra süper ve hiperşarj. Sonda soru sor.",
+ "angle": "YENİ BUFFIE'LER: elmas madencileri üçlüsü (Dynamike, Jacky, Carl). Başlık 'Yeni Buffie' ile başlasın. Her savaşçının yeniliğini kısa say. Sonda hangi savaşçıyı kullandığını sor.",
  "facts": [
   {
-   "text": "Tuff, Brawl Talk'ta tanıtılan yeni savaşçı; Gizemli nadirlikte bir tank.",
+   "text": "Bu güncellemede elmas madencileri üçlüsü buffie alıyor: Dynamike, Jacky ve Carl.",
    "numbers": []
   },
   {
-   "text": "Tuff, Şubat ayında oyuna geliyor.",
+   "text": "Dynamike'ın Dinamit Atlayışı artık temel özelliği oluyor.",
    "numbers": []
   },
   {
-   "text": "Tuff, Pelüşköy'ün en büyük pelüş oyuncağı; Büyük Yastık Savaşı'na önderlik eder.",
+   "text": "Dynamike'a iki yeni aksesuar geliyor: Maden Arabası Hücumu ve Yuvarlanan Fıçı.",
    "numbers": []
   },
   {
-   "text": "Eşsiz özelliği: sağlığı azaldıkça adım adım dolgu bırakarak boyutunu küçültür.",
+   "text": "Dynamike'ın yeni yıldız gücü Dinamit İnişi, Dinamit Atlayışı her tamamlandığında hareket hızını artırıyor.",
    "numbers": []
   },
   {
-   "text": "Kaybettiği sağlık oranına bağlı olarak hareket hızı artar.",
+   "text": "Jacky'nin yeni aksesuarı, yanına yaklaşan düşmanları yavaşlatan bir dur işareti fırlatıyor.",
    "numbers": []
   },
   {
-   "text": "Temel saldırısı koni şeklindedir, hasar verir ve bıraktığı dolguları toplamak için kullanılabilir.",
-   "numbers": []
-  },
-  {
-   "text": "Süperini kullanırken Tuff ileri atılır ve durduğunda yakındaki düşmanlar yavaşlar; sonra deliye döner ve devasa boyutlara ulaşır.",
-   "numbers": []
-  },
-  {
-   "text": "Deliye dönünce ekstra sağlık kazanır ve saldırılarının alanı büyür.",
-   "numbers": []
-  },
-  {
-   "text": "Hiperşarjı Tuff'a kalkan kazandırır ve deliye döndüğünde düşmanları geriye iter.",
+   "text": "Carl artık hiperşarjlı süperini kullanırken saldırabiliyor.",
    "numbers": []
   }
  ]
