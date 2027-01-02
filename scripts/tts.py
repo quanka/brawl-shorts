@@ -123,6 +123,10 @@ def pick_tts_models():
     names = [m["name"].split("/")[-1] for m in items
              if "tts" in m["name"] and "generateContent" in m.get("supportedGenerationMethods", [])]
     names.sort(key=_model_key)
+    pref = os.environ.get("GEMINI_TTS_PREFER", "")
+    if pref:  # belirli model ailesi one alinsin (or. 2.5)
+        names.sort(key=lambda n: (0 if pref in n else 1))
+    print("Gemini TTS tercihi:", pref or "yok")
     return names
 
 

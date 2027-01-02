@@ -12,7 +12,7 @@ on:
         description: 'Ses motoru'
         type: choice
         default: gemini
-        options: [gemini, edge]
+        options: [gemini, gemini25, edge]
       upload:
         description: 'YouTube a da yukle?'
         type: boolean
@@ -56,7 +56,8 @@ jobs:
         env:
           BRAWL_API_KEY: ${{ secrets.BRAWL_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          TTS_ENGINE: ${{ inputs.tts || 'gemini' }}
+          TTS_ENGINE: ${{ (inputs.tts == 'edge') && 'edge' || 'gemini' }}
+          GEMINI_TTS_PREFER: ${{ (inputs.tts == 'gemini25') && '2.5' || '' }}
           CONTENT_TYPE: ${{ github.event.inputs.content_type || 'auto' }}
           RUN_NUMBER: ${{ github.run_number }}
         run: |
