@@ -1,46 +1,61 @@
 {
- "key": "bt27-buffie-hurdaci",
+ "key": "bt27-propass",
  "source": {
   "title": "Brawl Talk, 2 Ocak 2027 (Supercell resmi yayını)",
   "url": ""
  },
  "titleNames": [
-  "Buffie"
+  "Pro Pass"
  ],
- "angle": "YENİ BUFFIE'LER: Hurdacı ailesi üçlüsü (Pam, Jessie, Nani). Başlık 'Yeni Buffie' ile başlasın. Her savaşçının yeniliğini kısa say. Sonda soru sor.",
+ "angle": "PRO PASS YENİLEMESİ. Başlık 'Pro Pass' ile başlasın. Hook: Pro Pass tamamen değişiyor. Değişiklikleri kısa say (aylık pass, 30 eşik, DP). Sonda sor.",
  "facts": [
   {
-   "text": "Bu güncellemede Hurdacı ailesi üçlüsü buffie alıyor: Pam, Jessie ve Nani.",
+   "text": "Pro Pass yenileniyor ve her ay yeni bir Pass çıkacak.",
    "numbers": []
   },
   {
-   "text": "Pam'in temel saldırısı cephane çubuğuyla daha hızlı ve geniş ateş etmek için daha yavaş doluyor.",
-   "numbers": []
-  },
-  {
-   "text": "Pam'in isabet ettirdiği her düşman başına yakınındaki takım arkadaşları iyileşiyor.",
-   "numbers": []
-  },
-  {
-   "text": "Pam'in Cephaneçalar aksesuarı artık hasar veriyor ve vurulan düşman başına daha çok cephane kazandırıyor.",
-   "numbers": []
-  },
-  {
-   "text": "Pam'in hiperşarjlı süper tareti yerleştirildiğinde kalkan kazanıyor.",
-   "numbers": []
-  },
-  {
-   "text": "Jessie'nin temel özelliği artık ateş ettiğinde Kule'yi iyileştiriyor.",
-   "numbers": []
-  },
-  {
-   "text": "Nani'nin Zaman Bükücü aksesuarı artık Peep'i devre dışı bırakmıyor.",
-   "numbers": []
-  },
-  {
-   "text": "Nani'nin Sert Çelik yıldız gücü, her kalkan kazandığında altı saniyede bir sonraki gelen hasarı azaltıyor.",
+   "text": "Yeni Pass'lerin her birinde 100 yerine 30 eşik bulunacak.",
    "numbers": [
-    6
+    100,
+    30
+   ]
+  },
+  {
+   "text": "Her aşamalı galibiyet artık 60 yerine 100 DP kazandıracak.",
+   "numbers": [
+    60,
+    100
+   ]
+  },
+  {
+   "text": "Ücretli Pro Pass ise galibiyet başına 200 DP kazandıracak.",
+   "numbers": [
+    200
+   ]
+  },
+  {
+   "text": "Her ay farklı bir savaşçı öne çıkacak ve Pro Pass her ay yeni bir temalı kostüm içerecek.",
+   "numbers": []
+  },
+  {
+   "text": "2027 yılının Pro Pass teması Ejderha Yolu.",
+   "numbers": [
+    2027
+   ]
+  },
+  {
+   "text": "Şubat Pass'ındaki kostüm Gece Ejderhası Edgar.",
+   "numbers": []
+  },
+  {
+   "text": "Yeni Pro Pass Şubat ayında yayınlanacak.",
+   "numbers": []
+  },
+  {
+   "text": "30 eşiğin hepsini tamamladıktan sonra ekstra kazandığınız her 2.000 DP bir bonus hediye veriyor.",
+   "numbers": [
+    30,
+    2000
    ]
   }
  ]
