@@ -1,0 +1,47 @@
+{
+ "key": "bt27-buffie-hurdaci",
+ "source": {
+  "title": "Brawl Talk, 2 Ocak 2027 (Supercell resmi yayını)",
+  "url": ""
+ },
+ "titleNames": [
+  "Buffie"
+ ],
+ "angle": "YENİ BUFFIE'LER: Hurdacı ailesi üçlüsü (Pam, Jessie, Nani). Başlık 'Yeni Buffie' ile başlasın. Her savaşçının yeniliğini kısa say. Sonda soru sor.",
+ "facts": [
+  {
+   "text": "Bu güncellemede Hurdacı ailesi üçlüsü buffie alıyor: Pam, Jessie ve Nani.",
+   "numbers": []
+  },
+  {
+   "text": "Pam'in temel saldırısı cephane çubuğuyla daha hızlı ve geniş ateş etmek için daha yavaş doluyor.",
+   "numbers": []
+  },
+  {
+   "text": "Pam'in isabet ettirdiği her düşman başına yakınındaki takım arkadaşları iyileşiyor.",
+   "numbers": []
+  },
+  {
+   "text": "Pam'in Cephaneçalar aksesuarı artık hasar veriyor ve vurulan düşman başına daha çok cephane kazandırıyor.",
+   "numbers": []
+  },
+  {
+   "text": "Pam'in hiperşarjlı süper tareti yerleştirildiğinde kalkan kazanıyor.",
+   "numbers": []
+  },
+  {
+   "text": "Jessie'nin temel özelliği artık ateş ettiğinde Kule'yi iyileştiriyor.",
+   "numbers": []
+  },
+  {
+   "text": "Nani'nin Zaman Bükücü aksesuarı artık Peep'i devre dışı bırakmıyor.",
+   "numbers": []
+  },
+  {
+   "text": "Nani'nin Sert Çelik yıldız gücü, her kalkan kazandığında altı saniyede bir sonraki gelen hasarı azaltıyor.",
+   "numbers": [
+    6
+   ]
+  }
+ ]
+}

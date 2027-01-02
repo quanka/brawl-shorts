@@ -1,0 +1,62 @@
+{
+ "key": "bt27-propass",
+ "source": {
+  "title": "Brawl Talk, 2 Ocak 2027 (Supercell resmi yayını)",
+  "url": ""
+ },
+ "titleNames": [
+  "Pro Pass"
+ ],
+ "angle": "PRO PASS YENİLEMESİ. Başlık 'Pro Pass' ile başlasın. Hook: Pro Pass tamamen değişiyor. Değişiklikleri kısa say (aylık pass, 30 eşik, DP). Sonda sor.",
+ "facts": [
+  {
+   "text": "Pro Pass yenileniyor ve her ay yeni bir Pass çıkacak.",
+   "numbers": []
+  },
+  {
+   "text": "Yeni Pass'lerin her birinde 100 yerine 30 eşik bulunacak.",
+   "numbers": [
+    100,
+    30
+   ]
+  },
+  {
+   "text": "Her aşamalı galibiyet artık 60 yerine 100 DP kazandıracak.",
+   "numbers": [
+    60,
+    100
+   ]
+  },
+  {
+   "text": "Ücretli Pro Pass ise galibiyet başına 200 DP kazandıracak.",
+   "numbers": [
+    200
+   ]
+  },
+  {
+   "text": "Her ay farklı bir savaşçı öne çıkacak ve Pro Pass her ay yeni bir temalı kostüm içerecek.",
+   "numbers": []
+  },
+  {
+   "text": "2027 yılının Pro Pass teması Ejderha Yolu.",
+   "numbers": [
+    2027
+   ]
+  },
+  {
+   "text": "Şubat Pass'ındaki kostüm Gece Ejderhası Edgar.",
+   "numbers": []
+  },
+  {
+   "text": "Yeni Pro Pass Şubat ayında yayınlanacak.",
+   "numbers": []
+  },
+  {
+   "text": "30 eşiğin hepsini tamamladıktan sonra ekstra kazandığınız her 2.000 DP bir bonus hediye veriyor.",
+   "numbers": [
+    30,
+    2000
+   ]
+  }
+ ]
+}
