@@ -1,61 +1,47 @@
 {
- "key": "bt27-propass",
+ "key": "bt27-ishowspeed",
  "source": {
   "title": "Brawl Talk, 2 Ocak 2027 (Supercell resmi yayını)",
   "url": ""
  },
  "titleNames": [
-  "Pro Pass"
+  "IShowSpeed"
  ],
- "angle": "PRO PASS YENİLEMESİ. Başlık 'Pro Pass' ile başlasın. Hook: Pro Pass tamamen değişiyor. Değişiklikleri kısa say (aylık pass, 30 eşik, DP). Sonda sor.",
+ "angle": "IShowSpeed ORTAKLIĞI. Başlık 'IShowSpeed' ile başlasın. Hook: IShowSpeed Brawl Stars'a giriyor. Tarihleri ve ödülleri say. Sonda soru sor.",
  "facts": [
   {
-   "text": "Pro Pass yenileniyor ve her ay yeni bir Pass çıkacak.",
-   "numbers": []
-  },
-  {
-   "text": "Yeni Pass'lerin her birinde 100 yerine 30 eşik bulunacak.",
+   "text": "4 Ocak'tan itibaren IShowSpeed, gerçek hayatta Brawl Stars'a giriyor.",
    "numbers": [
-    100,
-    30
+    4
    ]
   },
   {
-   "text": "Her aşamalı galibiyet artık 60 yerine 100 DP kazandıracak.",
-   "numbers": [
-    60,
-    100
-   ]
-  },
-  {
-   "text": "Ücretli Pro Pass ise galibiyet başına 200 DP kazandıracak.",
-   "numbers": [
-    200
-   ]
-  },
-  {
-   "text": "Her ay farklı bir savaşçı öne çıkacak ve Pro Pass her ay yeni bir temalı kostüm içerecek.",
+   "text": "Üç bölüm boyunca Brawl'ı hiç olmadığı gibi yaşamasına tanık olacaksın.",
    "numbers": []
   },
   {
-   "text": "2027 yılının Pro Pass teması Ejderha Yolu.",
+   "text": "8 Ocak ile 10 Ocak arasında bir IShowSpeed mücadelesi düzenlenecek.",
    "numbers": [
-    2027
+    8,
+    10
    ]
   },
   {
-   "text": "Şubat Pass'ındaki kostüm Gece Ejderhası Edgar.",
+   "text": "Bu mücadelede o hafta Starr Oyunları'nda yer alan aynı mini oyunlar olacak; önce alıştırma yapabilirsin.",
    "numbers": []
   },
   {
-   "text": "Yeni Pro Pass Şubat ayında yayınlanacak.",
+   "text": "Hav Hav Rozetini kazanmak için mücadeleyi tamamlaman gerekiyor.",
    "numbers": []
   },
   {
-   "text": "30 eşiğin hepsini tamamladıktan sonra ekstra kazandığınız her 2.000 DP bir bonus hediye veriyor.",
+   "text": "Bu ortaklık süresince iki ek IShowSpeed ürünü kazanabilirsin: bir sprey ve bir oyuncu simgesi.",
+   "numbers": []
+  },
+  {
+   "text": "IShowSpeed ortaklığı videolarını 4 Ocak'tan itibaren Brawl Stars kanallarında izleyebilirsin.",
    "numbers": [
-    30,
-    2000
+    4
    ]
   }
  ]
