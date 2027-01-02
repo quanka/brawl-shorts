@@ -1,55 +1,44 @@
 {
- "key": "brawl-pass-claim-2026-12-27",
+ "key": "bt27-klay",
  "source": {
-  "title": "Brawl Stars - Brawl Pass Assemble: ödül alma rehberi (hedef tuttu)",
-  "url": "https://brawlnetwork.com/guides/free-brawl-pass-plus/"
+  "title": "Brawl Talk, 2 Ocak 2027 (Supercell resmi yayını)",
+  "url": ""
  },
  "titleNames": [
-  "Brawl Pass"
+  "Klay"
  ],
- "angle": "SICAK HABER: Brawl Pass Assemble hedefi tuttu, herkes ücretsiz Brawl Pass Plus alabilir. Videonun asıl amacı ödülün NASIL ALINACAĞINI anlatmak. Hook: 'Bedava Brawl Pass Plus'ı hemen al!' gibi. Başlıkta 'Brawl Pass' geçsin ve 'bedava' vurgulansın. Adımlar: oyunu aç, lobideki etkinliğe dokun, Ödülü al. Sahip olduğun pass'e göre ödülü anlat. Sonda izleyiciye 'Sen hangi pass'e sahiptin?' diye sor. Ödülü 'topluluk hedefi tuttu' diye anlat, abartma.",
+ "angle": "YENİ SAVAŞÇI: Klay. Brawl Talk'ta tanıtıldı. Başlık 'Klay' ile başlasın (arama kelimesi). Hook: yeni savaşçı Klay'in ne yaptığını merak ettir. Temel saldırı, süper ve hiperşarjı sırayla, sade anlat. Sonda 'Klay'i denemek için sabırsızlanıyor musun?' gibi soru.",
  "facts": [
   {
-   "text": "Brawl Pass Assemble etkinliğinde topluluk hedefi tuttu; herkes ücretsiz Brawlidays Brawl Pass Plus alabiliyor.",
+   "text": "Klay, Brawl Talk'ta tanıtılan yeni savaşçı; Gizemli nadirlikte bir Alan Kontrolcüsü.",
    "numbers": []
   },
   {
-   "text": "Ödülü almak için oyunu aç, lobideki Brawl Pass Assemble etkinliğine dokun ve 'Ödülü al' düğmesine bas. Kod ya da link gerekmiyor.",
+   "text": "Klay, Ocak ayında oyuna geliyor.",
    "numbers": []
   },
   {
-   "text": "Ödülü 27 Aralık'tan 7 Ocak'a kadar alabilirsin; 26 Aralık'ı kaçırsan bile alabilirsin.",
-   "numbers": [
-    27,
-    7,
-    26
-   ]
-  },
-  {
-   "text": "Hiç pass'in yoksa ücretsiz Brawl Pass Plus alıyorsun.",
+   "text": "Klay'in temel saldırısı delici bir mermi atar.",
    "numbers": []
   },
   {
-   "text": "Brawl Pass'in varsa Plus'a yükseltiliyorsun ve 200 elmas alıyorsun.",
-   "numbers": [
-    200
-   ]
+   "text": "Bu mermi yatay olarak ikiye bölünür, delici olmayan ikincil mermilere dönüşür ve her biri hasar verir.",
+   "numbers": []
   },
   {
-   "text": "Brawl Pass Plus'ın varsa 500 elmas, 3.000 jeton ve 3.000 güç puanı alıyorsun.",
-   "numbers": [
-    500,
-    3000
-   ]
+   "text": "Süperiyle yavaşça birbirine yaklaşan iki duvar oluşturur.",
+   "numbers": []
   },
   {
-   "text": "Ücretsiz pass yalnızca Brawlidays sezonu boyunca geçerli; sezon 7 Ocak'ta bitiyor.",
-   "numbers": [
-    7
-   ]
+   "text": "Arada kalan düşmanlar ezilir; duvarlar hareket ederken de birleştiklerinde de hasar verir.",
+   "numbers": []
   },
   {
-   "text": "Supercell ID kodunu isteyen sitelere sakın girme; ödül yalnızca oyunun içinden alınıyor.",
+   "text": "Hiperşarjı, ilk yatay duvarların işi bittikten sonra dikey olarak yıkılan ikinci bir duvar seti çağırır.",
+   "numbers": []
+  },
+  {
+   "text": "Hikâyesinde Klay eserler yaratma hayali kuruyor, Finx ise ona sadece kaçış odası için tuzak yaptırıyor.",
    "numbers": []
   }
  ]
