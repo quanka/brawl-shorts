@@ -1,48 +1,59 @@
 {
- "key": "bt27-ishowspeed",
+ "key": "bt27-starr-oyunlari",
  "source": {
   "title": "Brawl Talk, 2 Ocak 2027 (Supercell resmi yayını)",
   "url": ""
  },
  "titleNames": [
-  "IShowSpeed"
+  "Starr Oyunları"
  ],
- "angle": "IShowSpeed ORTAKLIĞI. Başlık 'IShowSpeed' ile başlasın. Hook: IShowSpeed Brawl Stars'a giriyor. Tarihleri ve ödülleri say. Sonda soru sor.",
+ "angle": "YENİ SEZON: Starr Oyunları (7 Ocak). Başlık 'Starr Oyunları' ile başlasın. Hook: yeni sezon oyun gösterisi formatında. Mini oyunları ve ödül sistemini anlat. Sonda soru sor.",
  "facts": [
   {
-   "text": "4 Ocak'tan itibaren IShowSpeed, gerçek hayatta Brawl Stars'a giriyor.",
+   "text": "Yeni sezon Starr Oyunları teması ile geliyor ve 7 Ocak'ta başlıyor.",
+   "numbers": [
+    7
+   ]
+  },
+  {
+   "text": "Angelo ve Melody'nin ev sahipliğini yaptığı dört haftalık oyun gösterisinde oyuncular yeni mini oyunlarda yarışıp ödül kazanacak.",
    "numbers": [
     4
    ]
   },
   {
-   "text": "Üç bölüm boyunca Brawl'ı hiç olmadığı gibi yaşamasına tanık olacaksın.",
-   "numbers": []
-  },
-  {
-   "text": "8 Ocak ile 10 Ocak arasında bir IShowSpeed mücadelesi düzenlenecek.",
+   "text": "Her turda üç diğer oyuncuyla birlikte kısa bir mini oyun oynayarak en yüksek puanı toplamaya çalışacaksın.",
    "numbers": [
-    8,
-    10
+    3
    ]
   },
   {
-   "text": "Bu mücadelede o hafta Starr Oyunları'nda yer alan aynı mini oyunlar olacak; önce alıştırma yapabilirsin.",
-   "numbers": []
-  },
-  {
-   "text": "Hav Hav Rozetini kazanmak için mücadeleyi tamamlaman gerekiyor.",
-   "numbers": []
-  },
-  {
-   "text": "Bu ortaklık süresince iki ek IShowSpeed ürünü kazanabilirsin: bir sprey ve bir oyuncu simgesi.",
-   "numbers": []
-  },
-  {
-   "text": "IShowSpeed ortaklığı videolarını 4 Ocak'tan itibaren Brawl Stars kanallarında izleyebilirsin.",
+   "text": "Altı farklı kategoride mini oyun var: Poligon, Brawl Sumosu, Kırmızı Işık Yeşil Işık, Yarış, Hayatta Kalma ve Moe Yakalamaca ile Elmas Pınarı.",
    "numbers": [
-    4
+    6
    ]
+  },
+  {
+   "text": "Her oyundaki sıralaman puan kazandırır; bir oyunun son turu iki kat puan kazandırır.",
+   "numbers": []
+  },
+  {
+   "text": "Her turun sonunda topladığın puana bağlı olarak Kırma Hakkı adlı yeni bir etkinlik parası kazanırsın.",
+   "numbers": []
+  },
+  {
+   "text": "Kırma hakkını haftalık ödül panosunda gizlenen ödülleri keşfetmek için kullanırsın.",
+   "numbers": []
+  },
+  {
+   "text": "Sahne Arkası Pass'i satın alırsan 15 altın karo alırsın ve altın karoları ikiye katlarsın.",
+   "numbers": [
+    15
+   ]
+  },
+  {
+   "text": "Sezonun ilk Brawl Pass kostümü Tavuk Kostümlü El Primo.",
+   "numbers": []
   }
  ]
 }
