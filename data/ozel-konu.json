@@ -1,48 +1,48 @@
 {
- "key": "bt27-yeni-ay-yili",
+ "key": "bt27-tuff",
  "source": {
   "title": "Brawl Talk, 2 Ocak 2027 (Supercell resmi yayını)",
   "url": ""
  },
  "titleNames": [
-  "Yeni Ay Yılı"
+  "Tuff"
  ],
- "angle": "YENİ AY YILI ve ŞUBAT ETKİNLİKLERİ. Başlık 'Yeni Ay Yılı' ile başlasın. Hook: yeni etkinlikler geliyor. Sonda soru sor.",
+ "angle": "YENİ SAVAŞÇI: Tuff. Başlık 'Tuff' ile başlasın. Hook: pelüş tank küçüldükçe hızlanıyor. Eşsiz özelliği öne çıkar, sonra süper ve hiperşarj. Sonda soru sor.",
  "facts": [
   {
-   "text": "Güncellemenin ikinci sezonunda Yeni Ay Yılı kutlamaları için Ay Geçidi var.",
+   "text": "Tuff, Brawl Talk'ta tanıtılan yeni savaşçı; Gizemli nadirlikte bir tank.",
    "numbers": []
   },
   {
-   "text": "Sezonun ilk Brawl Pass kostümü Fener Rico, ikincisi ise Para Ağacı Trunk.",
+   "text": "Tuff, Şubat ayında oyuna geliyor.",
    "numbers": []
   },
   {
-   "text": "Yeni Ay Yılı için bir haftalık etkinlikte temalı görsel ürünler ve yeni bir sınırlı süreli mod geliyor.",
+   "text": "Tuff, Pelüşköy'ün en büyük pelüş oyuncağı; Büyük Yastık Savaşı'na önderlik eder.",
    "numbers": []
   },
   {
-   "text": "Kırmızı Zarf Bolluğu etkinliğinde takımlar kasaları açıp kırmızı keseleri toplamak için yarışacak.",
+   "text": "Eşsiz özelliği: sağlığı azaldıkça adım adım dolgu bırakarak boyutunu küçültür.",
    "numbers": []
   },
   {
-   "text": "Kırmızı kese kazanmak için her gün üç yeni görevi tamamlaman gerekiyor.",
-   "numbers": [
-    3
-   ]
-  },
-  {
-   "text": "Kırmızı keseniz sekize bölünürse bir hiperşarj ya da buffie içeren bir premium hediye garantidir.",
+   "text": "Kaybettiği sağlık oranına bağlı olarak hareket hızı artar.",
    "numbers": []
   },
   {
-   "text": "Şubat ayında Sevgililer Günü için yeni bir etkinlik, 2'ye 2 modlar ve geri dönen bir boss savaşı geliyor.",
-   "numbers": [
-    2
-   ]
+   "text": "Temel saldırısı koni şeklindedir, hasar verir ve bıraktığı dolguları toplamak için kullanılabilir.",
+   "numbers": []
   },
   {
-   "text": "Şubat ayında büyük Amerikan maçı için yeni bir sınırlı süreli mod geliyor: Sayı modu.",
+   "text": "Süperini kullanırken Tuff ileri atılır ve durduğunda yakındaki düşmanlar yavaşlar; sonra deliye döner ve devasa boyutlara ulaşır.",
+   "numbers": []
+  },
+  {
+   "text": "Deliye dönünce ekstra sağlık kazanır ve saldırılarının alanı büyür.",
+   "numbers": []
+  },
+  {
+   "text": "Hiperşarjı Tuff'a kalkan kazandırır ve deliye döndüğünde düşmanları geriye iter.",
    "numbers": []
   }
  ]
