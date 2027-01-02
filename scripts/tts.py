@@ -152,7 +152,7 @@ def gemini_tts(models, text, path, trim=True):
                 rate = m.group(1) if m else "24000"
                 cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", rate, "-ac", "1", "-i", "pipe:0"]
                 # adeclick/adeclip: yapay zeka sesindeki cizirti ve kirpilmalari onarir
-                cmd += ["-af", "adeclip,adeclick=t=4:b=4," + (TRIM if trim else "anull")]
+                cmd += ["-af", "highpass=f=70,adeclip,adeclick=t=2:b=6,afftdn=nr=14:nf=-32,lowpass=f=9000," + (TRIM if trim else "anull")]
                 if not str(path).endswith(".wav"):
                     cmd += ["-b:a", "128k"]
                 subprocess.run(cmd + [str(path)], input=pcm, check=True)
