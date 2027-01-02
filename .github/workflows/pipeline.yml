@@ -28,6 +28,7 @@ concurrency:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   pipeline:
@@ -151,3 +152,19 @@ jobs:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: node scripts/notify.mjs fail
+      - name: Siradaki konuyu baslat (data/bt-queue.json)
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "video-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git pull -q --rebase origin main || true
+          NEXT=$(node -e "const f='data/bt-queue.json';const q=JSON.parse(require('fs').readFileSync(f,'utf8'));if(!q.length){process.exit(0)}const k=q.shift();require('fs').writeFileSync(f,JSON.stringify(q));console.log(k)")
+          if [ -n "$NEXT" ]; then
+            cp "data/bt/bt27-$NEXT.json" data/ozel-konu.json
+            git add data/bt-queue.json data/ozel-konu.json
+            git commit -qm "Siradaki ozel konu: $NEXT"
+            git push -q origin HEAD:main
+            gh api repos/${{ github.repository }}/actions/workflows/pipeline.yml/dispatches -f ref=main -f inputs[content_type]=custom -f inputs[tts]=gemini25 -f inputs[upload]=false -f inputs[preview]=true
+          fi
