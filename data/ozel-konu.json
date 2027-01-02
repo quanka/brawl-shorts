@@ -1,5 +1,5 @@
 {
- "key": "bt27-buffie-madenci",
+ "key": "bt27-buffie-hurdaci",
  "source": {
   "title": "Brawl Talk, 2 Ocak 2027 (Supercell resmi yayını)",
   "url": ""
@@ -7,31 +7,41 @@
  "titleNames": [
   "Buffie"
  ],
- "angle": "YENİ BUFFIE'LER: elmas madencileri üçlüsü (Dynamike, Jacky, Carl). Başlık 'Yeni Buffie' ile başlasın. Her savaşçının yeniliğini kısa say. Sonda hangi savaşçıyı kullandığını sor.",
+ "angle": "YENİ BUFFIE'LER: Hurdacı ailesi üçlüsü (Pam, Jessie, Nani). Başlık 'Yeni Buffie' ile başlasın. Her savaşçının yeniliğini kısa say. Sonda soru sor.",
  "facts": [
   {
-   "text": "Bu güncellemede elmas madencileri üçlüsü buffie alıyor: Dynamike, Jacky ve Carl.",
+   "text": "Bu güncellemede Hurdacı ailesi üçlüsü buffie alıyor: Pam, Jessie ve Nani.",
    "numbers": []
   },
   {
-   "text": "Dynamike'ın Dinamit Atlayışı artık temel özelliği oluyor.",
+   "text": "Pam'in temel saldırısı cephane çubuğuyla daha hızlı ve geniş ateş etmek için daha yavaş doluyor.",
    "numbers": []
   },
   {
-   "text": "Dynamike'a iki yeni aksesuar geliyor: Maden Arabası Hücumu ve Yuvarlanan Fıçı.",
+   "text": "Pam'in isabet ettirdiği her düşman başına yakınındaki takım arkadaşları iyileşiyor.",
    "numbers": []
   },
   {
-   "text": "Dynamike'ın yeni yıldız gücü Dinamit İnişi, Dinamit Atlayışı her tamamlandığında hareket hızını artırıyor.",
+   "text": "Pam'in Cephaneçalar aksesuarı artık hasar veriyor ve vurulan düşman başına daha çok cephane kazandırıyor.",
    "numbers": []
   },
   {
-   "text": "Jacky'nin yeni aksesuarı, yanına yaklaşan düşmanları yavaşlatan bir dur işareti fırlatıyor.",
+   "text": "Pam'in hiperşarjlı süper tareti yerleştirildiğinde kalkan kazanıyor.",
    "numbers": []
   },
   {
-   "text": "Carl artık hiperşarjlı süperini kullanırken saldırabiliyor.",
+   "text": "Jessie'nin temel özelliği artık ateş ettiğinde Kule'yi iyileştiriyor.",
    "numbers": []
+  },
+  {
+   "text": "Nani'nin Zaman Bükücü aksesuarı artık Peep'i devre dışı bırakmıyor.",
+   "numbers": []
+  },
+  {
+   "text": "Nani'nin Sert Çelik yıldız gücü, her kalkan kazandığında altı saniyede bir sonraki gelen hasarı azaltıyor.",
+   "numbers": [
+    6
+   ]
   }
  ]
 }
