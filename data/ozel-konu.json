@@ -1,44 +1,48 @@
 {
- "key": "bt27-klay",
+ "key": "bt27-tuff",
  "source": {
   "title": "Brawl Talk, 2 Ocak 2027 (Supercell resmi yayını)",
   "url": ""
  },
  "titleNames": [
-  "Klay"
+  "Tuff"
  ],
- "angle": "YENİ SAVAŞÇI: Klay. Brawl Talk'ta tanıtıldı. Başlık 'Klay' ile başlasın (arama kelimesi). Hook: yeni savaşçı Klay'in ne yaptığını merak ettir. Temel saldırı, süper ve hiperşarjı sırayla, sade anlat. Sonda 'Klay'i denemek için sabırsızlanıyor musun?' gibi soru.",
+ "angle": "YENİ SAVAŞÇI: Tuff. Başlık 'Tuff' ile başlasın. Hook: pelüş tank küçüldükçe hızlanıyor. Eşsiz özelliği öne çıkar, sonra süper ve hiperşarj. Sonda soru sor.",
  "facts": [
   {
-   "text": "Klay, Brawl Talk'ta tanıtılan yeni savaşçı; Gizemli nadirlikte bir Alan Kontrolcüsü.",
+   "text": "Tuff, Brawl Talk'ta tanıtılan yeni savaşçı; Gizemli nadirlikte bir tank.",
    "numbers": []
   },
   {
-   "text": "Klay, Ocak ayında oyuna geliyor.",
+   "text": "Tuff, Şubat ayında oyuna geliyor.",
    "numbers": []
   },
   {
-   "text": "Klay'in temel saldırısı delici bir mermi atar.",
+   "text": "Tuff, Pelüşköy'ün en büyük pelüş oyuncağı; Büyük Yastık Savaşı'na önderlik eder.",
    "numbers": []
   },
   {
-   "text": "Bu mermi yatay olarak ikiye bölünür, delici olmayan ikincil mermilere dönüşür ve her biri hasar verir.",
+   "text": "Eşsiz özelliği: sağlığı azaldıkça adım adım dolgu bırakarak boyutunu küçültür.",
    "numbers": []
   },
   {
-   "text": "Süperiyle yavaşça birbirine yaklaşan iki duvar oluşturur.",
+   "text": "Kaybettiği sağlık oranına bağlı olarak hareket hızı artar.",
    "numbers": []
   },
   {
-   "text": "Arada kalan düşmanlar ezilir; duvarlar hareket ederken de birleştiklerinde de hasar verir.",
+   "text": "Temel saldırısı koni şeklindedir, hasar verir ve bıraktığı dolguları toplamak için kullanılabilir.",
    "numbers": []
   },
   {
-   "text": "Hiperşarjı, ilk yatay duvarların işi bittikten sonra dikey olarak yıkılan ikinci bir duvar seti çağırır.",
+   "text": "Süperini kullanırken Tuff ileri atılır ve durduğunda yakındaki düşmanlar yavaşlar; sonra deliye döner ve devasa boyutlara ulaşır.",
    "numbers": []
   },
   {
-   "text": "Hikâyesinde Klay eserler yaratma hayali kuruyor, Finx ise ona sadece kaçış odası için tuzak yaptırıyor.",
+   "text": "Deliye dönünce ekstra sağlık kazanır ve saldırılarının alanı büyür.",
+   "numbers": []
+  },
+  {
+   "text": "Hiperşarjı Tuff'a kalkan kazandırır ve deliye döndüğünde düşmanları geriye iter.",
    "numbers": []
   }
  ]
